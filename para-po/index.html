@@ -37,8 +37,10 @@ h1{display:grid;justify-content:center;margin:0 0 12px;font-weight:700;font-size
 h1 span{grid-area:1/1;position:relative}h1 span:first-child{color:#fff;-webkit-text-stroke:.2em #fff;filter:drop-shadow(0 .075em 0 var(--edge))}
 header p span{display:block}header p{margin:auto;font-size:clamp(17px,4.7vw,25px);line-height:1.25;font-weight:600;text-wrap:balance}
 header .btn{min-height:78px;padding:0 44px;font-size:31px;border-radius:36px}
-header small{display:table;margin:22px auto 0;padding:7px 18px;border-radius:20px;background:#fff;font-size:clamp(14px,4vw,16px);font-weight:600;white-space:nowrap}
-header a.alt[hidden]{display:none!important}header a.alt{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:4px 18px;font-size:18px;font-weight:600;color:var(--ink);text-underline-offset:4px}
+header small{display:table;margin:20px auto 0;padding:7px 18px;border-radius:20px;background:#fff;font-size:clamp(14px,4vw,16px);font-weight:600;white-space:nowrap}
+.b2{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:0 24px;border-radius:28px;background:#fff;color:var(--ink);font-size:20px;line-height:1.1;font-weight:600;text-decoration:none;box-shadow:0 6px 0 var(--edge)}.b2:active{transform:translateY(4px);box-shadow:0 2px 0 var(--edge)}.b2 svg{width:24px;height:24px;color:#1f9460;flex:none}.ios .b2{display:none}
+header .b2{margin-top:18px}
+@media(min-width:700px){header>div:last-child{display:flex;flex-wrap:wrap;gap:0 22px;justify-content:center;align-items:center;max-width:640px}header small{order:3;margin-top:18px}header .b2{margin:0;min-height:72px;font-size:22px}header>div:last-child::after{content:'';flex-basis:100%;order:2}}
 </style>
 <header>
 <picture><source media="(min-aspect-ratio:1/1)" srcset="hero-wide.jpg"><img src="hero-tall.jpg" alt="Isang makulay na jeepney na puno ng pasahero, dumadaan sa barangay habang papalubog ang araw"></picture>
@@ -46,7 +48,7 @@ header a.alt[hidden]{display:none!important}header a.alt{display:inline-flex;ali
 <p><span>Bagong jeepney puzzle game.</span> <span>Ikaw ang isa sa mga unang susubok!</span></p></div>
 <div><a class="btn" href="play/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15a1.800 1.800 0 0 0 2.700 1.500l12-7.500a1.800 1.800 0 0 0 0-3L9.700 3A1.800 1.800 0 0 0 7 4.500z"/></svg>Laruin</a>
 <small>10 to 15 minutes lang, walang i-install</small>
-<a class="alt" href="#app">O kunin ang Android app</a></div>
+<a class="b2" href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>I-download sa Android</a></div>
 </header>
 
 <style>
@@ -79,7 +81,7 @@ header a.alt[hidden]{display:none!important}header a.alt{display:inline-flex;ali
 .ba::after{content:'';position:absolute;top:0;bottom:0;left:var(--x,32%);width:6px;margin-left:-3px;background:#fff;pointer-events:none}
 .ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.ba:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:4px}
 .ba b{position:absolute;top:14px;padding:4px 14px;border-radius:14px;background:#fff;font-size:15px;font-weight:600;pointer-events:none}.ba b:nth-of-type(1){left:14px}.ba b:nth-of-type(2){right:14px}
-#app .get{margin:24px 0 14px}#app .fine{font-size:16px}#app .fine a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+#app .get{margin:24px 0 14px}#app .fine{font-size:16px}#app p a{color:var(--ink);font-weight:600;text-underline-offset:3px}
 #app ol{margin:22px 0 0;padding:20px 22px 20px 44px;background:#fff;border-radius:28px;max-width:60ch}#app ol li{padding-left:4px;margin-bottom:9px}#app ol li:last-child{margin:0}
 .ios #app ol,.ios #app .fine,html:not(.ios) #app .ip{display:none}
 @media(max-width:820px){#app .in{grid-template-columns:minmax(0,1fr)}#app .ba{order:-1;max-width:460px;width:100%}}
@@ -89,7 +91,7 @@ header a.alt[hidden]{display:none!important}header a.alt{display:inline-flex;ali
 <p>Kumita ng barya sa bawat level, tapos gamitin sa bagong bubong, pintura, paninda, karatula at tambayan. Nasa app pa lang ito.</p>
 <a class="btn get" id="apk" href="Para-Po-test.apk" download>I-download ang app</a>
 <p class="fine">Para sa Android 8 pataas, 7 MB, test version 0.3. Naka-iPhone ka? <a href="play/">Sa website ka maglaro</a>, hindi kailangan ng app.</p>
-<p class="ip">Pang-Android lang ang app. Sa iPhone, sa website ka maglaro. Hindi na kailangang mag-install.</p>
+<p class="ip">Pang-Android lang ang app. Sa iPhone, sa website ka maglaro. Hindi na kailangang mag-install.<br><br>Para sa kaibigang naka-Android: <a href="Para-Po-test.apk">download link ng app</a>.</p>
 <ol><li>Kung nasa Messenger o Facebook ka, buksan muna ang page na ito sa Chrome.</li>
 <li>I-tap ang <b>I-download ang app</b>, tapos buksan ang file.</li>
 <li>Kung magtanong ang phone, payagan ang pag-install mula sa Chrome.</li>
@@ -130,7 +132,7 @@ header a.alt[hidden]{display:none!important}header a.alt{display:inline-flex;ali
 #droid .in{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:40px;align-items:center}
 #droid img{width:230px;height:230px;border-radius:52px;box-shadow:0 9px 0 #dea23f}
 #droid ul{margin:16px 0 26px;padding-left:22px}#droid li{margin-bottom:5px}
-#copy{white-space:nowrap}
+#copy{white-space:nowrap}.two{display:flex;flex-wrap:wrap;gap:18px;align-items:center}#droid .b2{box-shadow:0 6px 0 #dea23f}
 @media(max-width:700px){#droid .in{grid-template-columns:minmax(0,1fr);gap:26px}#droid img{width:132px;height:132px;border-radius:32px;order:-1}}
 @media(max-width:400px){#copy{font-size:19px;padding:0 20px}}
 footer{background:var(--ink);color:#ffeadf;text-align:center}
@@ -140,14 +142,14 @@ footer p{margin:0 auto 22px;font-size:clamp(22px,4vw,30px);line-height:1.2;font-
 <div><h2>Tulungan kaming makarating sa Google Play</h2>
 <p>Kailangan namin ng 12 tao bago mailabas ang Para Po! sa Google Play. Ang kailangan lang:</p>
 <ul><li>Android phone at Google account</li><li>Hindi aalis sa test sa loob ng 14 na araw</li></ul>
-<button class="btn" id="copy" type="button">Kopyahin: "Sasali ako!"</button></div>
+<div class="two"><button class="btn" id="copy" type="button">Kopyahin: "Sasali ako!"</button><a class="b2" href="#app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg>I-download ang app</a></div></div>
 <img src="icon.png" alt="Ang icon ng Para Po! app" width="230" height="230">
 </div></section>
 <footer class="band"><p>Salamat po sa pagtulong!</p><a class="btn" href="play/">Laruin ang Para Po!</a></footer>
 <script>
 {
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-if(ios){document.documentElement.classList.add('ios');const a=document.getElementById('apk');a.href='play/';a.removeAttribute('download');a.textContent='Laruin sa website';document.querySelector('.alt').hidden=true}
+if(ios){document.documentElement.classList.add('ios');const a=document.getElementById('apk');a.href='play/';a.removeAttribute('download');a.textContent='Laruin sa website'}
 const c=document.getElementById('cmp');c.oninput=()=>c.parentNode.style.setProperty('--x',c.value+'%');
 const b=document.getElementById('copy'),msg='Sasali ako sa Android test ng Para Po! May Android phone at Google account ako.';
 b.onclick=async()=>{try{await navigator.clipboard.writeText(msg);b.textContent='Nakopya! I-send mo na'}catch{b.textContent='I-message mo: "Sasali ako!"'}};
