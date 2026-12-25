@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para Po! Subukan ang bagong jeepney game</title>
+<meta name="description" content="Bagong 3D jeepney puzzle game. 10 levels, 10 to 15 minutes lang, walang i-install.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website"><meta property="og:title" content="Para Po! Subukan ang bagong jeepney game"><meta property="og:description" content="10 levels, 10 to 15 minutes lang, walang i-install."><meta property="og:url" content="https://d3vdean0.github.io/para-po/"><meta property="og:image" content="https://d3vdean0.github.io/para-po/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png">
+<meta name="theme-color" content="#cfa9df">
+<style>
+@font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(play/lib/fredoka-500.woff2)}@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(play/lib/fredoka-600.woff2)}@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(play/lib/fredoka-700.woff2)}
+/* One golden-hour palette in both themes, taken from the game: peach sky, coral, plum ink, butter */
+:root{color-scheme:light;--ink:#54324a;--coral:#d8455c;--deep:#9d2a42;--edge:#e9bfae;--butter:#ffd978;--peach:#ffd6bd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--peach);color:var(--ink);font:500 17px/1.5 Fredoka,'Arial Rounded MT Bold',Nunito,Arial,sans-serif;overflow-x:clip}
+h2{font-size:clamp(29px,5vw,42px);line-height:1.08;margin:0 0 12px;font-weight:700;text-wrap:balance}
+h3{font-size:22px;line-height:1.15;margin:0 0 6px;font-weight:700}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+img{display:block;max-width:100%}
+.band{padding:clamp(44px,7vw,84px) max(5vw,18px)}
+.in{max-width:1080px;margin:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:62px;padding:0 30px;border:0;border-radius:30px;background:var(--coral);color:#fff;font:700 23px/1.1 Fredoka,'Arial Rounded MT Bold',Nunito,Arial,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 7px 0 var(--deep);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--deep)}
+.btn svg{width:26px;height:26px;flex:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:relative;min-height:min(780px,94vh);min-height:min(780px,94svh);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:clamp(26px,6vh,60px) 18px clamp(26px,5vh,48px);overflow:hidden}
+header picture{position:absolute;inset:0}header picture img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+header>div{position:relative}
+h1{display:grid;justify-content:center;margin:0 0 12px;font-weight:700;font-size:clamp(58px,19vw,118px);line-height:1;color:var(--coral)}
+h1 span{grid-area:1/1;position:relative}h1 span:first-child{color:#fff;-webkit-text-stroke:.2em #fff;filter:drop-shadow(0 .075em 0 var(--edge))}
+header p span{display:block}header p{margin:auto;font-size:clamp(17px,4.7vw,25px);line-height:1.25;font-weight:600;text-wrap:balance}
+header .btn{min-height:78px;padding:0 44px;font-size:31px;border-radius:36px}
+header small{display:table;margin:22px auto 0;padding:7px 18px;border-radius:20px;background:#fff;font-size:clamp(14px,4vw,16px);font-weight:600;white-space:nowrap}
+</style>
+<header>
+<picture><source media="(min-aspect-ratio:1/1)" srcset="hero-wide.jpg"><img src="hero-tall.jpg" alt="Isang makulay na jeepney na puno ng pasahero, dumadaan sa barangay habang papalubog ang araw"></picture>
+<div><h1 aria-label="Para Po!"><span aria-hidden="true">Para Po!</span><span aria-hidden="true">Para Po!</span></h1>
+<p><span>Bagong jeepney puzzle game.</span> <span>Ikaw ang isa sa mga unang susubok!</span></p></div>
+<div><a class="btn" href="play/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15a1.800 1.800 0 0 0 2.700 1.500l12-7.500a1.800 1.800 0 0 0 0-3L9.700 3A1.800 1.800 0 0 0 7 4.500z"/></svg>Laruin</a>
+<small>10 to 15 minutes lang, walang i-install</small></div>
+</header>
+
+<style>
+#steps{background:#fff6ef}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:30px}
+.st li{list-style:none;display:flex;flex-direction:column;gap:18px}.st{padding:0;margin-bottom:0}
+.pic{height:300px;border-radius:30px;background:var(--butter);overflow:hidden;display:grid;place-items:center;padding:22px}
+.pic img{height:256px;width:auto;border-radius:16px;box-shadow:0 6px 0 #dea23f}
+.st li:nth-child(1) .pic{padding:0;background:#a9d393}.st li:nth-child(1) img{width:100%;height:300px;object-fit:cover;object-position:60% 80%;border-radius:0;box-shadow:none}
+.st li:nth-child(3) .pic{background:#8fd6c9}
+.chat{width:min(260px,100%);display:grid;gap:10px;font-size:16px;line-height:1.3}
+.chat span{justify-self:end;background:var(--coral);color:#fff;border-radius:22px 22px 6px 22px;padding:11px 16px}
+@media(max-width:760px){.st{grid-template-columns:minmax(0,1fr);gap:34px}}
+</style>
+<section class="band" id="steps"><div class="in">
+<h2>Tatlong hakbang lang</h2>
+<p>Walang tutorial dito, sadya 'yan. Gusto naming makita kung maiintindihan mo ang laro nang mag-isa.</p>
+<ol class="st">
+<li><div class="pic"><img src="hero-wide.jpg" alt=""></div><div><h3>1. Maglaro</h3><p>Subukan mong tapusin ang 10 levels. Pero kung ayaw mo na, okay lang huminto kahit kailan. Malaking tulong din 'yon.</p></div></li>
+<li><div class="pic"><img src="levels.jpg" alt="Ang Levels screen ng laro, may Tester results button sa ibaba"></div><div><h3>2. Kopyahin ang results</h3><p>I-tap ang <b>Levels</b>, tapos <b>Tester results</b>, tapos <b>Copy results</b>.</p></div></li>
+<li><div class="pic"><div class="chat" aria-hidden="true"><span>Para Po! prototype version 2, tester results…</span><span>Nalito ako sa level 3, pero ang saya!</span></div></div><div><h3>3. I-send sa nag-imbita sa 'yo</h3><p>I-paste sa Messenger at dagdagan ng kahit isang komento. Mas honest, mas maganda.</p></div></li>
+</ol>
+</div></section>
+
+<style>
+#ask{background:var(--coral);color:#fff}
+#ask ul{margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px}
+#ask li{list-style:none;font-size:clamp(20px,2.6vw,26px);line-height:1.25;font-weight:600;padding-top:14px;border-top:3px solid #ffffff59}
+@media(max-width:700px){#ask ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="ask"><div class="in">
+<h2>Ito ang gusto naming malaman</h2>
+<ul><li>Saan ka unang nalito?</li><li>May level bang parang unfair o sobrang hirap?</li><li>Mabagal ba o nagha-hang sa phone mo?</li><li>Lalaruin mo ba ulit bukas?</li></ul>
+</div></section>
+
+<style>
+#help{background:#fff6ef}
+#help details{border-bottom:2px solid var(--edge)}
+#help summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:62px;font-weight:600;font-size:20px;line-height:1.25;padding:10px 0}
+#help summary::-webkit-details-marker{display:none}
+#help summary::after{content:'';width:12px;height:12px;flex:none;margin-right:6px;border:solid var(--coral);border-width:0 4px 4px 0;border-radius:2px;rotate:45deg;translate:0 -3px;transition:rotate .15s}
+#help details[open] summary::after{rotate:225deg;translate:0 3px}
+#help details p{padding:0 0 20px}
+</style>
+<section class="band" id="help"><div class="in">
+<h2>May problema?</h2>
+<details open><summary>Mabagal o walang tunog</summary><p>Kung binuksan mo sa loob ng Messenger o Facebook, i-tap ang menu sa itaas at piliin ang "Open in Chrome" o "Open in browser". I-check din ang volume, at sa iPhone, ang silent switch.</p></details>
+<details><summary>Hindi ko alam ang gagawin</summary><p>Sabihin mo sa amin kung saan ka naipit. Iyan mismo ang kailangan naming ayusin. Kung gusto mo nang tumuloy, may How to play sa main menu at may Hint sa bawat level.</p></details>
+<details><summary>Nawala ang progress ko</summary><p>Naka-save ito sa browser na ginamit mo. Buksan ulit ang laro sa parehong phone at parehong browser.</p></details>
+<details><summary>Anong information ang kinukuha ng laro?</summary><p>Naka-save lang sa phone mo ang scores mo, at hindi hinihingi ng laro ang pangalan o number mo. Kasama sa results ang model ng phone mo at kung gaano ka-smooth ang laro. Makikita lang namin ang mga ito kapag ikaw mismo ang nag-send.</p></details>
+</div></section>
+
+<style>
+#droid{background:#8fd6c9}
+#droid .in{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:40px;align-items:center}
+#droid img{width:230px;height:230px;border-radius:52px;box-shadow:0 9px 0 #4aa396}
+#droid ul{margin:16px 0 26px;padding-left:22px}#droid li{margin-bottom:5px}
+#copy{white-space:nowrap}
+@media(max-width:700px){#droid .in{grid-template-columns:minmax(0,1fr);gap:26px}#droid img{width:132px;height:132px;border-radius:32px;order:-1}}
+@media(max-width:400px){#copy{font-size:19px;padding:0 20px}}
+footer{background:var(--ink);color:#ffeadf;text-align:center}
+footer p{margin:0 auto 22px;font-size:clamp(22px,4vw,30px);line-height:1.2;font-weight:600;text-wrap:balance}
+</style>
+<section class="band" id="droid"><div class="in">
+<div><h2>May Android phone ka? Sumama sa susunod na test</h2>
+<p>Kailangan namin ng 12 tao bago mailabas ang Para Po! sa Google Play. Ang kailangan lang:</p>
+<ul><li>Android phone at Google account</li><li>Hindi aalis sa test sa loob ng 14 na araw</li></ul>
+<button class="btn" id="copy" type="button">Kopyahin: "Sasali ako!"</button></div>
+<img src="icon.png" alt="Ang icon ng Para Po! app" width="230" height="230">
+</div></section>
+<footer class="band"><p>Salamat po sa pagtulong!</p><a class="btn" href="play/">Laruin ang Para Po!</a></footer>
+<script>
+{
+const b=document.getElementById('copy'),msg='Sasali ako sa Android test ng Para Po! May Android phone at Google account ako.';
+b.onclick=async()=>{try{await navigator.clipboard.writeText(msg);b.textContent='Nakopya! I-send mo na'}catch{b.textContent='I-message mo: "Sasali ako!"'}};
+}
+</script>
+</body>
+</html>
