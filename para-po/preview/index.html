@@ -142,6 +142,8 @@ e:{n:'Eskwela',e:'school',c:'#2f7be0',i:'<path d="M2 5c4-1.500 7-1 9.200 1v14C9 
 d:{n:'Dagat',e:'beach',c:'#1f9460',i:'<path d="M2 9c3-4 5-4 7-1s4 3 6 0 4-3 7 0v4c-3-3-5-3-7 0s-4 3-6 0-4-3-7 1zM2 17c3-4 5-4 7-1s4 3 6 0 4-3 7 0v4c-3-3-5-3-7 0s-4 3-6 0-4-3-7 1z"/>'},
 p:{n:'Plaza',e:'town square',c:'#dd7016',i:'<path d="M12 1.500l3.100 7 7.400.8-5.500 5 1.500 7.400L12 17.900l-6.500 3.800L7 14.300l-5.500-5 7.400-.8z"/>'}};
 const NAMES=['Aling Nena','Mang Tomas','Jun-jun','Ate Liza','Kuya Boy','Lola Ising','Bea','Totoy','Tita Baby','Mang Kanor','Ningning','Dodong','Inday','Lolo Pepe','Kuya Rex','Ate Joy','Bunso','Aling Cora'];
+// How each name looks, in the same order. First letter: f = female, m = male. Then: a = adult, k = young, o = grandparent. The number picks skin and hair colour
+const LOOKS=['fa0','ma1','mk0','fk2','mk1','fo2','fk0','mk3','fa3','ma0','fk1','mk1','fk3','mo0','mk2','fk0','mk0','fa1'];
 const NTH=['1st','2nd','3rd','4th']; // stop order on the sign. Plain 1, 2, 3 was read as a number of passengers
 const PLATES=['Reyna ng Daan','Kidlat','Bahala Na','Tatak Probinsya','Haring Lubak','Sampaguita','Suki Express'];
 // ---------- Rules and solver (used for hints and to prove every level can be won)
@@ -199,31 +201,44 @@ function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.heig
 const flat=(w,h,t)=>new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true}));
 const rr=(x,a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
 
-// ---------- Riders. Each destination has its own costume, so the crowd reads at a glance
+// ---------- Riders. Each destination has its own hat and colour, so the crowd reads at a glance. Hair, face and clothes follow the name: see LOOKS
 const SKIN=['#f9c49c','#e6a878','#fdd3b0','#c98a5c'],HAIR=['#4a2c2a','#2f2230','#6b3f2c','#3a2a3f'],geoBank={},badge={};
-function riderGeo(c,k){const key=c+k%4;if(geoBank[key])return geoBank[key];const b=Bag(),d=c?D[c].c:'#fff3ea',sk=SKIN[k%4],hr=HAIR[k%4];
-  for(const s of[-1,1]){b.ball(.12,'#7a4b45',[s*.13,.08,.05],[1,.72,1.35]);b.pill(.075,.15,d,[s*.29,.38,.02],[0,0,s*.55]);b.ball(.08,sk,[s*.37,.27,.04])}
-  b.lathe([[0,.1],[.27,.1],[.31,.17],[.28,.34],[.2,.52],[0,.58]],d);
-  if(c=='e'){b.box(.44,.42,.2,.09,'#ffcf5c',[0,.38,-.27]);b.ring(.17,.035,'#fff',[0,.52,.02],[PI/2,0,0])}
-  if(c=='s'){b.ring(.29,.03,'#fff',[0,.14,0],[PI/2,0,0]);b.ball(.035,'#ffd978',[0,.42,.25])}
+function riderGeo(c,w){const look=LOOKS[w%LOOKS.length],key=c+look;if(geoBank[key])return geoBank[key];
+  const F=look[0]=='f',old=look[1]=='o',adult=look[1]!='k',b=Bag(),big=b.ball,d=c?D[c].c:'#fff3ea',sk=SKIN[look[2]],hr=old?'#d9d3de':HAIR[look[2]],pants='#5b5478';
+  b.ball=(r,c,p,s,ro,q=r<.15?11:16)=>big(r,c,p,s,ro,q); // small parts need fewer triangles, so a full street stays smooth on older phones
+  for(const s of[-1,1]){b.ball(.12,F?'#7a4b45':'#4d3f57',[s*.13,.08,.05],[1,.72,1.35]);b.pill(.075,.15,c=='s'&&!F?'#fff6ea':d,[s*.29,.38,.02],[0,0,s*.55]);b.ball(.08,sk,[s*.37,.27,.04])}
+  // a dress for her, a shirt and trousers for him
+  if(F)b.lathe([[0,.1],[.27,.1],[.31,.17],[.28,.34],[.2,.52],[0,.58]],d);
+  else{for(const s of[-1,1])b.tube(.12,.115,.2,pants,[s*.125,.18,.01],[0,0,0],[1,1,1.1],12);b.lathe([[0,.22],[.25,.22],[.275,.27],[.265,.4],[.2,.53],[0,.58]],c=='s'?'#fff6ea':d)}
+  if(c=='e'){b.box(.44,.42,.2,.09,'#ffcf5c',[0,.38,-.27]);b.ring(.17,.035,'#fff',[0,.52,.02],[PI/2,0,0]);if(!F)b.box(.07,.2,.04,.02,'#ffcf5c',[0,.39,.25],[-.2,0,0])}
+  if(c=='s'){if(F){b.ring(.29,.03,'#fff',[0,.14,0],[PI/2,0,0]);b.ball(.035,'#ffd978',[0,.42,.25])}else{b.ring(.17,.035,d,[0,.52,.02],[PI/2,0,0]);b.box(.1,.26,.03,.015,'#cbb0f2',[0,.38,.255],[-.2,0,0]);for(let i=0;i<3;i++)b.ball(.018,d,[0,.3+i*.08,.285-i*.018],[1,1,1],[0,0,0],8)}}
   if(c=='f'){b.ring(.18,.035,'#fff3d8',[0,.52,.02],[PI/2,0,0]);b.tube(.17,.13,.2,'#e2a95c',[.42,.2,.16]);b.ball(.1,'#8fc4d8',[.4,.33,.16],[1.5,.7,.6],[0,0,.7]);b.ring(.14,.02,'#b97a3a',[.42,.3,.16],[0,.3,0],[1,1.3,1],PI)}
-  if(c=='p'){b.lathe([[.2,.36],[.4,.12],[.42,.1],[0,.1]],'#fff0d6');b.lathe([[.19,.4],[.37,.19],[.39,.17],[0,.17]],d)}
+  if(c=='p'){if(F){b.lathe([[.2,.36],[.4,.12],[.42,.1],[0,.1]],'#fff0d6');b.lathe([[.19,.4],[.37,.19],[.39,.17],[0,.17]],d)}else for(const s of[-1,1])b.ball(.09,'#ffd978',[s*.075,.49,.235],[1.1,.75,.5],[0,0,s*.4],10)}
   if(c=='d')for(let i=0;i<8;i++)b.ring(.36,.115,i%2?'#fff':'#3fc286',[0,.34,0],[PI/2,0,i*PI/4],[1,1,1],PI/4);
   b.M=new T.Matrix4().makeTranslation(0,.5,0).multiply(new T.Matrix4().makeRotationX(-.2)).multiply(new T.Matrix4().makeTranslation(0,-.5,0));
-  b.ball(.42,sk,[0,.88,0],[1.07,.95,1],[0,0,0],28);for(const s of[-1,1])b.ball(.075,sk,[s*.45,.84,0]);
-  if(c!='s')b.dome(.452,1.42,hr,[0,c=='f'?.84:.89,-.01],[c=='f'?-.7:-.5,0,0],[1.07,c=='f'?.8:.97,1]);
-  if(c=='f'||c=='p'){for(const s of[-1,1])b.ball(.15,hr,[s*.42,.72,-.14],[.8,1.3,.9])}
+  b.ball(.42,sk,[0,.88,0],[1.07,.95,1],[0,0,0],28);for(const s of[-1,1]){b.ball(.075,sk,[s*.45,.84,0]);if(F)b.ball(.036,'#ffd978',[s*.47,.745,.04],[1,1,1],[0,0,0],10)}
+  // hair: hers shows below the hat (long, buns or braids), his is short with sideburns
+  b.dome(.452,F?1.42:1.3,hr,[0,c=='f'?.84:.89,-.01],[c=='f'?-.7:-.5,0,0],[1.07,c=='f'?.8:.97,1]);
+  if(F){if(old)b.ball(.19,hr,[0,.62,-.4],[1.1,1,.9]);else if(adult)for(const s of[-1,1])b.ball(.16,hr,[s*.42,.72,-.12],[.8,1.3,.9]);
+    else for(const s of[-1,1]){b.ball(.13,hr,[s*.45,.7,-.06],[.85,1.1,.9]);b.ball(.1,hr,[s*.49,.53,-.03],[.85,1.15,.85]);b.ball(.05,c?d:'#8fd6c9',[s*.475,.61,.0],[1.3,.8,1.3],[0,0,0],10);b.ball(.07,hr,[s*.5,.4,0],[.8,1.2,.8],[0,0,0],10)}}
+  else for(const s of[-1,1])b.ball(.07,hr,[s*.43,.9,.1],[.55,1.5,1],[0,0,0],10);
   if(c=='f'){b.tube(.05,.56,.36,'#f6d488',[0,1.27,-.03],[-.12,0,0],[1,1,1],26);b.tube(.56,.52,.03,'#dfae58',[0,1.06,-.015],[-.12,0,0],[1,1,1],26);b.tube(.27,.35,.09,d,[0,1.24,-.028],[-.12,0,0],[1,1,1],26)}
-  if(c=='s'){b.dome(.455,1.2,'#e9e4f2',[0,.89,.0],[.25,0,0],[1.05,.96,1]);b.dome(.5,1.85,'#cbb0f2',[0,.86,-.03],[-.78,0,0],[1.06,1.03,1]);b.ball(.17,'#cbb0f2',[0,.5,-.3],[2.1,1.3,.8])}
+  if(c=='s'&&F){b.dome(.455,1.2,'#e9e4f2',[0,.89,.0],[.25,0,0],[1.05,.96,1]);b.dome(.5,1.85,'#cbb0f2',[0,.86,-.03],[-.78,0,0],[1.06,1.03,1]);b.ball(.17,'#cbb0f2',[0,.5,-.3],[2.1,1.3,.8])}
+  if(c=='s'&&!F){b.dome(.5,1.42,'#cbb0f2',[0,.95,-.03],[-.12,0,0],[1.08,.86,1.04]);b.tube(.505,.515,.085,d,[0,1.03,-.03],[-.12,0,0],[1.09,1,1.05],28);b.tube(.3,.32,.05,'#b494e6',[0,1.03,.35],[.14,0,0],[1.1,1,.7])}
   if(c=='e'){b.dome(.47,1.38,d,[0,.93,-.01],[-.2,0,0],[1.06,.95,1]);b.tube(.3,.32,.05,'#1f5cb4',[0,1.05,.33],[.12,0,0],[1.05,1,.85]);b.ball(.05,'#fff',[0,1.38,-.08])}
   if(c=='d'){b.dome(.47,1.25,d,[0,.95,-.01],[-.15,0,0],[1.06,.95,1]);b.lathe([[.43,1.1],[.6,.99],[.62,1.02],[.44,1.15]],d,[0,0,-.02]);b.tube(.45,.475,.09,'#fff',[0,1.13,-.02],[-.1,0,0],[1.03,1,.98],24)}
-  if(c=='p'){for(const s of[-1,1]){b.ball(.2,d,[s*.24,1.3,.02],[1.25,.85,.6],[0,0,s*.45]);b.ball(.1,hr,[s*.4,1.12,-.12])}b.ball(.1,'#ffb067',[0,1.27,.05])}
+  if(c=='p'&&F){for(const s of[-1,1]){b.ball(.2,d,[s*.24,1.3,.02],[1.25,.85,.6],[0,0,s*.45]);b.ball(.1,hr,[s*.4,1.12,-.12])}b.ball(.1,'#ffb067',[0,1.27,.05])}
+  if(c=='p'&&!F){b.tube(.31,.42,.3,d,[0,1.28,-.04],[-.12,0,0],[1.04,1,1],24);b.tube(.425,.44,.1,'#ffd978',[0,1.18,-.03],[-.12,0,0],[1.04,1,1],24);b.tube(.58,.6,.05,d,[0,1.11,-.02],[-.12,0,0],[1,1,.95],26)}
   if(!c){b.dome(.47,1.38,'#ff8fa0',[0,.93,-.01],[-.2,0,0],[1.06,.95,1]);b.tube(.3,.32,.05,'#d8455c',[0,1.05,.33],[.12,0,0],[1.05,1,.85]);b.ring(.2,.07,'#8fd6c9',[0,.54,.03],[PI/2,0,0])}
   const M=b.M,ok=Bag(),sad=Bag();ok.M=sad.M=M;
-  for(const s of[-1,1]){ok.ball(.062,'#3d2338',[s*.165,.87,.395],[1,1.35,.5]);ok.ball(.021,'#fff',[s*.165+.022,.905,.43]);ok.ball(.075,'#ff9a94',[s*.285,.755,.325],[1.1,.65,.35],[0,s*.6,0]);
-    sad.ball(.1,'#fff',[s*.165,.87,.37],[1,1.15,.5]);sad.ball(.042,'#3d2338',[s*.165,.86,.425]);sad.pill(.018,.09,hr,[s*.18,1.01,.39],[0,0,PI/2+s*.45]);sad.ball(.075,'#ff9a94',[s*.3,.75,.31],[1.1,.65,.35],[0,s*.6,0])}
-  ok.ring(.05,.015,'#8f3b4a',[0,.79,.412],[0,0,PI],[1,1,1],PI);sad.ball(.07,'#8f3b4a',[0,.72,.385],[1,1.25,.5]);
+  for(const q of[ok,sad]){if(F)for(const s of[-1,1])for(let i=0;i<2;i++)q.pill(.013,.05,'#3d2338',[s*(.215+i*.018),.915-i*.035,.392-i*.012],[0,0,-s*(.75+i*.4)]); // lashes
+    if(!F&&adult)for(const s of[-1,1])q.ball(.062,hr,[s*.055,.795,.408],[1.25,.5,.5],[0,0,-s*.28],10); // a moustache
+    if(old)for(const s of[-1,1]){q.ring(.1,.013,'#8a6a80',[s*.165,.865,.415],[0,s*.18,0]);if(s>0)q.pill(.011,.06,'#8a6a80',[0,.875,.432],[0,0,PI/2])}} // glasses
+  for(const s of[-1,1]){ok.ball(.062,'#3d2338',[s*.165,.87,.395],[1,1.35,.5]);ok.ball(.021,'#fff',[s*.165+.022,.905,.43]);ok.ball(.075,'#ff9a94',[s*.285,.755,.325],F?[1.1,.65,.35]:[.9,.45,.3],[0,s*.6,0]);if(!F)ok.pill(.017,.085,old?'#bdb5c4':hr,[s*.17,1,.385],[0,0,PI/2-s*.12]);
+    sad.ball(.1,'#fff',[s*.165,.87,.37],[1,1.15,.5]);sad.ball(.042,'#3d2338',[s*.165,.86,.425]);sad.pill(F?.014:.019,.09,old?'#bdb5c4':hr,[s*.18,1.01,.39],[0,0,PI/2+s*.45]);sad.ball(.075,'#ff9a94',[s*.3,.75,.31],[1.1,.65,.35],[0,s*.6,0])}
+  const my=!F&&adult?.745:.79;ok.ring(.05,.015,F?'#d8455c':'#8f3b4a',[0,my,.412],[0,0,PI],[1,1,1],PI);sad.ball(.07,'#8f3b4a',[0,.71,.385],[1,1.25,.5]);
   return geoBank[key]=[b.geo(),ok.geo(),sad.geo()]}
+// k = the name's place in NAMES
 function rider(c,k){const o=new T.Group(),i=new T.Group(),[a,ok,sad]=riderGeo(c,k),m=(g,s)=>{const q=new T.Mesh(g,clay);q.castShadow=s;q.receiveShadow=s;i.add(q);return q};m(a,true);o.ok=m(ok);o.sad=m(sad);o.sad.visible=false;o.in=i;o.add(i);
   if(c){const g=new T.Mesh(badge.geo=badge.geo||new T.CircleGeometry(.235,28),badge[c]=badge[c]||new T.MeshBasicMaterial({map:tex(128,128,x=>{x.fillStyle='#fff';x.beginPath();x.arc(64,64,64,0,7);x.fill();paint(x,c,64,64,3.7,D[c].c,'#fff')}),transparent:true}));g.position.set(0,c=='p'?1.5:1.44,c=='f'?.34:.3);g.rotation.x=-.62;i.add(g)}
   return o}
@@ -355,19 +370,19 @@ function plazaPart(b,l,i,on){const C=['#ff8fa0','#8fd6c9','#ffd978','#79b4f2','#
 // p = pieces [name, coins, what the owner of the place says, where the dust goes]. Bits in rec.b: five for each place, the store first
 const PLACES=[
 {n:'Sari-sari store',x:SX,part:shopPart,need:0,h:3.15,who:'Aling Nena',sign:[3,['Aling Nena','SARI-SARI STORE'],2.6,[0,2.78,1.145]],hi:'My poor store! Can you help me fix it?',end:'Ang ganda! Salamat po! Bukas na kami!',is:'Bukas na po kami! We are open!',
- host:['f',.55,2.05,.86,4],friends:[['e',-1.6,1.78,.7,2,.52],['p',-1.02,1.78,.7,3,.52],['d',1.5,2.45,.8,1],['s',-.35,2.55,.8,6]],
+ host:['f',.55,2.05,.86,0],friends:[['e',-1.6,1.78,.7,2,.52],['p',-1.02,1.78,.7,3,.52],['d',1.5,2.45,.8,1],['s',-.35,2.55,.8,6]],
  p:[['New roof',15,'Wow, no more leaks!',[0,2.4,.4]],['Fresh paint',25,'Ang ganda ng kulay!',[0,1,1]],['Shelves and goods',40,'Now I have things to sell!',[-.5,1.1,1.2]],['Sign and awning',50,'Everyone can find us now!',[0,2.5,1.2]],['Bench and lights',60,'A nice place to rest!',[-.4,.5,1.8]]]},
 {n:'Bahay kubo',x:4.3,part:kuboPart,need:18,h:3.5,who:'Aling Cora',hi:'My old kubo needs some love. Tulong po!',end:'Parang bago! It feels like home again!',is:'Tuloy po kayo! Come on in!',
- host:['f',1.62,2.1,.86,6],friends:[['s',-.35,2.3,.8,1],['e',-1,2.35,.72,2],['p',2.2,2.25,.72,3]],
+ host:['f',1.62,2.1,.86,17],friends:[['s',-.35,2.3,.8,1],['e',-1,2.35,.72,2],['p',2.2,2.25,.72,3]],
  p:[['Bamboo stairs',25,'No more jumping to my door!',[.7,.5,1.4]],['Window',40,'Ang presko! Fresh air at last!',[-.55,1.5,1]],['Garden',60,'Fresh gulay for everyone!',[-1,.3,1.6]],['Lanterns',75,'So bright at night!',[0,1.9,1.2]],['Walls and roof',100,'Strong enough for any bagyo!',[0,2,1]]]},
 {n:'School',x:10.2,part:schoolPart,need:21,h:3.7,who:'Teacher Joy',sign:[3,['BARANGAY SCHOOL'],2.2,[0,2.36,1.03]],hi:'The children miss their school. Can you help?',end:'Ang galing! Class is open!',is:'Magandang umaga po! Welcome to class!',
- host:['e',.38,2.1,.86,5],friends:[['e',-1.32,.98,.62,2],['p',-.35,.98,.62,3],['d',1.47,1.6,.5,1,1.06]],
+ host:['e',.38,2.1,.86,0],friends:[['e',-1.32,.98,.62,2],['p',-.35,.98,.62,3],['d',1.47,1.6,.5,10,1.06]],
  p:[['Flag',60,'Time for the flag ceremony!',[-2,2.4,1.2]],['Trees',75,'Shade for recess! Ang lamig!',[0,1.8,.6]],['Desks',90,'Everyone has a seat now!',[-.75,.8,1.4]],['Fresh paint',105,'Bagong-bago! Like new!',[0,1.4,1]],['Playground',120,'Laro na! Recess time!',[1.7,.7,1.7]]]},
 {n:'Chapel',x:-2.2,part:chapelPart,need:24,h:4.4,who:'Lola Ising',hi:'Our chapel has been quiet for so long.',end:'Napakaganda! Salamat, anak!',is:'Ang payapa dito. So peaceful.',
- host:['s',1.4,2.1,.86,5],friends:[['s',-1,2.15,.8,2],['f',-1.8,2.1,.8,3],['e',2.15,2.3,.66,4]],
+ host:['s',1.4,2.1,.86,5],friends:[['s',-1,2.15,.8,13],['f',-1.8,2.1,.8,3],['e',2.15,2.3,.66,4]],
  p:[['Flowers',90,'Sampaguita! Ang bango!',[.5,.4,1.4]],['Windows',110,'Look at the colours!',[.55,1.4,.8]],['Doors and paint',130,'Open to everyone again!',[.2,1.4,.9]],['Lights',150,'Ready for Simbang Gabi!',[.3,2.6,.9]],['Bell',170,'Ding dong! I missed that sound!',[-1.25,2.5,.7]]]},
 {n:'Plaza',x:16.25,part:plazaPart,need:27,h:4.4,who:'Tita Baby',hi:'No plaza, no fiesta! Let us fix it!',end:'Fiesta na! The whole barangay is ready!',is:'Fiesta na! Tara, sayaw tayo!',
- host:['p',1.4,2.1,.86,5],friends:[['f',-2.05,2.1,.78,1],['s',-1.35,2.2,.78,2],['e',-.6,-.45,.72,3,.57],['d',.6,-.45,.72,4,.57],['p',2.15,2.2,.7,2]],
+ host:['p',1.4,2.1,.86,8],friends:[['f',-2.05,2.1,.78,1],['s',-1.35,2.2,.78,2],['e',-.6,-.45,.72,3,.57],['d',.6,-.45,.72,4,.57],['p',2.15,2.2,.7,12]],
  p:[['Banderitas',130,'Ang kulay! So festive!',[0,2.8,1.8]],['Parol',155,'It shines like Christmas!',[0,3.7,0]],['Food stalls',180,'Fishball, buko, kain na!',[0,1,1]],['Fountain',210,'Splash! Ang sarap ng tubig!',[0,.7,1.4]],['Stage',235,'Who will sing first?',[0,1.4,.2]]]}];
 const bits=k=>rec.b>>5*k&31,built=k=>PLACES[k].p.filter((_,i)=>bits(k)>>i&1).length,full=k=>bits(k)==ALL,opened=k=>!k||full(k-1)&&total()>=PLACES[k].need;
 const site=()=>{const k=PLACES.findIndex((_,k)=>!full(k));return k<0?PLACES.length-1:k}; // the place being rebuilt, or waiting to open
@@ -479,7 +494,7 @@ const sfx={pop:n=>{snd('board',step5(n));buzz(8)},sit:()=>{snd('bench');buzz(8)}
 
 // ---------- Game state. G is plain JSON so undo is a stack of copies
 let spent=0,mode='menu',pn=0,paused=false,hop=0,heldAt=0,over=null,lv=0,L,G,hist,P,busy=false,run=0,used,t0,taps;
-const col=id=>L.q[id/10|0][id%10],nm=id=>NAMES[(id*7+lv*5)%NAMES.length];
+const col=id=>L.q[id/10|0][id%10],who=id=>(id*7+lv*5)%NAMES.length,nm=id=>NAMES[who(id)];
 const lineX=i=>(i-(L.q.length-1)/2)*1.6,lineZ=()=>L.b?1.95:.55,benchX=k=>L.b==2?[.6,1.95][k]:[-.15,1.15,2.45][k];
 const logic=()=>({p:G.p,b:G.bench.filter(x=>x!=null).map(col).sort().join(''),c:G.c,n:G.seats.length,d:G.seats.length?L.j[G.c].r.indexOf(col(G.seats.at(-1))):9,m:G.m});
 const say=t=>$('say').textContent=t;
@@ -493,7 +508,7 @@ function load(n,saved){clear();lv=n;L=LV[n];sheet();
   G=saved?.G||{p:L.q.map(()=>0),bench:Array(L.b).fill(null),c:-1,seats:[],m:(1<<L.j.length)-1,trap:-1};hist=saved?.hist||[];used=saved?.used||{undo:0,hint:0};t0=Date.now();spent=taps=0;
   if(!saved){stat().tries++;mem.set(rec)}
   $('lvb').textContent='Level '+(n+1);Object.values(P||{}).forEach(p=>p.el.removeFromParent());while(PL.children.length)wipe(PL.children[0]);const pz=buildPlaza(L,lineZ());PL.cat=pz.cat;PL.add(pz);noJeep();
-  P={};L.q.forEach((q,i)=>[...q].forEach((c,k)=>{const id=i*10+k;P[id]={id,in3:1,el:rider(c,id+i*2+lv),x:0,y:0,z:0,s:1}}));
+  P={};L.q.forEach((q,i)=>[...q].forEach((c,k)=>{const id=i*10+k;P[id]={id,in3:1,el:rider(c,who(id)),x:0,y:0,z:0,s:1}}));
   if(G.c>=0)drawJeep(G.c);settle();fit();foot();
   if(G.c<0&&!L.pick)arrive(0);else drawWait();
   say(['', 'Read the sign: the last stop boards first.','New: riders not on this route wait on the bench. Tap them when their jeepney comes.','Bench space is tight. Save it.','Three jeepneys. Look at who comes next.','New: you pick which jeepney comes next.','Five places now. Plan the order.','A four-stop route, six seats.','Pick your jeepney, and plan ahead.','The last one. Good luck!'][n]);coach()}
@@ -534,7 +549,7 @@ async function ride(){const r=run,J=L.j[G.c],on=G.seats.slice(),px=geo.x0-.42;fo
     const o={el:e,x:9,y:0,z:-3.75};PX.add(e);put(o);await tw(o,{x:px},700,'out');if(r!=run)return;tw(sv,{x:0},130);
     while(on.length&&col(on.at(-1))==c){const p=P[on.pop()],n=got++;await tw(p,{x:geo.door+.35},80+on.length*10,'lin');if(r!=run)return;scn.add(p.el);sfx.coin(n);goTo(p,{x:geo.door-.05+(n%3)*.55,y:.1,z:-.75+(n%2)*.2,s:.92},260,'out',.6).then(()=>nap(160)).then(()=>{if(r==run)return tw(p,{s:0,y:1.1},240,'in')}).then(()=>{if(r==run)p.el.removeFromParent()});await nap(120);if(r!=run)return}
     if(on.some(id=>col(id)==c)){const v=on.filter(id=>col(id)==c).at(-1),w=on.length-1-on.lastIndexOf(v);sfx.knock();mood(P[v],true);rate=1;bubble('PARA PO!',geo.seat(G.seats.indexOf(v)),0);const j={el:JG,x:0};for(const d of[.07,-.07,.07,-.07,0]){await tw(j,{x:d},60);if(r!=run)return}
-      await nap(650);if(r!=run)return;return lose(`${nm(v)} is stuck`,`${D[c].n} is stop ${i+1}, but ${w==1?'someone going farther is':w+' riders going farther are'} sitting between ${nm(v)} and the door.`,1)}
+      await nap(650);if(r!=run)return;return lose(`${nm(v)} is stuck`,`${D[c].n} is the ${NTH[i]} stop, but ${w==1?'someone going farther is':w+' riders going farther are'} sitting between ${nm(v)} and the door.`,1)}
     await nap(180);if(r!=run)return;tw(sv,{x:1},180);tw(o,{x:-14},620,'in').then(()=>wipe(e))}
   puff();await tw({el:JG,x:0},{x:12},720,'in');if(r!=run)return;tw(sv,{x:0},200);rate=1;noJeep();JG.position.set(0,0,0);G.c=-1;G.seats=[];busy=false;
   if(!G.m)return win();hits();if(L.pick){drawWait();foot();say('Off they go. Tap the jeepney you want next.')}else arrive(L.j.findIndex((_,i)=>G.m>>i&1))}
@@ -612,7 +627,7 @@ function face0(){const n=nextLv(),t=total();$('gl').textContent=n<0?'All levels 
 function scene(m){mode=m;document.body.className=m+' ready';$('menu').classList.remove('off');TF.visible=m=='game';VG.visible=m!='game';m=='build'?shine(PLACES[pn].x,SZ+1):shine(0,0);music(m=='game'?'play':'menu')}
 function enterMenu(){clear();sheet();t0=0;Object.values(P||{}).forEach(p=>p.el.removeFromParent());while(PL.children.length)wipe(PL.children[0]);G=null;P={};$('hits').innerHTML='';scene('menu');
   noJeep();jeep=buildJeep({r:'fsd',n:5},0,'Reyna ng Daan');geo=jeep.geo;JG.add(jeep.g);jeep.g.sign.parent.visible=false;
-  [...'pdsef'].forEach((c,i)=>{const p=P[i]={id:i,el:rider(c,i*3+1),x:geo.seat(4-i),y:.5,z:JZ+.06,s:.84};mood(p,false);inn.add(p.el);put(p)});sv.x=calm?0:.8;face0();fit()}
+  [...'pdsef'].forEach((c,i)=>{const p=P[i]={id:i,el:rider(c,[3,1,5,2,0][i]),x:geo.seat(4-i),y:.5,z:JZ+.06,s:.84};mood(p,false);inn.add(p.el);put(p)});sv.x=calm?0:.8;face0();fit()}
 // ---------- The build screen: the camera goes up to the real place in the barangay. pn = the place on screen
 let putting=false;const tell=t=>$('bs').textContent=t;
 function goBuild(){goPlace(site())}
