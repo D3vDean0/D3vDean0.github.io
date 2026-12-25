@@ -38,13 +38,15 @@ h1 span{grid-area:1/1;position:relative}h1 span:first-child{color:#fff;-webkit-t
 header p span{display:block}header p{margin:auto;font-size:clamp(17px,4.7vw,25px);line-height:1.25;font-weight:600;text-wrap:balance}
 header .btn{min-height:78px;padding:0 44px;font-size:31px;border-radius:36px}
 header small{display:table;margin:22px auto 0;padding:7px 18px;border-radius:20px;background:#fff;font-size:clamp(14px,4vw,16px);font-weight:600;white-space:nowrap}
+header a.alt[hidden]{display:none!important}header a.alt{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:4px 18px;font-size:18px;font-weight:600;color:var(--ink);text-underline-offset:4px}
 </style>
 <header>
 <picture><source media="(min-aspect-ratio:1/1)" srcset="hero-wide.jpg"><img src="hero-tall.jpg" alt="Isang makulay na jeepney na puno ng pasahero, dumadaan sa barangay habang papalubog ang araw"></picture>
 <div><h1 aria-label="Para Po!"><span aria-hidden="true">Para Po!</span><span aria-hidden="true">Para Po!</span></h1>
 <p><span>Bagong jeepney puzzle game.</span> <span>Ikaw ang isa sa mga unang susubok!</span></p></div>
 <div><a class="btn" href="play/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15a1.800 1.800 0 0 0 2.700 1.500l12-7.500a1.800 1.800 0 0 0 0-3L9.700 3A1.800 1.800 0 0 0 7 4.500z"/></svg>Laruin</a>
-<small>10 to 15 minutes lang, walang i-install</small></div>
+<small>10 to 15 minutes lang, walang i-install</small>
+<a class="alt" href="#app">O kunin ang Android app</a></div>
 </header>
 
 <style>
@@ -67,6 +69,32 @@ header small{display:table;margin:22px auto 0;padding:7px 18px;border-radius:20p
 <li><div class="pic"><img src="levels.jpg" alt="Ang Levels screen ng laro, may Tester results button sa ibaba"></div><div><h3>2. Kopyahin ang results</h3><p>I-tap ang <b>Levels</b>, tapos <b>Tester results</b>, tapos <b>Copy results</b>.</p></div></li>
 <li><div class="pic"><div class="chat" aria-hidden="true"><span>Para Po! prototype version 2, tester results…</span><span>Nalito ako sa level 3, pero ang saya!</span></div></div><div><h3>3. I-send sa nag-imbita sa 'yo</h3><p>I-paste sa Messenger at dagdagan ng kahit isang komento. Mas honest, mas maganda.</p></div></li>
 </ol>
+</div></section>
+
+<style>
+#app{background:#8fd6c9;scroll-margin-top:0}
+#app .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(26px,5vw,64px);align-items:center}
+.ba{position:relative;aspect-ratio:1;border-radius:34px;overflow:hidden;box-shadow:0 9px 0 #4aa396;background:#ffd6bd}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ba img:last-of-type{clip-path:inset(0 0 0 var(--x,32%))}
+.ba::after{content:'';position:absolute;top:0;bottom:0;left:var(--x,32%);width:6px;margin-left:-3px;background:#fff;pointer-events:none}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.ba:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:4px}
+.ba b{position:absolute;top:14px;padding:4px 14px;border-radius:14px;background:#fff;font-size:15px;font-weight:600;pointer-events:none}.ba b:nth-of-type(1){left:14px}.ba b:nth-of-type(2){right:14px}
+#app .get{margin:24px 0 14px}#app .fine{font-size:16px}#app .fine a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+#app ol{margin:22px 0 0;padding:20px 22px 20px 44px;background:#fff;border-radius:28px;max-width:60ch}#app ol li{padding-left:4px;margin-bottom:9px}#app ol li:last-child{margin:0}
+.ios #app ol,.ios #app .fine,html:not(.ios) #app .ip{display:none}
+@media(max-width:820px){#app .in{grid-template-columns:minmax(0,1fr)}#app .ba{order:-1;max-width:460px;width:100%}}
+</style>
+<section class="band" id="app"><div class="in">
+<div><h2>Bago sa Android app: ayusin ang tindahan ni Aling Nena</h2>
+<p>Kumita ng barya sa bawat level, tapos gamitin sa bagong bubong, pintura, paninda, karatula at tambayan. Nasa app pa lang ito.</p>
+<a class="btn get" id="apk" href="Para-Po-test.apk" download>I-download ang app</a>
+<p class="fine">Para sa Android 8 pataas, 7 MB, test version 0.3. Naka-iPhone ka? <a href="play/">Sa website ka maglaro</a>, hindi kailangan ng app.</p>
+<p class="ip">Pang-Android lang ang app. Sa iPhone, sa website ka maglaro. Hindi na kailangang mag-install.</p>
+<ol><li>Kung nasa Messenger o Facebook ka, buksan muna ang page na ito sa Chrome.</li>
+<li>I-tap ang <b>I-download ang app</b>, tapos buksan ang file.</li>
+<li>Kung magtanong ang phone, payagan ang pag-install mula sa Chrome.</li>
+<li>Puwedeng magbabala ang Google Play Protect dahil wala pa sa Play Store ang app. Kung hindi ka komportable, sa website ka na lang maglaro.</li></ol></div>
+<div class="ba"><img src="store-old.jpg" alt="Lumang tindahan na may sirang bubong at nakapakong bintana"><img src="store-new.jpg" alt="Bagong sari-sari store ni Aling Nena na may ilaw, paninda at mga kapitbahay"><b>Dati</b><b>Ngayon</b><input type="range" id="cmp" min="4" max="96" value="32" aria-label="Ikumpara ang luma at bagong tindahan"></div>
 </div></section>
 
 <style>
@@ -93,14 +121,14 @@ header small{display:table;margin:22px auto 0;padding:7px 18px;border-radius:20p
 <h2>May problema?</h2>
 <details open><summary>Mabagal o walang tunog</summary><p>Kung binuksan mo sa loob ng Messenger o Facebook, i-tap ang menu sa itaas at piliin ang "Open in Chrome" o "Open in browser". I-check din ang volume, at sa iPhone, ang silent switch.</p></details>
 <details><summary>Hindi ko alam ang gagawin</summary><p>Sabihin mo sa amin kung saan ka naipit. Iyan mismo ang kailangan naming ayusin. Kung gusto mo nang tumuloy, may How to play sa main menu at may Hint sa bawat level.</p></details>
-<details><summary>Nawala ang progress ko</summary><p>Naka-save ito sa browser na ginamit mo. Buksan ulit ang laro sa parehong phone at parehong browser.</p></details>
+<details><summary>Nawala ang progress ko</summary><p>Naka-save ito sa browser na ginamit mo. Buksan ulit ang laro sa parehong phone at parehong browser. Magkahiwalay din ang progress sa website at sa app.</p></details>
 <details><summary>Anong information ang kinukuha ng laro?</summary><p>Naka-save lang sa phone mo ang scores mo, at hindi hinihingi ng laro ang pangalan o number mo. Kasama sa results ang model ng phone mo at kung gaano ka-smooth ang laro. Makikita lang namin ang mga ito kapag ikaw mismo ang nag-send.</p></details>
 </div></section>
 
 <style>
-#droid{background:#8fd6c9}
+#droid{background:#ffd978}
 #droid .in{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:40px;align-items:center}
-#droid img{width:230px;height:230px;border-radius:52px;box-shadow:0 9px 0 #4aa396}
+#droid img{width:230px;height:230px;border-radius:52px;box-shadow:0 9px 0 #dea23f}
 #droid ul{margin:16px 0 26px;padding-left:22px}#droid li{margin-bottom:5px}
 #copy{white-space:nowrap}
 @media(max-width:700px){#droid .in{grid-template-columns:minmax(0,1fr);gap:26px}#droid img{width:132px;height:132px;border-radius:32px;order:-1}}
@@ -109,7 +137,7 @@ footer{background:var(--ink);color:#ffeadf;text-align:center}
 footer p{margin:0 auto 22px;font-size:clamp(22px,4vw,30px);line-height:1.2;font-weight:600;text-wrap:balance}
 </style>
 <section class="band" id="droid"><div class="in">
-<div><h2>May Android phone ka? Sumama sa susunod na test</h2>
+<div><h2>Tulungan kaming makarating sa Google Play</h2>
 <p>Kailangan namin ng 12 tao bago mailabas ang Para Po! sa Google Play. Ang kailangan lang:</p>
 <ul><li>Android phone at Google account</li><li>Hindi aalis sa test sa loob ng 14 na araw</li></ul>
 <button class="btn" id="copy" type="button">Kopyahin: "Sasali ako!"</button></div>
@@ -118,6 +146,9 @@ footer p{margin:0 auto 22px;font-size:clamp(22px,4vw,30px);line-height:1.2;font-
 <footer class="band"><p>Salamat po sa pagtulong!</p><a class="btn" href="play/">Laruin ang Para Po!</a></footer>
 <script>
 {
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+if(ios){document.documentElement.classList.add('ios');const a=document.getElementById('apk');a.href='play/';a.removeAttribute('download');a.textContent='Laruin sa website';document.querySelector('.alt').hidden=true}
+const c=document.getElementById('cmp');c.oninput=()=>c.parentNode.style.setProperty('--x',c.value+'%');
 const b=document.getElementById('copy'),msg='Sasali ako sa Android test ng Para Po! May Android phone at Google account ako.';
 b.onclick=async()=>{try{await navigator.clipboard.writeText(msg);b.textContent='Nakopya! I-send mo na'}catch{b.textContent='I-message mo: "Sasali ako!"'}};
 }
