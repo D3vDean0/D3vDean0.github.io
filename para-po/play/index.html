@@ -96,6 +96,21 @@ footer button{min-height:54px;padding:0 6px;display:flex;align-items:center;just
 #sheet textarea{width:100%;height:150px;font:500 16px/1.35 Fredoka,Arial,sans-serif;border:2px solid var(--edge);border-radius:18px;padding:12px;margin-bottom:14px;color:var(--ink);background:#fff8f4;-webkit-user-select:text;user-select:text}
 </style>
 <footer><div><button id="un"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg><span>Undo</span></button><button id="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8zM10 21h4"/></svg><span>Hint</span></button><button id="re"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg><span>Restart</span></button></div></footer>
+<style>
+#tc,#spot,#hand{display:none}body.tut footer{display:none}
+body.tut #tc{position:fixed;z-index:2;left:12px;right:12px;bottom:max(14px,calc(6px + var(--sb)));max-width:440px;height:172px;margin:auto;padding:14px 16px 14px 12px;border-radius:30px;background:#fff;box-shadow:0 6px 0 var(--edge),0 14px 40px #7a305033;display:grid;grid-template:minmax(0,1fr) 48px/76px minmax(0,1fr);gap:8px 12px;align-items:center}
+#tm{grid-row:1/3;align-self:center;text-align:center;font-weight:700;font-size:15px;line-height:1.1;color:var(--coral)}#tm svg{width:76px;height:76px;margin-bottom:4px}#tc .no,#tc.sad .ok{display:none}#tc.sad .no{display:inline}
+#tt{margin:0;font-size:18px;line-height:1.36;font-weight:500}#tt b{font-weight:700;color:var(--coral)}.nb{white-space:nowrap}#tt.in{animation:pop .22s ease-out}
+.tg{display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 5px;border-radius:9px;color:#fff;font-style:normal;font-weight:600;font-size:.94em;line-height:1.3;vertical-align:baseline;white-space:nowrap}.tg svg{width:16px;height:16px}
+#tb{display:flex;align-items:center;justify-content:space-between;gap:10px}#td{display:flex;gap:6px}#td i{width:10px;height:10px;border-radius:50%;background:#f3dcd2}#td .dn{background:var(--butter)}#td .at{width:24px;border-radius:9px;background:var(--coral)}
+#tn{min-height:44px;padding:0 18px;white-space:nowrap;background:var(--coral);color:#fff;box-shadow:0 5px 0 #9d2a42}#tn:active{box-shadow:0 1px 0 #9d2a42}#tn[hidden]{display:none}
+#spot{position:fixed;z-index:2;pointer-events:none;border-radius:24px}body.tut #spot.dim{display:block;box-shadow:0 0 0 4px #fff,0 0 0 200vmax #3d2338a6}body.tut #spot.ring{display:block;box-shadow:0 0 0 5px var(--coral),0 0 0 9px #fffc;animation:ring .7s ease-in-out infinite alternate}#spot.ring:not([data-l=''])::after{content:attr(data-l);position:absolute;left:50%;bottom:calc(100% + 9px);translate:-50% 0;padding:5px 12px 6px;border-radius:14px;background:var(--coral);color:#fff;font-weight:700;font-size:16px;line-height:1;white-space:nowrap}@keyframes ring{to{scale:1.05}}
+#hand{position:fixed;z-index:2;width:62px;height:70px;margin:-3px 0 0 -23px;pointer-events:none;filter:drop-shadow(0 4px 5px #54324a66);transform-origin:23px 3px;animation:tap .65s ease-in-out infinite alternate}body.tut #hand.on{display:block}@keyframes tap{from{transform:translate(9px,13px) scale(1.06)}to{transform:none}}
+@media(max-width:350px){body.tut #tc{grid-template-columns:58px minmax(0,1fr);gap:6px 10px;padding:12px 12px 12px 10px}#tm svg{width:58px;height:58px}#tt{font-size:16px}}
+@media(max-height:500px){body.tut #tc{height:92px;max-width:720px;grid-template:minmax(0,1fr)/58px minmax(0,1fr) auto;padding:10px 16px 10px 12px}#tm{grid-row:1}#tm svg{width:52px;height:52px;margin:0 auto}#tt{font-size:16px}#tb{flex-direction:column-reverse}}
+</style>
+<div id="spot"></div><svg id="hand" viewBox="0 0 62 70" aria-hidden="true"><path d="M17 8a6 6 0 0 1 12 0v21l2-1a6 6 0 0 1 8 3 6 6 0 0 1 9 3 6 6 0 0 1 8 6v11c0 9-7 16-17 16h-6c-6 0-10-3-13-8L8 44c-2-4 3-8 7-5l2 3z" fill="#fff" stroke="#54324a" stroke-width="3.400" stroke-linejoin="round"/><path d="M29 29v11M39 32v9M48 35v8" stroke="#54324a" stroke-width="2.600" stroke-linecap="round" fill="none"/></svg>
+<section id="tc" aria-label="Practice ride"><div id="tm"><svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="38" fill="#ffe9c4"/><path d="M13 76c0-17 9-25 25-25s25 8 25 25z" fill="#7fd3c6"/><path d="M24 52q14 11 28 0l4 7q-18 13-36 0z" fill="#fff"/><path d="M22 57q16 11 32 0" stroke="#d8455c" stroke-width="2" fill="none"/><circle cx="38" cy="37" r="19" fill="#e6a878"/><circle cx="19.500" cy="39" r="4" fill="#e6a878"/><circle cx="56.500" cy="39" r="4" fill="#e6a878"/><path d="M18 33q0-21 20-21t20 21q-20-7-40 0z" fill="#ff7f8f"/><path d="M17 34q21-10 42 0-2 4-6 3-15-5-30 0-4 1-6-3z" fill="#d8455c"/><circle cx="31" cy="41" r="2.600" fill="#3d2338"/><circle cx="45" cy="41" r="2.600" fill="#3d2338"/><path d="M27 49q5.500-5 11-1.500Q43.500 44 49 49q-5.500 2.500-11 0-5.500 2.500-11 0z" fill="#3a2a3f"/><path class="ok" d="M34 51.500q4 3.500 8 0" stroke="#8f3b4a" stroke-width="2.200" fill="none" stroke-linecap="round"/><g class="no" stroke="#3a2a3f" stroke-width="2" stroke-linecap="round" fill="none"><path d="M27 36l6 1.500M49 36l-6 1.500"/><circle cx="38" cy="53" r="2" fill="#8f3b4a" stroke="none"/></g></svg>Manong</div><p id="tt" role="status"></p><div id="tb"><span id="td" role="img"></span><button id="tn" hidden></button></div></section>
 <div id="scrim" hidden></div><section id="sheet" hidden role="dialog" aria-labelledby="sh"></section><div id="veil"></div>
 <script src="lib/three-0.159.0.min.js"></script>
 <script>
@@ -112,6 +127,12 @@ const LV=[
 {j:[{r:'psfe',n:6},{r:'pfd',n:5},{r:'spd',n:6}],q:['ffppd','fdss','fpps','epps'],b:3},
 {j:[{r:'efd',n:5},{r:'dfp',n:5},{r:'spf',n:5}],q:['desf','pdsd','ffdd','ppf'],b:3,pick:1},
 {j:[{r:'edfs',n:6},{r:'fps',n:6},{r:'pdsf',n:6}],q:['ffdfp','ssfss','fppe','ddfs'],b:3,pick:1}];
+// Practice rides: four tiny rides with the real rules, before level 1. Same format as the levels
+const TUT=[
+{j:[{r:'f',n:2}],q:['f','f'],b:0},
+{j:[{r:'fe',n:2}],q:['f','e'],b:0},
+{j:[{r:'fse',n:3}],q:['ef','s'],b:0},
+{j:[{r:'fs',n:2},{r:'ed',n:2}],q:['ds','fe'],b:2}];
 const D={ // destinations: name, colour, icon in a 24 box
 f:{n:'Palengke',e:'market',c:'#e0444f',i:'<path d="M2 12c4-6 11-7 16-1l4-4v10l-4-4c-5 6-12 5-16-1z"/><circle cx="7" cy="11" r="1.4" fill="var(--h)"/>'},
 s:{n:'Simbahan',e:'church',c:'#8a55d6',i:'<path d="M12 2a2 2 0 0 1 2 2c4 1 5 4 5 8 0 3 1 4 2 6H3c1-2 2-3 2-6 0-4 1-7 5-8a2 2 0 0 1 2-2zM9 19.500h6a3 3 0 0 1-6 0z"/>'},
@@ -226,7 +247,7 @@ function buildJeep(J,look,name){const n=J.n,W=n*.9+.15,TT=W+1.75,x0=.15-TT/2,g=n
   const m=mesh(b);m.receiveShadow=true;g.add(m,mesh(L2,glow,false,false));
   g.wh=wx.map(x=>{const w=Bag();w.ring(.27,.13,'#54405a');w.tube(.2,.2,.2,'#fff6ef',[0,0,0],[PI/2,0,0]);for(let i=0;i<5;i++)w.ball(.045,a,[Math.cos(i*1.257)*.12,Math.sin(i*1.257)*.12,.1]);w.ball(.05,'#ffd978',[0,0,.11]);const q=mesh(w);q.position.set(x,.38,.74);g.add(q);return q});
   const dr=rider('',1);dr.position.set(cab,.5,.05);dr.rotation.y=.55;dr.scale.setScalar(.8);g.add(dr);g.dr=dr;
-  const np=flat(2.2,.3,tex(700,96,(x,w,h)=>{x.font='700 66px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=['#d8455c','#23857b','#c77a10'][look];x.fillText(name,w/2,h/2+4,w)}));np.position.set((wx[0]+wx[1])/2,.66,.752);g.add(np);
+  const pw=Math.min(2.2,wx[1]-wx[0]-.95),np=flat(pw,.3,tex(700*pw/2.2,96,(x,w,h)=>{x.font='700 66px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle=['#d8455c','#23857b','#c77a10'][look];x.fillText(name,w/2,h/2+4,w)}));np.position.set((wx[0]+wx[1])/2,.66,.752);g.add(np);
   const st=J.r.length,sw=st*1.36;const back=Bag();back.box(sw+.2,1.02,.14,.14,'#fff',[0,0,-.09]);const sg=new T.Group();g.sign=flat(sw,.86,null);sg.add(mesh(back),g.sign);sg.position.set(Math.max(sw/2-.25,Math.min(TT-sw/2,TT/2-.1)),2.98,-.42);sg.rotation.x=-.42;g.add(sg);
   g.draw=on=>{g.sign.material.map?.dispose();g.sign.material.map=tex(st*256,162,(x,w,h)=>{for(let q=st-1;q>=0;q--){const s=J.r[q],X=q*256;x.globalAlpha=on==null||on==q?1:.32;x.fillStyle=D[s].c;x.beginPath();x.moveTo(X+(q?6:22),4);x.lineTo(X+226,4);x.lineTo(X+(q<st-1?254:248),h/2);x.lineTo(X+226,h-4);x.lineTo(X+(q?6:22),h-4);if(q)x.lineTo(X+34,h/2);else x.quadraticCurveTo(X+4,h-4,X+4,h-22),x.lineTo(X+4,22),x.quadraticCurveTo(X+4,4,X+22,4);x.closePath();x.fill();
     const mx=X+(q?137:122);paint(x,s,mx,54,3.6,'#fff',D[s].c);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='600 45px '+FONT;x.fillText(D[s].n,mx,123,q?192:206);x.globalAlpha=1}});g.sign.material.needsUpdate=true};g.draw();
@@ -290,7 +311,7 @@ function aim(p,az,el,top,bot,wide){const w=innerWidth,h=innerHeight;ren.setSize(
   cam.position.copy(t).addScaledVector(dir,d);cam.lookAt(t);cam.updateMatrixWorld();scn.fog.near=d+8;scn.fog.far=d+30}
 function fit(){const h=innerHeight;
   if(mode!='game'){const g=$('logo').getBoundingClientRect(),m=$('mb').getBoundingClientRect(),x=jeep.geo.x0,X=x+jeep.geo.TT;return aim([V(x-.5,0,-1.5),V(x,2.6,-3),V(X+.2,0,-1.6),V(X,2.2,-1.7),V(X,0,-3)],.62,.2,g.bottom+46,h-m.top+26,1.86)}
-  const many=L.j.length>1,top=$('say').getBoundingClientRect().bottom+(many?58:12),bot=h-$('un').getBoundingClientRect().top+12;$('next').style.display=many?'':'none';
+  const many=L.j.length>1,top=$('say').getBoundingClientRect().bottom+(many?58:12),bot=h-$(lv<0?'tc':'un').getBoundingClientRect().top+12;$('next').style.display=many?'':'none';
   const TT=Math.max(...L.j.map(j=>j.n))*.9+1.9,n=L.q.length,deep=Math.max(...L.q.map(q=>q.length)),end=lineZ()+(deep-1)*1.05+.55,p=[V(.15-TT/2-.85,.5,-1.5),V(.45+TT/2,.9,-1.5),V(0,3.45,-3)];
   if(L.b)p.push(V(-3.1,.4,.5),V(3.1,.4,.5));L.q.forEach((q,i)=>p.push(V(lineX(i)-.62,0,lineZ()+(q.length-1)*1.05+.55),V(lineX(i)+.62,0,end)));
   aim(p,0,.665,top,bot,1.95);hits()}
@@ -339,23 +360,23 @@ const sfx={pop:n=>{snd('board',step5(n));buzz(8)},sit:()=>{snd('bench');buzz(8)}
 
 // ---------- Game state. G is plain JSON so undo is a stack of copies
 let spent=0,mode='menu',paused=false,hop=0,heldAt=0,over=null,lv=0,L,G,hist,P,busy=false,run=0,used,t0,taps;
-const col=id=>L.q[id/10|0][id%10],nm=id=>NAMES[(id*7+lv*5)%NAMES.length];
+const col=id=>L.q[id/10|0][id%10],nm=id=>NAMES[(id*7+lv*5+NAMES.length*9)%NAMES.length];
 const lineX=i=>(i-(L.q.length-1)/2)*1.6,lineZ=()=>L.b?1.95:.55,benchX=k=>L.b==2?[.6,1.95][k]:[-.15,1.15,2.45][k];
 const logic=()=>({p:G.p,b:G.bench.filter(x=>x!=null).map(col).sort().join(''),c:G.c,n:G.seats.length,d:G.seats.length?L.j[G.c].r.indexOf(col(G.seats.at(-1))):9,m:G.m});
-const say=t=>$('say').textContent=t;
+const say=t=>{if(lv>=0)$('say').textContent=t}; // in a practice ride the driver does the talking
 const stat=()=>rec.l[lv]=rec.l[lv]||{tries:0,undo:0,hint:0,ms:0,best:0,stars:0};
 const bank=()=>{if(!t0||!G)return;const n=heldAt||Date.now();stat().ms+=n-t0;spent+=n-t0;t0=n;mem.set(rec)};
 const wipe=o=>{o.traverse(e=>{if(e.geometry&&!Object.values(geoBank).flat().includes(e.geometry)&&e.geometry!=badge.geo){e.geometry.dispose();if(e.material.map){e.material.map.dispose();e.material.dispose()}}});o.removeFromParent()};
-function drawJeep(i){if(jeep)wipe(jeep.g);jeep=buildJeep(L.j[i],(lv+i*3)%3,PLATES[(lv*2+i)%PLATES.length]);geo=jeep.geo;JG.add(jeep.g)}
+function drawJeep(i){if(jeep)wipe(jeep.g);jeep=buildJeep(L.j[i],(lv+i*3+9)%3,PLATES[(lv*2+i+PLATES.length*2)%PLATES.length]);geo=jeep.geo;JG.add(jeep.g)}
 const noJeep=()=>{if(jeep)wipe(jeep.g);jeep=null};
 function clear(){bank();run++;paused=false;over=null;hop=0;live.forEach(a=>a.done());live.clear();rate=1;sv.x=0;busy=false;$('fx').innerHTML='';while(PX.children.length)wipe(PX.children[0]);JG.position.set(0,0,0);unmark()}
-function load(n,saved){clear();lv=n;L=LV[n];sheet();
-  G=saved?.G||{p:L.q.map(()=>0),bench:Array(L.b).fill(null),c:-1,seats:[],m:(1<<L.j.length)-1,trap:-1};hist=saved?.hist||[];used=saved?.used||{undo:0,hint:0};t0=Date.now();spent=taps=0;
-  if(!saved){stat().tries++;mem.set(rec)}
-  $('lvb').textContent='Level '+(n+1);Object.values(P||{}).forEach(p=>p.el.removeFromParent());while(PL.children.length)wipe(PL.children[0]);const pz=buildPlaza(L,lineZ());PL.cat=pz.cat;PL.add(pz);noJeep();
-  P={};L.q.forEach((q,i)=>[...q].forEach((c,k)=>{const id=i*10+k;P[id]={id,in3:1,el:rider(c,id+i*2+lv),x:0,y:0,z:0,s:1}}));
+function load(n,saved){clear();const tut=n<0;if(tut)ready(~n);lv=n;L=tut?TUT[~n]:LV[n];document.body.classList.toggle('tut',tut);sheet();
+  G=saved?.G||{p:L.q.map(()=>0),bench:Array(L.b).fill(null),c:-1,seats:[],m:(1<<L.j.length)-1,trap:-1};hist=saved?.hist||[];used=saved?.used||{undo:0,hint:0};t0=tut?0:Date.now();spent=taps=0;
+  if(!saved&&!tut){stat().tries++;mem.set(rec)}
+  $('lvb').textContent=tut?'Skip':'Level '+(n+1);$('lvb').setAttribute('aria-label',tut?'Skip the practice rides':'Choose level');if(tut)$('say').textContent=lesson();Object.values(P||{}).forEach(p=>p.el.removeFromParent());while(PL.children.length)wipe(PL.children[0]);const pz=buildPlaza(L,lineZ());PL.cat=pz.cat;PL.add(pz);noJeep();
+  P={};L.q.forEach((q,i)=>[...q].forEach((c,k)=>{const id=i*10+k;P[id]={id,in3:1,el:rider(c,id+i*2+(tut?lv+60:lv)),x:0,y:0,z:0,s:1}}));
   if(G.c>=0)drawJeep(G.c);settle();fit();foot();
-  if(G.c<0&&!L.pick)arrive(0);else drawWait();
+  if(G.c<0&&!L.pick)arrive(0);else drawWait();if(tut)show({t:''});
   say(['', 'Read the sign: the last stop boards first.','New: riders not on this route wait on the bench. Tap them when their jeepney comes.','Bench space is tight. Save it.','Three jeepneys. Look at who comes next.','New: you pick which jeepney comes next.','Five places now. Plan the order.','A four-stop route, six seats.','Pick your jeepney, and plan ahead.','The last one. Good luck!'][n]);coach()}
 const spot=id=>{const i=id/10|0,k=id%10;let q=G.seats.indexOf(id);if(q>=0)return{x:geo.seat(q),y:.5,z:JZ+.06,s:.84,in:1};q=G.bench.indexOf(id);if(q>=0)return{x:benchX(q),y:.6,z:.12,s:.88};if(k>=G.p[i])return{x:lineX(i),y:.09,z:lineZ()+(k-G.p[i])*1.05,s:k==G.p[i]?1.04:.92};return null};
 const mood=(p,bad)=>{p.el.sad.visible=bad;p.el.ok.visible=!bad};
@@ -365,30 +386,30 @@ function settle(slide){for(const p of Object.values(P)){const s=spot(p.id);mood(
 function hits(){if(!G||!geo&&G.c>=0)return;let h='';const box=(a,name,pts)=>{const q=pts.map(p=>scr(...p)),x=q.map(p=>p[0]),y=q.map(p=>p[1]),l=Math.min(...x),t=Math.min(...y);h+=`<button data-${a} aria-label="${name}" style="left:${l}px;top:${t}px;width:${Math.max(...x)-l}px;height:${Math.max(...y)-t}px"></button>`};
   if(G.c>=0){G.bench.forEach((id,k)=>{const x=benchX(k);if(id!=null)box(`b="${k}"`,`Bench: rider to ${D[col(id)].n}`,[[x-.62,.5,.5],[x+.62,1.9,.12]])});
     L.q.forEach((q,i)=>{const c=q[G.p[i]],x=lineX(i),z=lineZ();if(c)box(`l="${i}"`,`Line ${i+1}: rider to ${D[c].n}`,[[x-.78,0,z+(q.length-1-G.p[i])*1.05+.6],[x+.78,1.5,z]])})}
-  $('hits').innerHTML=h}
+  $('hits').innerHTML=h;if(lv<0)point()}
 function drawWait(){const ch=L.pick&&G.c<0;$('next').innerHTML=L.j.map((J,i)=>G.m>>i&1?`<${ch?`button data-j="${i}" aria-label="Bring the ${[...J.r].map(c=>D[c].n).join(', ')} jeepney, ${J.n} seats"`:'div'} class="jp">${[...J.r].map(c=>`<i style="background:${D[c].c}">${svgIcon(c)}</i>`).join('')}<b>×${J.n}</b></${ch?'button':'div'}>`:'').join('')}
 const foot=()=>{const n=3-used.undo;$('un').lastChild.textContent=`Undo ${n}`;$('un').disabled=!hist.length||n<1||busy;$('hi').disabled=busy};
 async function arrive(i){const r=run;busy=true;foot();G.c=i;G.m&=~(1<<i);G.seats=[];G.trap=-1;drawJeep(i);drawWait();hits();const j={el:JG,x:-11};put(j);sfx.horn();await tw(j,{x:0},760,'out');if(r!=run)return;busy=false;foot();hits();coach();idle()}
 const shake=async p=>{const s=spot(p.id),r=run;sfx.no();for(const d of[.12,-.12,.08,0]){await tw(p,{x:s.x+d},55);if(r!=run)return}};
 const save=()=>{hist.push(JSON.stringify(G));taps++;unmark()};
 const goTo=(p,s,ms,ease,arc)=>tw(p,{x:s.x,y:s.y,z:s.z,s:s.s},ms,ease,arc);
-function tapLine(i){if(busy||G.c<0)return;const k=G.p[i],id=i*10+k,c=L.q[i][k],J=L.j[G.c];if(!c)return;
+function tapLine(i){if(busy||G.c<0)return;const k=G.p[i],id=i*10+k,c=L.q[i][k],J=L.j[G.c];if(!c||lv<0&&!may(id))return;
   if(J.r.includes(c)){save();G.p[i]++;board(id)}
   else{const f=G.bench.indexOf(null);if(f<0){say(L.b?`${D[c].n} isn't on this route, and the bench is full.`:`${D[c].n} isn't on this route.`);return shake(P[id])}
     save();G.p[i]++;G.bench[f]=id;sfx.sit();goTo(P[id],spot(id),380,'out',.7);up(i);say(`${nm(id)} waits for a jeepney to ${D[c].n}.`);next()}}
-function tapBench(k){if(busy||G.c<0)return;const id=G.bench[k],c=col(id);if(!L.j[G.c].r.includes(c)){say(`This jeepney doesn't go to ${D[c].n}.`);return shake(P[id])}save();G.bench[k]=null;board(id)}
+function tapBench(k){if(busy||G.c<0)return;const id=G.bench[k],c=col(id);if(lv<0&&!may(id))return;if(!L.j[G.c].r.includes(c)){say(`This jeepney doesn't go to ${D[c].n}.`);return shake(P[id])}save();G.bench[k]=null;board(id)}
 const up=i=>{for(let k=G.p[i];k<L.q[i].length;k++)goTo(P[i*10+k],spot(i*10+k),260,'out',.12)};
 const next=()=>{hits();foot();coach();idle()};
 const worry=()=>{const R=L.j[G.c].r,ix=G.seats.map(id=>R.indexOf(col(id)));G.seats.forEach((id,q)=>{if(ix.slice(q+1).some(x=>x>ix[q]))mood(P[id],true)})};
 async function board(id){const r=run,J=L.j[G.c],p=P[id],x=J.r.indexOf(col(id)),blk=G.seats.filter(o=>J.r.indexOf(col(o))<x);G.seats.push(id);
-  if(blk.length&&G.trap<0)G.trap=hist.length-1;const full=G.seats.length==J.n;if(full)busy=true;up(id/10|0);sfx.pop(G.seats.length-1);next();
+  if(blk.length&&G.trap<0)G.trap=hist.length-1;const full=G.seats.length==J.n;if(full||lv<0&&blk.length)busy=true;up(id/10|0);sfx.pop(G.seats.length-1);next();
   if(blk.length)say(`Careful: ${nm(blk.at(-1))} gets off first, but ${nm(id)} is blocking the door.`);else if(lv)say(full?'Full! Biyahe na!':`${nm(id)} is in. ${J.n-G.seats.length} ${J.n-G.seats.length==1?'seat':'seats'} left.`);
   await goTo(p,{x:geo.door,y:.1,z:-1.7,s:.9},270,'io',.75);if(r!=run||!G.seats.includes(id))return;inn.add(p.el);await goTo(p,{x:geo.x0+.15,y:.5,z:JZ+.06,s:.84},110,'lin',.15);if(r!=run||!G.seats.includes(id))return;const s=spot(id);await goTo(p,s,60+Math.abs(s.x-geo.door)*42,'out');if(r!=run)return;
-  if(blk.length&&G.trap>=0){worry();if(!full){sfx.knock();bubble('Teka, mauuna ako!',geo.seat(G.seats.indexOf(blk.at(-1))),1400)}}
+  if(blk.length&&G.trap>=0){worry();if(!full){sfx.knock();bubble('Teka, mauuna ako!',geo.seat(G.seats.indexOf(blk.at(-1))),1400);if(lv<0)return oops(1000)}}
   if(full)ride()}
 function bubble(t,x,ms){const e=document.createElement('div');e.className='bub'+(ms?'':' big');e.textContent=t;$('fx').append(e);const [px,py]=scr(x,.95,JZ+.75),w=e.offsetWidth/2+10,l=Math.max(w,Math.min(innerWidth-w,px));e.style.left=l+'px';e.style.top=py+12+'px';e.style.setProperty('--t',px-l+e.offsetWidth/2+'px');if(ms)setTimeout(()=>e.remove(),ms)}
 async function puff(){snd('puff');for(let i=0;i<5;i++){const b=Bag();b.ball(.16,'#fff',[0,0,0]);const m=mesh(b,clay,false),o={el:m,x:geo.x0-.2,y:.3,z:JZ+.4,s:.3};PX.add(m);put(o);tw(o,{x:o.x-1-i*.25,y:.6+i*.12,s:1.2},260).then(()=>tw(o,{s:0,y:1.1},300)).then(()=>wipe(m));await nap(70)}}
-async function ride(){const r=run,J=L.j[G.c],on=G.seats.slice(),px=geo.x0-.42;foot();sfx.horn();say(G.trap>=0?'Uh-oh…':'Tap to speed up.');puff();tw(sv,{x:1},300);
+async function ride(){const r=run,J=L.j[G.c],on=G.seats.slice(),px=geo.x0-.42;foot();if(lv<0)show({t:GO[~lv]});sfx.horn();say(G.trap>=0?'Uh-oh…':'Tap to speed up.');puff();tw(sv,{x:1},300);
   const stops=[...J.r].map((c,i)=>({c,i})).filter(s=>on.some(id=>col(id)==s.c));let got=0;
   for(const {c,i} of stops){jeep.g.draw(i);const b=Bag();b.tube(.05,.06,1.75,'#fff',[0,.87,0]);b.tube(.2,.24,.1,'#fff',[0,.05,0]);b.tube(.52,.52,.09,'#fff',[0,2.05,0],[PI/2,0,0],[1,1,1],32);const e=new T.Group(),f=new T.Mesh(new T.CircleGeometry(.45,32),new T.MeshBasicMaterial({map:tex(160,160,x=>{x.fillStyle=D[c].c;x.fillRect(0,0,160,160);paint(x,c,80,80,4.4,'#fff',D[c].c)})}));f.position.set(0,2.05,.06);e.add(mesh(b),f);e.rotation.x=-.12;
     const o={el:e,x:9,y:0,z:-3.75};PX.add(e);put(o);await tw(o,{x:px},700,'out');if(r!=run)return;tw(sv,{x:0},130);
@@ -398,7 +419,7 @@ async function ride(){const r=run,J=L.j[G.c],on=G.seats.slice(),px=geo.x0-.42;fo
     await nap(180);if(r!=run)return;tw(sv,{x:1},180);tw(o,{x:-14},620,'in').then(()=>wipe(e))}
   puff();await tw({el:JG,x:0},{x:12},720,'in');if(r!=run)return;tw(sv,{x:0},200);rate=1;noJeep();JG.position.set(0,0,0);G.c=-1;G.seats=[];busy=false;
   if(!G.m)return win();hits();if(L.pick){drawWait();foot();say('Off they go. Tap the jeepney you want next.')}else arrive(L.j.findIndex((_,i)=>G.m>>i&1))}
-function idle(){if(busy||G.c<0)return;const m=moves(L,logic());if(m.length&&G.trap<0||G.trap>=0&&canTap())return;const r=run,h=hist.length;nap(900).then(()=>{if(r==run&&h==hist.length&&!busy)lose('Nobody can board',`This jeepney still has empty seats, but everyone left is either off the route${L.b?', with no bench space,':''} or would block the door.`)})}
+function idle(){if(lv<0||busy||G.c<0)return;const m=moves(L,logic());if(m.length&&G.trap<0||G.trap>=0&&canTap())return;const r=run,h=hist.length;nap(900).then(()=>{if(r==run&&h==hist.length&&!busy)lose('Nobody can board',`This jeepney still has empty seats, but everyone left is either off the route${L.b?', with no bench space,':''} or would block the door.`)})}
 const canTap=()=>{const R=L.j[G.c].r;return L.q.some((q,i)=>q[G.p[i]]&&(R.includes(q[G.p[i]])||G.bench.includes(null)))||G.bench.some(id=>id!=null&&R.includes(col(id)))};
 function undo(to=hist.length-1){if(!hist.length||used.undo>2)return;used.undo++;stat().undo++;mem.set(rec);const was=G.c;clear();G=JSON.parse(hist[to]);hist.length=to;sheet();
   if(G.c<0)noJeep();else if(was!=G.c||!jeep)drawJeep(G.c);else jeep.g.draw();settle(was==G.c);drawWait();foot();say('Back a step.');coach();snd('undo')}
@@ -406,7 +427,43 @@ const unmark=()=>{if(PT)PT.visible=false};
 function mark(m){unmark();if(m.k=='jeep')return;let s;if(m.k=='line')s={x:lineX(m.i),y:.09,z:lineZ()};else s={x:benchX(G.bench.findIndex(id=>id!=null&&col(id)==m.c)),y:.6,z:.12};PT.position.set(s.x,s.y+.05,s.z);PT.a.position.y=1.8;PT.visible=true}
 function hint(){if(busy)return;snd('hint');const m=G.trap>=0?null:solver(L).best(logic());used.hint++;stat().hint++;mem.set(rec);if(!m)return say("This can't be won from here. Undo or restart.");
   mark(m);say(m.k=='jeep'?`Bring the ${[...L.j[m.i].r].map(c=>D[c].n).join(', ')} jeepney.`:m.x<0?`Send the ${D[m.c].n} rider to the bench.`:`Board the ${D[m.c].n} rider.`)}
-function coach(){if(lv||busy||G.c<0||G.trap>=0)return;const m=solver(L).best(logic());if(!m)return;mark(m);say(['Palengke is the first stop, so they board last, right by the door.','Next, the middle stop: Simbahan.','One door, at the back. Eskwela is the last stop, so board them first.'][m.x])}
+function coach(){if(lv<0)return guide();if(lv||busy||G.c<0||G.trap>=0)return;const m=solver(L).best(logic());if(!m)return;mark(m);say(['Palengke is the first stop, so they board last, right by the door.','Next, the middle stop: Simbahan.','One door, at the back. Eskwela is the last stop, so board them first.'][m.x])}
+
+// ---------- Practice rides. The driver explains, the player taps, and a mistake only costs another try
+// tu = {k: ride, i: how many "Next" cards were read, miss: mistakes in this ride, o: what is on the card now, home: opened from How to play}
+let tu=null;const ix=id=>L.j[G.c].r.indexOf(col(id)),whose=m=>m.k=='line'?m.i*10+G.p[m.i]:G.bench.find(id=>id!=null&&col(id)==m.c);const tg=(c,end='')=>`<span class="nb"><i class="tg" style="background:${D[c].c}">${svgIcon(c)}${D[c].n}</i>${end}</span>`,lesson=()=>`Practice ride ${~lv+1} of ${TUT.length}`;
+// What the driver says. n = taps so far. dim = dark screen with a light on one thing, wait for Next. ring = a ring around it. hand = show who to tap. only = nobody else may be tapped
+const TALK=[
+ n=>n?{t:'One more! The jeepney leaves when every seat is taken.',hand:1}:{t:`Kumusta! I'm Manong, your driver. We're going to ${tg('f',',')} the market. <b>Tap a rider!</b>`,hand:1},
+ n=>n?{t:'Now the other one.'}:tu.i<1?{t:`First stop ${tg('f',',')} then ${tg('e','.')} The hats show who goes where.`,dim:'sign'}:{t:tu.miss?'Try it the other way. <b>Who should board first?</b>':'There is only one door, at the back. <b>Who should board first?</b>',ring:'door'},
+ n=>n?{t:n<2?'2 seats left. Who is next?':'1 seat left.'}:{t:tu.miss?'Read my sign from the last stop to the first. Board them that way.':'Three stops now. Only the rider in front of each line can board. <b>You try!</b>',ring:tu.miss?'sign':'front'},
+ n=>!n?{t:`${tg('d')} is not on my sign. <b>Tap this rider</b> to wait on the bench.`,hand:1,only:0}:tu.i<1?{t:`See? The next jeepney goes to ${tg('d','.')} What comes next always shows up here.`,dim:'next'}
+  :G.c?G.bench.includes(0)?{t:`${tg('d')} is on the sign now! <b>Tap them</b> on the bench.`,hand:1}:{t:'Last one. Sakay na!',hand:1}:{t:'Now fill my 2 seats. Remember the door!'}];
+const GO=[`Full! Off to the market.`,'Full! Watch who gets off first.','Full! Biyahe na!','Full! Biyahe na!'];
+const YAY=['Salamat po! That was easy. Next, a jeepney with two stops.',`Ayos! ${tg('f')} sat by the door, so they got off first. Last in, first out!`,'Galing! The last stop boards first, and everyone gets off with no trouble.','Galing! You are ready for the road. If you get stuck, tap Undo or Hint.'];
+const newbie=()=>!Object.keys(rec.l).length&&!rec.tut?.done&&!rec.tut?.skip;
+function ready(k){if(tu?.k!=k)tu={k,i:0,miss:0,home:tu?tu.home:!newbie()};tu.o=null;rec.tut=rec.tut||{k:0,miss:0};if(!tu.home){rec.tut.k=k;mem.set(rec)}}
+function show(o){tu.o=o;tu.at=Date.now();const t=$('tt'),b=$('tn');t.innerHTML=o.t;t.classList.remove('in');void t.offsetWidth;t.classList.add('in');$('tc').classList.toggle('sad',!!o.sad);b.hidden=!o.go;if(o.go){b.textContent=o.go[0];b.onclick=o.go[1];b.focus({preventScroll:true})}
+  $('td').innerHTML=TUT.map((_,i)=>`<i class="${i<tu.k?'dn':i==tu.k?'at':''}"></i>`).join('');$('td').setAttribute('aria-label',lesson());point()}
+function guide(){if(busy||G.c<0||G.trap>=0)return;const o=TALK[tu.k](hist.length),r=run,h=hist.length;if(tu.miss>1&&!o.dim)o.hand=1;
+  if(o.dim){o.go=['Next',read];if(h){tu.o={wait:1};point();return void wait(450).then(()=>{if(r==run&&h==hist.length)show(o)})}}
+  show(o);if(!o.dim&&!o.hand)wait(7000).then(()=>{if(r==run&&h==hist.length&&tu.o==o&&!busy){o.hand=1;point()}})} // no tap for a while: show the way
+function read(){if(!tu?.o?.dim||Date.now()-tu.at<350)return;tu.i++;guide()}
+// The light, the ring and the hand follow the scene
+function point(){const o=tu?.o||{},S=$('spot'),H=$('hand'),what=o.dim||o.ring;S.className=H.className.baseVal='';if(!G||G.c<0||!geo||busy&&!o.dim)return;
+  if(what){let q;if(what=='next')q=$('next').firstElementChild.getBoundingClientRect();else{const p=[],box=(x0,x1,y0,y1,z0,z1)=>{for(const x of[x0,x1])for(const y of[y0,y1])for(const z of[z0,z1])p.push(scr(x,y,z))};
+      if(what=='door')box(geo.x0-.5,geo.x0+.22,.42,2.12,JZ+.45,JZ+.45);else if(what=='front')box(lineX(0)-.58,lineX(L.q.length-1)+.58,1.02,1.62,lineZ(),lineZ());else{const b=new T.Box3().setFromObject(jeep.g.sign);box(b.min.x,b.max.x,b.min.y,b.max.y,b.min.z,b.max.z)}
+      const x=p.map(v=>v[0]),y=p.map(v=>v[1]);q={left:Math.min(...x),top:Math.min(...y)};q.width=Math.max(...x)-q.left;q.height=Math.max(...y)-q.top}
+    S.className=o.dim?'dim':'ring';S.dataset.l={door:'Door',front:'Front'}[what]||'';Object.assign(S.style,{left:q.left-7+'px',top:q.top-7+'px',width:q.width+14+'px',height:q.height+14+'px'})}
+  if(o.hand){const m=solver(L).best(logic()),id=o.only??(m&&whose(m)),s=id!=null&&spot(id);if(!s)return;const [x,y]=scr(s.x,s.y+.98*s.s,s.z+.35);H.style.left=x+'px';H.style.top=y+'px';H.className.baseVal='on'}}
+const may=id=>{const o=tu.o;if(!o||o.dim||o.wait)return false;if(o.only!=null&&id!=o.only){shake(P[id]);return false}return true};
+async function oops(ms){const r=run,at=G.seats.map(ix),v=Math.min(...at.filter((x,i)=>at.slice(i+1).some(y=>y>x))),w=at.filter(x=>x>v).at(-1),c=L.j[G.c].r;busy=true;if(ms){await nap(ms);if(r!=run)return}
+  tu.miss++;rec.tut.miss++;mem.set(rec);buzz(20);show({t:`Naku! ${tg(c[v])} comes first, but ${tg(c[w])} is blocking the door. <b>Board the last stop first.</b>`,sad:1,go:['Try again',()=>{snd('undo');load(lv)}]})}
+function cheer(){busy=true;const end=tu.k==TUT.length-1;if(end){rec.tut.done=1;mem.set(rec);sfx.win();if(!calm)confetti()}else snd('star',1.26);
+  show({t:YAY[tu.k],go:end?tu.home?['Main menu',home]:['Play level 1',()=>{snd('go');load(0)}]:['Next ride',()=>{snd('go');load(lv-1)}]})}
+function skip(){if(!rec.tut.done)rec.tut.skip=1;mem.set(rec);if(tu.home)return home();snd('go');load(0)}
+const play=()=>{const n=nextLv();n<0?levels():newbie()?practice(rec.tut?.k):enter(n)},practice=(k=0)=>{tu=null;enter(~k)};
+function confetti(){for(let k=0;k<30;k++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${(k*37)%100}%;background:${['#ff8fa0','#ffd978','#8fd6c9','#fff','#c9a5dc'][k%5]};animation-delay:${(k*83)%900}ms`;e.onanimationend=()=>e.remove();$('fx').append(e)}}
 
 // ---------- Sheets
 const star=f=>`<svg viewBox="0 0 24 24" fill="${f?'#ffb938':'#f0ddd6'}" aria-hidden="true">${D.p.i}</svg>`,stars=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(k=>star(k<=n)).join('')}</div>`;
@@ -423,12 +480,13 @@ function sheet(h,acts=[],close){const s=$('sheet'),was=!s.hidden;s.hidden=$('scr
   s.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a][1](b));s.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>({m:levels,h:home,x:close})[b.dataset.c]());(s.querySelector('.go')||s.querySelector('[data-c]'))?.focus({preventScroll:true});if(!was&&close)snd('open')}
 const shut=()=>{if(over)return over();sheet();snd('close')};
 $('scrim').onclick=()=>closer?.();
-function lose(t,why,back){busy=true;foot();duck(.3,1.6);snd('lose');bank();const n=3-used.undo,at=back&&G.trap>=0?G.trap:hist.length-1;
+function lose(t,why,back){if(lv<0)return oops();busy=true;foot();duck(.3,1.6);snd('lose');bank();const n=3-used.undo,at=back&&G.trap>=0?G.trap:hist.length-1;
   const a=[['Try again',()=>load(lv)]];if(n>0&&hist.length)a.unshift([back?'Undo the mistake':'Undo',()=>undo(at)]);over=()=>sheet(`<h2 id="sh">${t}</h2><p>${why}</p>`,a);over()}
-function win(){bank();const s=stat(),n=Math.max(1,3-(used.undo?1:0)-(used.hint?1:0)),ms=spent;t0=0;s.stars=Math.max(s.stars,n);s.best=s.best?Math.min(s.best,ms):ms;mem.set(rec);sfx.win();say('Salamat po!');
+function win(){if(lv<0)return cheer();bank();const s=stat(),n=Math.max(1,3-(used.undo?1:0)-(used.hint?1:0)),ms=spent;t0=0;s.stars=Math.max(s.stars,n);s.best=s.best?Math.min(s.best,ms):ms;mem.set(rec);sfx.win();say('Salamat po!');
   if(!calm)for(let k=0;k<30;k++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${(k*37)%100}%;background:${['#ff8fa0','#ffd978','#8fd6c9','#fff','#c9a5dc'][k%5]};animation-delay:${(k*83)%900}ms`;e.onanimationend=()=>e.remove();$('fx').append(e)}
   const r=run;busy=true;foot();nap(500).then(()=>{if(r!=run)return;const over0=()=>sheet(`${stars(n).replace('stars','stars big')}<h2 id="sh">Level ${lv+1} cleared</h2><p>${n==3?'No undo, no hints. ':''}Time ${mmss(ms)}, ${taps} taps.</p>`,[lv<9?['Next level',()=>{snd('go');load(lv+1)}]:['Finish',finish],['Play again',()=>load(lv)]]);over0();for(let k=0;k<n;k++)snd('star',[1,1.26,1.5][k],.12+k*.32);over=over0})}
-function report(){return['Para Po! prototype version 2, tester results',`Want 10 more levels? ${rec.more||'not answered'}`,...LV.map((_,i)=>{const s=rec.l[i];return`Level ${i+1}: `+(s?`${s.stars?s.stars+' star'+(s.stars>1?'s':''):'not cleared'}, `+(s.tries?`${s.tries} ${s.tries==1?'try':'tries'}, ${mmss(s.ms)}, undo ${s.undo}, hint ${s.hint}`:'played in version 1 only'):'not played')}),phone()].join('\n')}
+function report(){return['Para Po! prototype version 2, tester results',`Want 10 more levels? ${rec.more||'not answered'}`,practiced(),...LV.map((_,i)=>{const s=rec.l[i];return`Level ${i+1}: `+(s?`${s.stars?s.stars+' star'+(s.stars>1?'s':''):'not cleared'}, `+(s.tries?`${s.tries} ${s.tries==1?'try':'tries'}, ${mmss(s.ms)}, undo ${s.undo}, hint ${s.hint}`:'played in version 1 only'):'not played')}),phone()].join('\n')}
+const practiced=()=>{const t=rec.tut;return'Practice rides: '+(!t?'not opened':(t.done?'finished':`${t.skip?'skipped':'stopped'} at ride ${t.k+1} of ${TUT.length}`)+`, ${t.miss} mistake${t.miss==1?'':'s'}`)};
 const phone=()=>{const m=navigator.userAgent.match(/Android ([\d.]+)(?:; ([^;)]+))?/),d=m?.[2]?.replace(/ Build.*/,'').trim();return`Phone: ${m?`Android ${m[1]}${d&&d!='K'?', '+d:''}`:'not Android'}${app?', app':', browser'}, ${speed.n?Math.round(1000*speed.n/speed.ms):0} frames a second, detail lowered ${low} of 3`}
 function finish(){sheet('<h2 id="sh">Would you play 10 more levels?</h2><p>An honest answer helps most.</p>',['Yes','Maybe','No'].map(a=>[a,()=>{rec.more=a;mem.set(rec);results(home)},'']))}
 function results(back=shut){sheet(`<h2 id="sh">Tester results</h2><p>Copy this and send it to whoever shared the game with you.</p><textarea id="rp" readonly aria-label="Results">${report()}</textarea>`,[['Copy results',async b=>{try{await navigator.clipboard.writeText(report());b.textContent='Copied'}catch{$('rp').select();b.textContent='Select and copy the text'}}]],back)}
@@ -446,13 +504,13 @@ function howto(back=shut){const pic=h=>`<svg viewBox="0 0 148 74" aria-hidden="t
   sheet(`<h2 id="sh">How to play</h2><div class="how"><div>${pic(signPic(['f','s','e']))}<span>The sign shows the stops in order, from left to right. Tap the front rider of a line to board them.</span></div>
 <div>${pic(jeepPic(['f','s','e'])+'<path d="M3 34h13M3 34l5-5M3 34l5 5" stroke="#d8455c" stroke-width="3.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')}<span>The only door is at the back. Last in, first out, so board the last stop first.</span></div>
 <div>${pic(jeepPic(['e','s','f'],2)+'<path d="M84 1h50q7 0 7 6t-7 6h-38l-6 6v-6h-6q-6 0-6-6t6-6z" fill="#d8455c"/><text x="109" y="10.500" text-anchor="middle" fill="#fff" font-size="9.500" font-weight="700">PARA PO!</text>')}<span>If someone going farther sits between a rider and the door, the level is lost.</span></div>
-<div>${pic('<rect x="14" y="48" width="120" height="9" rx="4" fill="#d99a68"/><path d="M28 57v10M120 57v10" stroke="#a8683f" stroke-width="7" stroke-linecap="round"/>'+face('d',46,28)+face('p',88,28))}<span>Riders not on the sign wait on the bench. Tap them when their jeepney comes.</span></div></div>`,[['Got it',back]],back)}
+<div>${pic('<rect x="14" y="48" width="120" height="9" rx="4" fill="#d99a68"/><path d="M28 57v10M120 57v10" stroke="#a8683f" stroke-width="7" stroke-linecap="round"/>'+face('d',46,28)+face('p',88,28))}<span>Riders not on the sign wait on the bench. Tap them when their jeepney comes.</span></div></div>`,mode=='menu'?[['Practice rides',()=>practice()],['Got it',back]]:[['Got it',back]],back)}
 // Sound controls, shared by Pause and Settings
 const ctl=()=>['m','s'].map(k=>`<div class="ctl"><button data-u="${k}" aria-pressed="${!!vol[k]}" aria-label="${k=='m'?'Music':'Sounds'} on or off">${ic(IC[k])}</button><label for="v${k}">${k=='m'?'Music':'Sounds'}</label><input type="range" id="v${k}" min="0" max="100" step="5" value="${vol[k]*100}" style="--p:${vol[k]*100}%"></div>`).join('')+(navigator.vibrate?`<div class="ctl"><button data-u="v" aria-pressed="${vol.v}" aria-label="Vibration on or off" tabindex="-1">${ic(IC.v)}</button><span>Vibrate</span><button class="sw" role="switch" aria-checked="${vol.v}" aria-label="Vibration"></button></div>`:'');
 function wire(){const keep=()=>{rec.vol={...vol};delete rec.snd;mem.set(rec);volume()},S=$('sheet'),mark=k=>S.querySelector(`[data-u=${k}]`).setAttribute('aria-pressed',!!vol[k]);
   for(const k of['m','s']){const i=$('v'+k);i.oninput=()=>{vol[k]=i.value/100;i.style.setProperty('--p',i.value+'%');mark(k);keep()};if(k=='s')i.onchange=()=>snd('board',1.5);S.querySelector(`[data-u=${k}]`).onclick=()=>{i.value=vol[k]?0:k=='m'?70:90;i.oninput();i.onchange?.()}}
   const w=S.querySelector('.sw');if(w){w.onclick=()=>{vol.v=!vol.v;w.setAttribute('aria-checked',vol.v);mark('v');keep();snd('toggle');buzz(25)};S.querySelector('[data-u=v]').onclick=w.onclick}}
-function pause(){sheet(`<h2 id="sh">Paused</h2><p>Level ${lv+1}</p>${ctl()}`,[['Resume',shut],['Restart',()=>{snd('restart');load(lv)}],['Levels',levels],['How to play',()=>howto(pause)],['Main menu',home]],shut);wire()}
+function pause(){sheet(`<h2 id="sh">Paused</h2><p>${lv<0?lesson():`Level ${lv+1}`}</p>${ctl()}`,[['Resume',shut],['Restart',()=>{snd('restart');load(lv)}],['Levels',levels],['How to play',()=>howto(pause)],['Main menu',home]],shut);wire()}
 function settings(){sheet(`<h2 id="sh">Settings</h2><p></p>${ctl()}`,[['Tester results',()=>results(settings),''],['Reset progress',()=>sheet('<h2 id="sh">Erase everything?</h2><p>This deletes all stars and tester results on this phone.</p>',[['Keep my progress',settings],['Erase',()=>{rec={v:2,l:{},vol:{...vol}};mem.set(rec);face0();shut()}]],settings)]],shut);wire()}
 
 // ---------- Main menu
@@ -467,7 +525,7 @@ function home(){if(cutting)return;cutting=true;cut(enterMenu)}
 async function enter(n){if(cutting)return;cutting=true;snd('go');sheet();if(mode!='game'){$('menu').classList.add('off');snd('horn',1,.1);puff();tw(sv,{x:1.6},300);tw({el:JG,x:0},{x:7},560,'in');await wait(430)}cut(()=>{scene('game');load(n)})}
 $('logo').innerHTML=['w','f'].map(k=>`<span class="${k}" aria-hidden="true">${[...'Para Po!'].map((c,i)=>`<b style="--i:${i};--r:${[-5,3,-2,4,0,-4,3,8][i]}deg">${c}</b>`).join('')}</span>`).join('');
 $('ml').innerHTML=ic(IC.map)+'Levels';$('mh').innerHTML=ic(IC.how)+'How to play';$('ms').innerHTML=ic(IC.set)+'Settings';$('pz').innerHTML=ic(IC.pause);
-$('go').onclick=()=>{const n=nextLv();n<0?levels():enter(n)};$('ml').onclick=levels;$('mh').onclick=()=>howto();$('ms').onclick=settings;$('pz').onclick=pause;
+$('go').onclick=play;$('ml').onclick=levels;$('mh').onclick=()=>howto();$('ms').onclick=settings;$('pz').onclick=pause;
 $('menu').addEventListener('pointerdown',e=>{if(!e.target.closest('button')&&jeep&&!hop&&!cutting){hop=1;sfx.horn();buzz(12)}});
 // Escape on a keyboard, or the back button in the Android app
 const app=window.Capacitor?.getPlatform?.()=='android'?window.Capacitor:null;
@@ -478,10 +536,11 @@ let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)
 
 // ---------- Input
 const act=t=>{const d=t.dataset;if(d.l!=null)tapLine(+d.l);else if(d.b!=null)tapBench(+d.b);else if(d.j!=null&&!busy&&G.c<0){save();arrive(+d.j);say('Last stop boards first. Fill every seat.')}};
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!b.closest('#hits,#un,#hi,#re'))snd('tap');if(busy&&G?.c>=0&&G.seats.length==L.j[G.c].n&&$('sheet').hidden&&!e.target.closest('header,footer'))rate=3});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!b.closest('#hits,#un,#hi,#re'))snd('tap');if(busy&&G?.c>=0&&G.seats.length==L.j[G.c].n&&$('sheet').hidden&&!e.target.closest('header,footer,#tc'))rate=3;
+  if(lv<0&&mode=='game'&&$('sheet').hidden&&!e.target.closest('header,#tc'))read()});
 for(const box of['hits','next']){$(box).addEventListener('pointerdown',e=>{const t=e.target.closest('button');if(t){e.preventDefault();act(t)}});
   $(box).addEventListener('click',e=>{const t=e.target.closest('button');if(!t||e.detail)return;const s=['l','b','j'].find(k=>t.dataset[k]!=null),v=t.dataset[s];act(t);$(box).querySelector(`[data-${s}="${v}"]`)?.focus()})} // detail 0 = keyboard or screen reader
-$('un').onclick=()=>undo();$('hi').onclick=hint;$('re').onclick=()=>{snd('restart');load(lv)};$('lvb').onclick=levels;
+$('un').onclick=()=>undo();$('hi').onclick=hint;$('re').onclick=()=>{snd('restart');load(lv)};$('lvb').onclick=()=>lv<0?skip():levels();
 let up2=false;
 async function boot(d){try{await Promise.race([Promise.all(['600','700'].map(w=>document.fonts.load(w+' 40px Fredoka'))),new Promise(r=>setTimeout(r,2500))])}catch{}
   try{stage()}catch(e){console.error(e);$('ld').querySelector('svg').remove();$('lt').textContent=(T?"This phone's browser couldn't start 3D. Try Chrome or Safari.":"The 3D engine didn't load. Check your connection and reopen the page.");return}
