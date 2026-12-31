@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try Suki: Fish Market Life</title>
+<meta name="description" content="Test version of a cozy fish market game by the sea, for iPhone and Android.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2f9a98">
+<meta property="og:type" content="website"><meta property="og:title" content="Try Suki: Fish Market Life"><meta property="og:description" content="Test version of a cozy fish market game by the sea, for iPhone and Android."><meta property="og:url" content="https://d3vdean0.github.io/suki-test/"><meta property="og:image" content="https://d3vdean0.github.io/suki-test/share.jpg">
+<link rel="icon" href="../suki/icon-192.png"><link rel="apple-touch-icon" href="../suki/touch-icon.png">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(../suki/fonts/baloo-2-latin-wght-normal.woff2)}
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(../suki/fonts/baloo-2-latin-ext-wght-normal.woff2);unicode-range:U+0100-02BA,U+20A0-20C0}
+/* One daytime palette, taken from the game: market teal, sand, coral, plum ink */
+:root{color-scheme:light;--ink:#4a2c3a;--teal:#1f7f80;--deep:#155f61;--sand:#fff1d9;--paper:#fffdf9;--coral:#b8402f;--line:#ecd3ae}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sand);color:var(--ink);font:500 18px/1.5 'Baloo 2',system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}h1,h2,h3,p,ol,ul{margin:0}
+h2{font-size:clamp(28px,5vw,38px);line-height:1.1;font-weight:800;text-wrap:balance}h3{font-size:22px;line-height:1.2;font-weight:800}
+p{max-width:60ch;text-wrap:pretty}a{color:var(--deep)}
+.tl [data-en],html:not(.tl) [data-tl]{display:none}
+.in{max-width:1040px;margin:auto;padding:0 max(20px,4vw)}
+header{position:relative;background:#a9e0e6;overflow:hidden}
+header .pic{width:100%;height:clamp(560px,66vw,840px);object-fit:cover;object-position:50% 45%}
+.sign{position:absolute;inset:clamp(22px,4vw,40px) 0 auto;text-align:center;display:grid;justify-items:center;padding:0 16px}
+.sign img{width:clamp(210px,30vw,340px)}
+.lang{display:flex;background:var(--sand);border-radius:99px;padding:3px}
+.lang button{font:700 15px/1 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:99px;min-height:40px;min-width:44px;padding:0 13px;cursor:pointer}.lang [aria-pressed=true]{background:var(--teal);color:#fff}
+.start{position:relative;z-index:2;margin-top:-92px}
+.card{background:var(--paper);border-radius:30px;padding:clamp(22px,4vw,38px);box-shadow:0 8px 0 var(--line)}
+.start .card{display:grid;gap:18px;justify-items:center;text-align:center}
+.start .say{font-size:clamp(20px,2.6vw,25px);line-height:1.3;font-weight:700;max-width:30ch;text-wrap:balance}
+.go{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:8px 30px;border-radius:32px;background:var(--teal);color:#fff;font-size:22px;line-height:1.15;font-weight:800;text-decoration:none;box-shadow:0 6px 0 var(--deep);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}.btn.two{background:var(--paper);color:var(--ink);box-shadow:0 0 0 2px var(--line),0 6px 0 2px var(--line)}
+.ver{font-size:16px}
+.inapp{display:none;background:#ffe3b8;border-radius:18px;padding:12px 18px;font-weight:600}.isapp .inapp{display:block}
+.isios .fa,.isand .fi{display:none}.qr{display:none}
+.isdesk .qr{display:flex;align-items:center;gap:16px;text-align:left}.qr img{width:120px;border-radius:14px}
+section.in{padding-top:clamp(44px,7vw,76px)}
+.steps{display:grid;gap:22px;margin-top:24px}@media(min-width:760px){.steps{grid-template-columns:1fr 1fr}.isios .steps,.isand .steps{grid-template-columns:1fr}}
+.isios .steps .fi,.isand .steps .fa{order:-1}.isios .steps .fa,.isand .steps .fi{display:none}
+ol{padding-left:1.25em;margin-top:10px}li{margin:8px 0}li::marker{font-weight:800;color:var(--coral)}
+.note{margin-top:14px;font-size:16.500px}
+.shots{display:grid;gap:26px;margin-top:24px}figure{margin:0}figure img{width:100%;border-radius:24px;border:6px solid var(--paper);box-shadow:0 8px 0 var(--line)}figcaption{margin-top:18px;font-weight:600}
+@media(min-width:700px){header .pic{object-position:50% 0;height:clamp(460px,72vh,840px)}.sign{top:14px}.sign img{width:clamp(230px,24vw,310px)}}
+@media(min-width:760px){.shots{grid-template-columns:1fr 1fr}}
+.try{list-style:none;padding:0;margin-top:20px;border-top:2px solid var(--line)}.try li{margin:0;padding:15px 0;border-bottom:2px solid var(--line)}.try b{font-weight:800}
+.tell{display:grid;gap:12px;margin-top:0}footer.in{padding-block:44px 0}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>
+(() => { const h = document.documentElement, u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, and = /Android/.test(u);
+  h.classList.add(ios ? 'isios' : and ? 'isand' : 'isdesk'); if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|musical_ly/.test(u)) h.classList.add('isapp');
+  let l = null; try { l = localStorage.getItem('suki.page.lang'); } catch {} l ||= /PH|fil|tl/i.test((navigator.languages || []).join()) ? 'tl' : 'en'; if (l === 'tl') { h.classList.add('tl'); h.lang = 'fil'; } })();
+</script>
+</head>
+<body>
+<header>
+  <picture><source media="(min-width:700px)" srcset="hero-wide.jpg" width="2000" height="1600"><img class="pic" src="hero-tall.jpg" width="1000" height="1567" alt="A fish stall under a green striped awning, with a smiling seller behind fresh fish on ice and a calico cat on a stool"></picture>
+  <h1 class="sign"><img src="logo.png" width="900" height="387" alt="Suki: Fish Market Life"></h1>
+</header>
+<main>
+<div class="in start"><div class="card">
+  <p class="say"><span data-en>Start with one fish tray. Grow a whole market by the sea.</span><span data-tl>Magsimula sa isang bilao ng isda. Palakihin ang palengke sa tabing-dagat.</span></p>
+  <p class="inapp"><span data-en>You are inside another app's browser. Open its menu (•••) and choose <b>Open in browser</b> first, or Suki can't be installed.</span><span data-tl>Nasa browser ka ng ibang app. Buksan ang menu (•••) at piliin ang <b>Open in browser</b>, para ma-install ang Suki.</span></p>
+  <div class="go">
+    <a class="btn fi" href="../suki/"><span data-en>Play on iPhone</span><span data-tl>Laruin sa iPhone</span></a>
+    
+    <a class="btn fa" href="../suki/"><span data-en>Play on Android</span><span data-tl>Laruin sa Android</span></a>
+  </div>
+  <div class="qr"><img src="qr.svg" width="120" height="120" alt="QR code of this page"><p><span data-en>On a computer? Scan this with your phone.</span><span data-tl>Nasa computer ka? I-scan ito gamit ang phone mo.</span></p></div>
+  <p class="ver"><span data-en>Free test version 1, January 1, 2027</span><span data-tl>Libreng test version 1, January 1, 2027</span></p>
+<div class="lang" role="group" aria-label="Language"><button data-l="tl">Taglish</button><button data-l="en">English</button></div>
+</div></div>
+
+<section class="in" id="install"><h2><span data-en>How to install it</span><span data-tl>Paano i-install</span></h2>
+<div class="steps">
+  <div class="card fi"><h3>iPhone</h3>
+    <ol data-en><li>Open <b>Play on iPhone</b> in Safari.</li><li>Tap <b>Share</b>. You may need to tap <b>•••</b> first.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Always open Suki from its new icon, because that is where your game is saved.</li></ol>
+    <ol data-tl><li>Buksan ang <b>Laruin sa iPhone</b> sa Safari.</li><li>Pindutin ang <b>Share</b>. Baka kailangan munang pindutin ang <b>•••</b>.</li><li>Piliin ang <b>Add to Home Screen</b>.</li><li>Sa bagong icon laging buksan ang Suki, dahil doon naka-save ang laro mo.</li></ol></div>
+  <div class="card fa"><h3>Android</h3>
+    
+    <ol data-en><li>Open <b>Play on Android</b> in Chrome.</li><li>Tap <b>Add Suki</b>. If you don't see it, open Chrome's menu and choose <b>Add to Home screen</b>.</li><li>Always open Suki from its new icon.</li></ol>
+    <ol data-tl><li>Buksan ang <b>Laruin sa Android</b> sa Chrome.</li><li>Pindutin ang <b>Idagdag ang Suki</b>. Kung wala ito, buksan ang menu ng Chrome at piliin ang <b>Add to Home screen</b>.</li><li>Sa bagong icon laging buksan ang Suki.</li></ol>
+    <p class="note"><span data-en>A separate Android app is still being tested and will be added here.</span><span data-tl>Sinusubukan pa ang hiwalay na Android app. Ilalagay ito rito.</span></p></div>
+</div></section>
+
+<section class="in"><h2><span data-en>What you will build</span><span data-tl>Ang itatayo mo</span></h2>
+<div class="shots">
+  <figure><img src="hall.jpg" width="1266" height="585" loading="lazy" alt="The big market hall seen from above, with fish, vegetable and fruit counters, shelves and shoppers"><figcaption><span data-en>A market hall with your own team</span><span data-tl>Malaking palengke na may sarili mong team</span></figcaption></figure>
+  <figure><img src="fair.jpg" width="1266" height="585" loading="lazy" alt="The fun fair on the beach with food carts, an octopus slide and children playing"><figcaption><span data-en>A fun fair on the beach</span><span data-tl>Perya sa tabing-dagat</span></figcaption></figure>
+</div></section>
+
+<section class="in"><h2><span data-en>What to try</span><span data-tl>Mga susubukan</span></h2>
+<ul class="try" data-en><li><b>Play Day 1 to Day 3.</b> Did you always know what to do next?</li><li><b>Serve customers yourself.</b> Is weighing and wrapping fun, or too slow?</li><li><b>Tap Test: Grand Market Hall.</b> It opens the finished market, so you can see everything at once.</li><li><b>Turn your phone sideways, then upright.</b> Is anything cut off or too small?</li><li><b>Play for 15 minutes.</b> Does your phone get hot or slow?</li></ul>
+<ul class="try" data-tl><li><b>Laruin ang Araw 1 hanggang Araw 3.</b> Alam mo ba lagi ang susunod na gagawin?</li><li><b>Ikaw mismo ang magtinda.</b> Masaya ba ang magtimbang at magbalot, o mabagal?</li><li><b>Pindutin ang Test: Indoor Palengke.</b> Bubuksan nito ang tapos nang palengke, para makita mo lahat.</li><li><b>Ihiga ang phone, tapos itayo.</b> May naputol ba o sobrang liit?</li><li><b>Maglaro nang 15 minuto.</b> Uminit ba o bumagal ang phone mo?</li></ul></section>
+
+<section class="in"><div class="card tell"><h2><span data-en>Tell us what you think</span><span data-tl>Sabihin mo ang naisip mo</span></h2>
+<p><span data-en>Send your notes to the person who gave you this link. A screenshot and your phone's model help a lot.</span><span data-tl>Ipadala ang komento mo sa nagbigay ng link na ito. Malaking tulong ang screenshot at ang model ng phone mo.</span></p>
+<p><span data-en>Your game is saved only on your phone, so deleting Suki deletes your game too.</span><span data-tl>Sa phone mo lang naka-save ang laro. Kapag binura mo ang Suki, mabubura rin ang laro mo.</span></p></div></section>
+</main>
+<footer class="in"></footer>
+<script>
+const h = document.documentElement, b = document.querySelectorAll('[data-l]'), mark = () => b.forEach(x => x.setAttribute('aria-pressed', (x.dataset.l === 'tl') === h.classList.contains('tl')));
+b.forEach(x => x.onclick = () => { const t = x.dataset.l === 'tl'; h.classList.toggle('tl', t); h.lang = t ? 'fil' : 'en'; try { localStorage.setItem('suki.page.lang', x.dataset.l); } catch {} mark(); }); mark();
+</script>
+</body>
+</html>
