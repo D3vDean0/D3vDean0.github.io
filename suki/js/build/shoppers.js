@@ -11,7 +11,7 @@ import { hand, place as handAt } from './hand.js';
 import { has as holds, tooMuch } from './boss.js';
 import { root, size, outline } from './view.js';
 import { raining, sky, COLD } from './sky.js';
-import { umbrella } from './weather3d.js';
+import { cover } from './weather3d.js';
 const PI = Math.PI, R = Math.random, LOOKS = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10', 'n11', 'n12', 'n13', 'n14', 'w1', 'w2', 'w3'];
 export const SUKI = { lola: 1, tonton: 2, nita: 2, boyet: 3, gino: 3, dindo: 4, bebang: 4, weng: 4 }; // the level at which each regular starts to come
 export const list = [], Q = {}; let P, hook, next = 0, seq = 0, today = new Set(), lately = 0;
@@ -95,7 +95,7 @@ export function tick(dt, clock) {
     else if (s.st === 'sit') { s.m.position.y = .34; s.seatT -= dt; if (s.seatT < 0) { s.seat = null; s.m.position.y = 0; leave(s); } }
     else if (s.st === 'till') { if (!s.slot && (s.seatT -= dt) < 0) { const it = P.items.find(x => x.id === s.stall); hook.paid?.(s, settle(s)); feel(s, 'paid', .5); drop(s); if (it) shuffle(it); leave(s); } }
     else if (s.st === 'park') { s.seatT -= dt; if (s.seatT < 0) { s.park = undefined; s.route = [[6.2, 11.2], [6, 8.4], [s.n % 2 ? 16 : -8, 7.6]]; s.st = 'walk'; s.then = () => { s.dead = 1; }; } }
-    { const up = (wet || sun && s.n % 4 === 2) && s.st === 'walk' && !s.seat && (!P.hl || s.z > z1 + .3) ? 1 : 0; if (up && !s.um) { s.um = umbrella(s.n); s.um.position.set(.3, 0, .12); s.um.k = 0; s.m.add(s.um); } if (s.um) { s.um.k += (up - s.um.k) * Math.min(1, dt * 7); s.um.visible = s.um.k > .05; s.um.scale.set(.3 + s.um.k * .7, 1, .3 + s.um.k * .7); } }
+    cover(s.m, s.st !== 'sit' && (wet || sun && s.n % 4 === 2 && s.st === 'walk') && !(P.hl && s.z <= z1 + .3), dt, s.n);
     if (s.p && (s.look2 = (s.look2 ?? 4) - dt) < 0) { s.look2 = 3 + R() * 5; const [e, m] = s.st === 'line' && s.wait > 25 ? ['shy', 'flat'] : [['open', 'smile'], ['happy', 'smile'], ['wink', 'grin'], ['open', 'smile'], ['happy', 'grin']][R() * 5 | 0]; if (!hook.desk?.(P.items.find(x => x.id === s.stall)) || s.st !== 'line') s.p.face(e, m); }
     if (s.cart) s.cart.visible = !(s.st === 'line' && hook.desk?.(P.items.find(x => x.id === s.stall))) && s.z < size().z1 - .5 && s.st !== 'sit' && !s.seat;
     place(s); const r = s.face ?? PI, d = Math.atan2(Math.sin(r - s.m.rotation.y), Math.cos(r - s.m.rotation.y)); s.m.rotation.y += d * Math.min(1, dt * 8);

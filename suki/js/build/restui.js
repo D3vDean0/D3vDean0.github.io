@@ -1,4 +1,6 @@
 // Guests of the restaurant, cooking by hand in the close view, and the kitchen's screens.
+import { cover } from './weather3d.js';
+import { raining } from './sky.js';
 import * as T from '../core/three.js';
 import { V, toScreen, wait, photo, quality } from '../core/stage.js';
 import { ui, $, PIC } from '../core/ui.js';
@@ -60,7 +62,7 @@ export function tick(dt, clock) {
     const s = list[i]; if (s.dead) { gone(s); list.splice(i, 1); continue; }
     if (s.st === 'walk') { const to = s.route[0]; if (!to) { s.then(); continue; } const dx = to[0] - s.x, dz = to[1] - s.z, d = Math.hypot(dx, dz), m = s.sp * dt; if (d <= m) { s.x = to[0]; s.z = to[1]; s.route.shift(); if (!s.route.length) { s.m.rotation.z = 0; s.then(); } } else { s.x += dx / d * m; s.z += dz / d * m; s.face = Math.atan2(dx, dz); } }
     if (s.st === 'sit' && s.food && (s.eat += dt) > 9) { snd('pop', 1); if (rnd() < .5) { burst('heart', V(s.x, 2.2, s.z), 3, { wide: .4 }); } home(s); }
-    const f = floor(s.x, s.z); s.y = (s.y ?? f) + (f - (s.y ?? f)) * Math.min(1, dt * 9); s.m.position.set(s.x, 0, s.z); if (s.st === 'walk') stepping(s.m, clock, s.n); s.m.position.y += s.y + (s.st === 'sit' ? .34 : 0); const d = Math.atan2(Math.sin(s.face - s.m.rotation.y), Math.cos(s.face - s.m.rotation.y)); s.m.rotation.y += d * Math.min(1, dt * 8);
+    const f = floor(s.x, s.z); s.y = (s.y ?? f) + (f - (s.y ?? f)) * Math.min(1, dt * 9); s.m.position.set(s.x, 0, s.z); if (s.st === 'walk') stepping(s.m, clock, s.n); s.m.position.y += s.y + (s.st === 'sit' ? .34 : 0); const d = Math.atan2(Math.sin(s.face - s.m.rotation.y), Math.cos(s.face - s.m.rotation.y)); s.m.rotation.y += d * Math.min(1, dt * 8); cover(s.m, raining(P) && s.st !== 'sit' && (lv < 2 || s.z > DECK[lv][3]), dt, s.n);
   }
   if (P.rs.nt?.on && !P.rs.nt.done && P.min > 1130) host();
 }

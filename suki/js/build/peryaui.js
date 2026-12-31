@@ -1,4 +1,5 @@
 // The food bazaar on the screen: going there and back, families who walk around, tickets, the team and its own Build.
+import { cover } from './weather3d.js';
 import { V, toScreen, toPlane, frame, sunAt, quality, wide } from '../core/stage.js';
 import { input } from '../core/input.js';
 import { ui, $, PIC, show } from '../core/ui.js';
@@ -8,7 +9,7 @@ import { t as say } from '../data/text.js';
 import { num } from '../data/goals.js';
 import { stepping } from '../world/crowd.js';
 import { photo } from '../core/stage.js';
-import { NAME, curtain } from '../phases/kit.js';
+import { NAME } from '../phases/kit.js';
 import { i as pc, sign as SIGN, starPic } from './icons.js';
 import * as W from './sky.js';
 import * as R from './perya.js';
@@ -21,13 +22,16 @@ export const dbg = { get groups() { return groups; }, get ghost() { return ghost
 const face = k => PIC['pr_' + k] ||= photo(D.body(k), { w: 1.75, at: [0, 1.18, 0], az: .25, el: .08 });
 // ---- going there and back
 export async function enter(now) {
-  if (on || !P.pr) return; const my = c; if (!now) { await curtain(true); if (!my.live()) return; } ui.closeSheet(); c.away(); on = 1; mode = ''; fields = {}; D.draw(P); D.root.visible = true; $('pk').classList.add('prz'); look = { x: 0, z: wide() ? .4 : .5, w: wide() ? 37 : 25 }; if (first) { first = 0; fill(); } hands(); aim(0); c.hud(); tell(); if (!now) curtain(false);
+  if (on || !P.pr) return; const my = c; ui.closeSheet(); c.away(); on = 1; mode = ''; fields = {}; D.draw(P); D.root.visible = true; $('pk').classList.add('prz'); look = { x: 0, z: wide() ? .4 : .5, w: wide() ? 37 : 25 }; if (first) { first = 0; fill(); } hands(); c.hud(); tell(); const f = aim(now ? 0 : 1500); if (!now) await f; if (!my.live() || !on) return;
   if (!P.pr.hi) { P.pr.hi = 1; c.toast(L('hello'), 6500); } else if (!R.running(P) && !P.done) c.toast(L('shut'), 4000); else if (P.min >= 1080 && P.pr.lights) c.toast(L('night'), 4500);
 }
-export async function out(now) { if (!on) return; const my = c; if (!now) { snd('whoosh'); await curtain(true); if (!my.live() || !on) return; } finish(); on = 0; drop(); mode = ''; $('pk').classList.remove('prz', 'bld', 'hld'); show('pkTray', false); D.squares(null); D.root.visible = false; c.back(); c.hud(); c.save(); if (!now) curtain(false); }
-export function clear() { if (on) out(true); for (const g of groups) for (const m of g.m) m.o.removeFromParent(); groups = []; first = 1; told = 0; }
-export function relabel() { D.draw(P); if (mode === 'build') tray(); c.hud(); }
+export async function out(now) { if (!on) return; const my = c; if (!now) snd('whoosh'); finish(); on = 0; drop(); mode = ''; $('pk').classList.remove('prz', 'bld', 'hld'); show('pkTray', false); D.squares(null); D.front(true); c.back(now ? 0 : 1300); c.hud(); c.save(); }
+export function clear() { if (on) out(true); for (const g of groups) for (const m of g.m) m.o.removeFromParent(); groups = []; first = 1; told = 0; D.root.visible = false; }
+export function relabel() { if (P.pr) D.draw(P); if (!on) return; if (mode === 'build') tray(); c.hud(); }
 export const eye = () => look;
+// On the island map the fair is always there. People only walk when it is in the picture
+let seen = 0; export function show3d() { D.root.visible = !!P.pr; if (P.pr) D.draw(P); }
+export const inView = v => { seen = v; };
 export const nightly = p => !!on && R.lit(p) && p.min < R.NIGHT;
 export function aim(ms = 0) { D.front(look.w > 21); look.w = Math.max(wide() ? 13 : 9, Math.min(wide() ? 46 : 31, look.w)); look.x = Math.max(-17, Math.min(17, look.x)); look.z = Math.max(-11, Math.min(11, look.z)); sunAt(D.ox + Math.round(look.x / 2) * 2, Math.round(look.z / 2) * 2 - 1); const k = Math.min(1, Math.max(0, (look.w - 12) / 22)), b = mode === 'build'; return frame({ at: [D.ox + look.x, .6, look.z], az: 0, el: b ? .85 : (wide() ? .27 : .38) + k * .26, w: look.w * (b && wide() ? 1.12 : 1), h: 1, up: b ? .1 : wide() ? -.03 : 0 }, ms); }
 // ---- touch
@@ -74,7 +78,7 @@ export function team() {
 }
 // ---- the map row and the evening
 export const row = () => { const w = R.can(P); return `<div class="tm${w === 'need' ? ' lk' : ''}"><i class="ar" style="--c:#f58a74">${pc('ride')}</i><div><h3>${L('row')}</h3><p>${L('sub')}</p></div>${w === 'open' ? `<button class="btn mango" id="prGo">${L('go')}</button>` : w === 'need' ? `<b class="in">${L('need')}</b>` : `<button class="btn mango" id="prGo" ${w ? 'disabled' : ''}>${peso(R.COST)}</button>`}</div>`; };
-export const bind = () => { const b = $('prGo'); if (!b) return; b.onclick = async () => { const had = !!P.pr; if (!had && !R.open(P)) return; snd('whoosh'); c.save(); if (!had) snd('chorus', 1); await enter(); if (!had && on) { c.xp(60); for (const x of [-8, 0, 8]) burst('spark', V(D.ox + x, 5, 6), 20, { wide: 6 }); c.check(); } }; };
+export const bind = () => { const b = $('prGo'); if (!b) return; b.onclick = async () => { const had = !!P.pr; if (!had && !R.open(P)) return; snd('whoosh'); c.save(); if (!had) { snd('chorus', 1); c.unveil(); } await enter(); if (!had && on) { c.xp(60); for (const x of [-8, 0, 8]) burst('spark', V(D.ox + x, 5, 6), 20, { wide: 6 }); c.check(); } }; };
 export const receipt = (d, r) => d.pr ? r(L('row') + ` <small>(${L('guests', { n: num(d.pr.g) })})</small>`, peso(d.pr.s)) + r(L('rowT'), '−' + peso(d.pr.c), 'minus') : '';
 export const report = () => P.pr ? `<p><b>${L('row')}:</b> ${L('w' + R.joy(P).wish)}</p>` : '';
 export const wish = () => { snd('tap'); c.toast(L('w' + R.joy(P).wish), 4500); };
@@ -104,6 +108,7 @@ function next(g) {
   const w = l.map(i => i.k === 'table' ? .5 : R.rate(P, i) * 16), s = w.reduce((a, b) => a + b, 0); let r = rnd() * s, i = 0; while (i < l.length - 1 && (r -= w[i]) > 0) i++; g.goal = l[i].id; g.st = 'walk'; g.go = null;
 }
 function walk(dt, t) {
+  const wetN = W.raining(P); for (const it of P.pr.items) { const q = D.have.get(it.id); if (q?.man && !q.sy) cover(q.man, wetN && R.THINGS[it.k].tab !== 'food', dt, it.id); }
   const sum = R.running(P) ? R.sells(P).reduce((a, i) => a + R.rate(P, i), 0) : 0, want = sum ? Math.min(cap(), 5 + cap() * sum / 1.15) : 0, n = groups.reduce((a, g) => a + g.m.length, 0); if ((spawnT -= dt) < 0 && n < want) { spawnT = .7 + rnd(); spawn(); }
   for (let q = groups.length; q--;) { const g = groups[q]; if (g.st === 'pick') next(g); const it = g.goal === 'gate' ? null : P.pr.items.find(i => i.id === g.goal);
     if (g.st === 'walk') {
@@ -112,13 +117,13 @@ function walk(dt, t) {
     } else if ((g.t -= dt) < 0) { if (it && R.THINGS[it.k].pop && R.joy(P).v > .6 && rnd() < .35 && on) burst('heart', V(D.ox + g.x, 2.3, g.z), 2, { wide: .5 }); for (const m of g.m) m.o.visible = true; g.st = 'pick'; }
     const face = it ? Math.atan2(R.mid(it)[0] - g.x, R.mid(it)[1] - g.z) : 0, ride = it && g.st === 'at' && D.have.get(it.id)?.seats && it.k !== 'stage';
     g.m.forEach((m, i) => { const o = m.o, p = o.position; let x, z, r = g.r || 0; if (g.st === 'sit' && it) { const [a, b] = R.mid(it), e = i * Math.PI / 2 + .78 + (i > 1 ? Math.PI / 2 : 0); x = a + Math.sin(e) * 1.45; z = b + Math.cos(e) * 1.45; r = e + Math.PI; } else { const c1 = Math.cos(r), s1 = Math.sin(r), k = g.st === 'at' ? 0 : 1; if (g.st === 'at') { r = face; const c2 = Math.cos(face), s2 = Math.sin(face), sx = m.ox + (g.slot - 1) * .9, sz = m.oz * .5 + g.slot * .55; x = g.x + sx * c2 - sz * s2; z = g.z - sx * s2 - sz * c2; } else { x = g.x + m.ox * c1 - m.oz * k * s1; z = g.z - m.ox * s1 - m.oz * k * c1; } }
-      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), v = 2.6 * dt; if (d > .05) { const f = Math.min(1, v / d); p.x += dx * f; p.z += dz * f; if (g.st !== 'sit' || d > .5) stepping(o, t, m.n); if (d > .4) r = Math.atan2(dx, dz); } else o.rotation.z = 0; if (d <= .05 || g.st === 'sit') p.y = g.st === 'sit' && d < .4 ? .28 : d <= .05 ? 0 : p.y; let q2 = r - o.rotation.y; q2 = Math.atan2(Math.sin(q2), Math.cos(q2)); o.rotation.y += q2 * Math.min(1, dt * 9); if (ride && d < .5) o.visible = false; });
+      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), v = 2.6 * dt; if (d > .05) { const f = Math.min(1, v / d); p.x += dx * f; p.z += dz * f; if (g.st !== 'sit' || d > .5) stepping(o, t, m.n); if (d > .4) r = Math.atan2(dx, dz); } else o.rotation.z = 0; if (d <= .05 || g.st === 'sit') p.y = g.st === 'sit' && d < .4 ? .28 : d <= .05 ? 0 : p.y; let q2 = r - o.rotation.y; q2 = Math.atan2(Math.sin(q2), Math.cos(q2)); o.rotation.y += q2 * Math.min(1, dt * 9); if (ride && d < .5) o.visible = false; cover(o, wetN && !(g.st === 'sit' && d < .4), dt, m.n); });
   }
 }
 export function frameTick(dt, still) {
-  if (!on) return; T0 += dt; const q = still ? 0 : dt; if (mode === 'build') { ghost?.o.tick?.(T0, 1, dt); } else if (!still) walk(Math.min(.1, q * c.speed()), T0); D.move(T0, dt); const run = R.running(P);
+  if (!P?.pr || !on && !seen) return; if (first) { first = 0; fields = {}; fill(); } T0 += dt; const q = still ? 0 : dt; if (mode === 'build') { ghost?.o.tick?.(T0, 1, dt); } else if (!still) walk(Math.min(.1, q * c.speed()), T0); D.move(T0, dt); const run = R.running(P);
   for (const it of P.pr.items) if (R.THINGS[it.k].pop) { const o = D.have.get(it.id), n = o?.seats?.length; if (n) D.ride(it, run ? Math.max(1, Math.min(n, Math.round(n * Math.min(1, R.rate(P, it) / (R.THINGS[it.k].pop / 720 * 1.35))))) : 0); }
-  D.night(P.min > 1040 || P.done ? 1 : 0, dt); D.steps(groups.flatMap(g => g.m.filter(m => m.o.visible).map(m => [m.o.position.x, m.o.position.z, 1.5, 1.35])));
+  D.night(P.min > 1040 || P.done ? 1 : 0, dt, on); D.steps(groups.flatMap(g => g.m.filter(m => m.o.visible).map(m => [m.o.position.x, m.o.position.z, 1.5, 1.35])));
   if ((payT -= dt) < 0) { payT = .55; const k = Object.keys(pay).sort((a, b) => pay[b] - pay[a])[0]; if (k) { const it = P.pr.items.find(i => i.id === +k); if (it && $('sheet').classList.contains('off') && mode !== 'build') { const [x, z] = R.mid(it), h = Math.min(5, D.have.get(it.id)?.h || 3), [a, b] = toScreen(V(D.ox + x, h, z)); if (a > 30 && a < innerWidth - 30 && b > 60 && b < innerHeight - 40) ui.float('+' + peso(pay[k]), a, b, 'pay sm'); if (rnd() < .3) snd('coin', 3); } delete pay[k]; } }
-  if ((chk -= dt) < 0) { chk = .6; tell(); }
+  if (on && (chk -= dt) < 0) { chk = .6; tell(); }
 }
