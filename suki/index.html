@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<title>Suki: Fish Market Life</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#86cfe0">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Suki">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/build.css">
+<link rel="stylesheet" href="css/look.css"><link rel="stylesheet" href="css/hand.css"><link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Suki market"></canvas>
+
+<header id="top" class="off">
+  <div class="left"><div class="chip" id="day"><b id="dayN"></b><span id="phN"></span><span id="dots"></span></div><div class="chip" id="cash"></div><div id="goal" role="img"><i></i></div></div>
+  <nav><button class="round heart" id="bookB"></button><button class="round muteB" id="mute"></button><button class="round" id="menuB"></button></nav>
+</header>
+<div id="tip" class="off" role="status"><span></span></div>
+
+<main id="title" class="off">
+  <div class="logo"><h1 aria-label="Suki"><span aria-hidden="true"><i>S</i><i>u</i><i>k</i><i>i</i></span><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 30C26 6 62 4 86 24L110 8c-4 14-4 30 0 44L86 36C62 56 26 54 8 30z" fill="#ffcf5e" stroke="#4a2c3a" stroke-width="5" stroke-linejoin="round"/><path d="M42 16c7 9 7 19 0 28" fill="none" stroke="#4a2c3a" stroke-width="4" stroke-linecap="round"/><circle cx="27" cy="26" r="4.500" fill="#4a2c3a"/></svg></h1><p id="sub"></p><p id="means" hidden></p></div>
+  <div class="base"><button class="btn mango big" id="play"></button>
+    <button class="btn teal" id="tTry"></button>
+    <div class="trio"><button class="btn cream" id="tBook"></button><button class="btn cream" id="tMenu"></button><button class="btn cream muteB sq" id="tMute"></button></div>
+    <div class="lang" role="group" aria-label="Story"><button id="stY"></button><button id="stN"></button></div>
+    <div class="lang" role="group" aria-label="Language"><button id="lgT">Taglish</button><button id="lgE">English</button></div><p id="noSave" hidden></p></div>
+</main>
+
+<div id="bill" class="off"></div>
+<section id="talk" class="pan off"><b id="tkN"></b><button id="tkS"></button><p id="tkP" aria-live="polite"></p><i id="tkGo" class="off"><svg viewBox="0 0 24 24"><path d="m5 8 7 8 7-8z" fill="#f27d6b" stroke="#f27d6b" stroke-width="3" stroke-linejoin="round"/></svg></i></section>
+<section id="ask" class="low off"><p id="askT"></p><div id="askB"></div></section>
+<div id="act" class="low off"><button id="actB"></button></div>
+<div id="picks" class="off"></div>
+<div id="need" class="off"></div>
+<div id="round" class="off"><div id="rdB"></div><div id="rdBar"><p><span id="rdL"></span><b id="rdS"></b></p><button class="btn mango" id="rdX"></button><button class="btn cream" id="rdC"></button></div></div>
+<div id="store" class="off"><div id="stO"></div><button id="stH" class="off"></button><div id="stB"><div id="stT"></div><div id="stR"><p><span id="stL"></span><b id="stS"></b></p><button class="btn mango" id="stG"></button><button class="btn cream" id="stC"></button></div></div></div>
+<section id="deal" class="pan off"><b id="lT"></b><div class="hr"><div id="lF"></div><div><p id="lP"></p><div id="lM"><i></i></div></div></div><p id="lH"></p><div id="lB"></div></section>
+<section id="haggle" class="pan off"><b id="hT"></b><div class="hr"><div id="hF"></div><div><p id="hP"></p><p id="hMood" role="status"></p></div></div><p id="hH"></p><input type="range" id="hR" aria-labelledby="hH"><div class="hl"><span id="hA"></span><span id="hY"></span></div><button class="btn mango wide" id="hD"></button></section>
+<div id="sheet" class="off" role="dialog" aria-modal="true"><div id="card" class="card"></div></div>
+<div id="hand" aria-hidden="true"></div>
+<div id="curtain" class="on"><div><svg viewBox="0 0 120 60" aria-hidden="true"><path d="M8 30C26 6 62 4 86 24L110 8c-4 14-4 30 0 44L86 36C62 56 26 54 8 30z" fill="#fff6e6"/><circle cx="27" cy="26" r="4.500" fill="#1f8a8c"/></svg><p id="ldT"></p></div></div>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="home.js"></script>
+</body>
+</html>
