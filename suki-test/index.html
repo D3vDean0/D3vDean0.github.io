@@ -37,14 +37,16 @@ header .pic{width:100%;height:clamp(560px,66vw,840px);object-fit:cover;object-po
 .ver{font-size:16px}
 .inapp{display:none;background:#ffe3b8;border-radius:18px;padding:12px 18px;font-weight:600}.isapp .inapp{display:block}
 .isios .fa,.isand .fi{display:none}.qr{display:none}
-.isdesk .qr{display:flex;align-items:center;gap:16px;text-align:left}.qr img{width:120px;border-radius:14px}
+.isdesk .qr{display:flex;align-items:center;gap:16px;text-align:left}.qr img{width:112px;flex:none;border-radius:14px}
 section.in{padding-top:clamp(44px,7vw,76px)}
 .steps{display:grid;gap:22px;margin-top:24px}@media(min-width:760px){.steps{grid-template-columns:1fr 1fr}.isios .steps,.isand .steps{grid-template-columns:1fr}}
 .isios .steps .fi,.isand .steps .fa{order:-1}.isios .steps .fa,.isand .steps .fi{display:none}
 ol{padding-left:1.25em;margin-top:10px}li{margin:8px 0}li::marker{font-weight:800;color:var(--coral)}
 .note{margin-top:14px;font-size:16.500px}
 .shots{display:grid;gap:26px;margin-top:24px}figure{margin:0}figure img{width:100%;border-radius:24px;border:6px solid var(--paper);box-shadow:0 8px 0 var(--line)}figcaption{margin-top:18px;font-weight:600}
-@media(min-width:700px){header .pic{object-position:50% 0;height:clamp(460px,72vh,840px)}.sign{top:14px}.sign img{width:clamp(230px,24vw,310px)}}
+@media(min-width:700px){header .pic{object-position:50% 0}.sign{top:14px}.sign img{width:clamp(230px,24vw,310px)}}
+/* On a computer the card stands beside the stall instead of over it */
+@media(min-width:1000px){header .pic{height:clamp(640px,92vh,900px);object-position:20% 60%}.sign{left:auto;right:max(4vw,calc(50vw - 640px));width:400px;top:30px}.start{position:absolute;top:190px;right:max(4vw,calc(50vw - 640px));width:400px;margin:0;padding:0}}
 @media(min-width:760px){.shots{grid-template-columns:1fr 1fr}}
 .try{list-style:none;padding:0;margin-top:20px;border-top:2px solid var(--line)}.try li{margin:0;padding:15px 0;border-bottom:2px solid var(--line)}.try b{font-weight:800}
 .tell{display:grid;gap:12px;margin-top:0}footer.in{padding-block:44px 0}
@@ -59,7 +61,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 </head>
 <body>
 <header>
-  <picture><source media="(min-width:700px)" srcset="hero-wide.jpg" width="2000" height="1600"><img class="pic" src="hero-tall.jpg" width="1000" height="1567" alt="A fish stall under a green striped awning, with a smiling seller behind fresh fish on ice and a calico cat on a stool"></picture>
+  <picture><source media="(min-width:1000px)" srcset="hero-desk.jpg" width="2200" height="1238"><source media="(min-width:700px)" srcset="hero-wide.jpg" width="2000" height="1600"><img class="pic" src="hero-tall.jpg" width="1000" height="1567" alt="A fish stall under a green striped awning, with a smiling seller behind fresh fish on ice and a calico cat on a stool"></picture>
   <h1 class="sign"><img src="logo.png" width="900" height="387" alt="Suki: Fish Market Life"></h1>
 </header>
 <main>
