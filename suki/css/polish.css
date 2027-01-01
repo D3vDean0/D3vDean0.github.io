@@ -86,5 +86,11 @@
 @media(min-aspect-ratio:115/100) and (max-height:600px){.prx.pkc{max-width:760px}.prw{display:grid;grid-template-columns:1fr 1.25fr;gap:0 18px;align-items:start}.prw h3{margin-top:2px}.prx .stb.sl{gap:5px;margin:4px 0}.prx .stb.sl button{flex:0 1 23.500%;padding:3px 3px 2px}.prx .stb img{height:32px}.prx .stb.sl b{font-size:12.5px}.prx .stb.sl small{font-size:12px}.prx .prh img{width:64px!important;height:64px!important}.pkc #prU{min-height:44px;padding:3px 10px;margin:4px 0}.pkc #prU small{display:inline;margin-left:8px}}
 .prx .stb.sl button{display:flex;flex-direction:column;align-items:center}.prx .stb.sl small{text-align:center}
 
-#means{margin:8px auto 0;width:max-content;padding:4px 14px;border-radius:13px;background:#fff6e6;font-size:15px;font-weight:700;color:#5e3f45}
-#means[hidden]{display:none}
+
+/* What's new */
+#tNew{display:block;margin:6px auto 0;min-height:44px;padding:7px 18px 5px;border-radius:22px;background:#fffaf0;border:1.8px solid var(--line);box-shadow:0 3px 0 #c9a78c;color:var(--ink);font-size:16px;font-weight:700;position:relative}#tNew b{color:#2f7043}
+.dot::after{content:'';position:absolute;right:-3px;top:-4px;width:14px;height:14px;border-radius:50%;background:#e8604f;border:2px solid #fff}
+.mnew{flex:1;min-height:44px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8ead0;border-radius:12px;padding:2px 12px 0;color:var(--ink);font-size:16px}.mnew small{font-size:14px;font-weight:700;color:var(--soft)}
+.news.card{max-width:560px}.nv{text-align:center;margin:0 0 10px}.nw{position:relative;background:var(--paper);border-radius:14px;box-shadow:0 3px 0 #ecd6b4,0 0 0 1.4px #ecd9ba;padding:12px 16px 10px;margin:0 2px 11px;text-align:left}.nw small{font-size:14px;font-weight:700;color:var(--soft)}.nw i{position:absolute;right:12px;top:11px;font-style:normal;font-size:13px;font-weight:800;background:#83c485;color:#2f4030;border-radius:10px;padding:2px 9px 0}.nw h3{margin:1px 0 4px!important;font-size:19px!important;line-height:1.2;text-align:left}.nw ul{margin:0;padding-left:20px;font-size:16px;line-height:1.35}.nw li{margin:0 0 3px}.pol .card>.two.nb{display:block}.nb .btn{width:100%}
+.pol .card.news>.nb{position:sticky;bottom:0;z-index:1;margin:0!important;padding-top:6px!important}
+@media(min-aspect-ratio:115/100) and (max-height:380px){.pmenu .mr{min-height:44px}.pmenu .mr .seg button,.mnew{min-height:40px}.pmenu .ft .btn{min-height:46px}.pmenu .ft{margin-top:7px}}

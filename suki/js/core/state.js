@@ -37,7 +37,7 @@ let heard = null; export const onSave = fn => { heard = fn; };
 export const save = () => { platform.save(S); heard?.(); };
 // A game that comes back from the second copy. The test palengke stays as it is
 export function adopt(g) { const n = { ...g, test: S.test }; if (S.trial) Object.assign(n, { trial: 1, own: g.pk, pk: S.pk }); platform.save(n); S = { ...fresh(), ...n }; load(n); }
-const settings = () => ({ lang: S.lang, music: S.music, sfx: S.sfx, mv: S.mv, sv: S.sv, gfx: S.gfx, view: S.view, story: S.story, who: S.who, test: S.test, pk: S.pk, ...(S.trial ? { trial: 1, own: S.own } : {}) });
+const settings = () => ({ lang: S.lang, music: S.music, sfx: S.sfx, mv: S.mv, sv: S.sv, gfx: S.gfx, view: S.view, story: S.story, who: S.who, seenV: S.seenV, test: S.test, pk: S.pk, ...(S.trial ? { trial: 1, own: S.own } : {}) });
 export function reset() { S = { ...fresh(), ...settings() }; save(); }
 // The test palengke takes the place of the player's own game for a while. The own game waits in S.own
 export function trial(on, make) { if (!!S.trial === !!on) return; if (on) { S.own = S.pk; S.pk = make(); S.trial = 1; } else { S.pk = S.own || null; delete S.own; delete S.trial; } save(); }
