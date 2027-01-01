@@ -27,7 +27,7 @@ function bent(it, n) {
   const full = new Set(P.items.filter(x => !sim.def(x).flat).flatMap(x => sim.cells(x.k, x.i, x.z, x.r).map(c => sim.key(...c)))), one = it.k === 'bilao', r0 = one ? 2.3 : 2.4; let m = -1; for (let i = 0; i <= n; i++) if (!inside(spotOf(it, i))) m++;
   const l = [1.1, -1.1, 2.2, -2.2, 3.3, -3.3].map(a => a + (one ? 0 : Math.sign(a) * .75)).map(a => local(it, a, r0)).filter(p => inside(p) && !full.has(sim.key(Math.round(p[0] / 2), Math.round(p[1] / 2)))); return l[m];
 }
-const spotOf = (it, n) => it.k === 'kahera' ? local(it, -1 + n * 1.05, 1.35) : it.k === 'bilao' ? local(it, 0, 2.3 + n * 1.05) : local(it, n % 2 ? .75 : -.75, 2.4 + (n >> 1) * 1.1);
+const spotOf = (it, n) => it.k === 'kahera' ? local(it, -1 + n * 1.05, 1.35) : it.k === 'bilao' ? local(it, 0, 2.3 + n * 1.05) : local(it, n % 2 ? .95 : -.75, (n % 2 ? 2.75 : 2.4) + (n >> 1) * 1.3);
 function go(s, to, last, then) { s.route = sim.path(P, cell(s), to).slice(0, -1).map(([i, z]) => [i * 2 + s.side, z * 2 + s.side * .6]); s.route.push(last); s.then = then; s.st = 'walk'; }
 function come() {
   const v = hand(P) ? P.h.list.find(x => !x.done && !list.some(s => s.v === x)) : null; if (hand(P) && !v) return; const inn = Object.keys(SUKI).filter(k => P.lvl >= SUKI[k] && !today.has(k) && !P.crew.includes(k)), id = v ? v.id || null : inn.length && lately > 3 && R() < .55 ? inn[R() * inn.length | 0] : null, look = id || v?.look || LOOKS.filter(k => !list.some(s => s.look === k))[R() * 6 | 0] || LOOKS[R() * LOOKS.length | 0];
@@ -89,7 +89,7 @@ export function handed(s, it, g, ok) { s.want.shift(); if (ok) s.got.push(g); it
 // Sold by hand: the first in line goes on with the visit
 export function served(s, ok) { const it = P.items.find(x => x.id === s.stall); s.want = []; if (ok) s.got.push('tilapia'); drop(s); if (it) shuffle(it); ok && !s.stay ? decide(s) : s.stay ? 0 : leave(s); }
 export const onward = s => { s.stay = 0; if (!s.home && !s.dead) decide(s); };
-function shuffle(it) { (Q[it.id] || []).forEach((s, n) => { if (s.slot === n) return; s.slot = n; const to = slot(it, n); if (s.st === 'line' || s.st === 'till') { const st = s.st; s.route = [to]; s.st = 'walk'; s.then = () => { s.st = st; }; } else if (s.route.length) s.route[s.route.length - 1] = to; }); }
+function shuffle(it) { (Q[it.id] || []).forEach((s, n) => { if (s.slot === n) return; s.slot = n; const to = slot(it, n); if (s.st === 'line' || s.st === 'till') { const st = s.st; s.route = [to]; s.st = 'walk'; s.then = () => { s.st = st; s.face = it.r * PI / 2 + PI; /* face the counter again after moving up */ }; } else if (s.route.length) s.route[s.route.length - 1] = to; }); }
 // While a card is open the day waits, but people do not freeze (soft): they walk, sit and look around. Only soft.n more sales are made by the team
 export function tick(dt, clock, soft) {
   const max = Math.min(sim.crowd(P), [26, 20, 14, 9][quality.tier]); next -= dt; if (P.gate && next < 0 && (hand(P) ? list.filter(s => !s.home && !s.v?.done).length < 3 : list.length < max)) { next = hand(P) ? 1.6 : sim.gap(P) * (.7 + R() * .6); come(); }

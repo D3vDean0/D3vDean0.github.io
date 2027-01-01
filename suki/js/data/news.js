@@ -1,7 +1,11 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 12;
+export const VERSION = 13;
 export const NEWS = [
+  { v: 13, d: ['January 1, 2027', 'January 1, 2027'], t: ['Face to face', 'Harapan na'], l: [
+    ['Customers always face you, also after the line moves up, and they have more room.', 'Laging nakaharap sa iyo ang mga bumibili, kahit umusad ang pila, at mas maluwag na sila.'],
+    ['You and your sellers stand behind the counter, whichever way the stall is turned.', 'Nasa likod na kayo ng counter ng mga tindera mo, saan man nakaharap ang stall.'],
+    ['Buying screens show your money, and what is left after buying.', 'Makikita na ang pera mo kapag bumibili, at kung magkano ang matitira.']] },
   { v: 12, d: ['January 1, 2027', 'January 1, 2027'], t: ['A sidewalk for everyone', 'May bangketa na'], l: [
     ['There is a sidewalk in front of the market, so people no longer walk or wait on the road.', 'May bangketa na sa harap ng palengke, kaya wala nang naglalakad o nakapila sa kalsada.'],
     ['You can see where to cross: at the gate and near the village.', 'May tawiran na sa gate at malapit sa baryo.'],

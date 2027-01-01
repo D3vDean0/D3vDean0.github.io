@@ -10,7 +10,7 @@ const realW = () => rw.call(window);
 // a strip at the end of the screen. Nothing can be drawn there, so the game must never be made longer (version 10 did, and it cut off buttons).
 // The strip is only colored black, like the edge of the phone
 const realH = () => rh.call(window), alone = () => navigator.standalone === true;
-const strip = () => { const gap = Math.max(screen.width, screen.height) - realH(); root.style.background = alone() && realH() > realW() && gap > 0 && gap <= 70 ? '#000' : ''; };
+const strip = () => { const gap = Math.max(screen.width, screen.height) - realH(); const c = alone() && realH() > realW() && gap > 0 && gap <= 70 ? '#000' : ''; root.style.background = c; if (document.body) document.body.style.background = c; /* the iPhone may take either one */ };
 // Every @media rule with a size in it, with its own words kept
 function sizes() {
   const out = [], walk = l => { for (const r of l) { if (r.media && r.cssRules && /width|height|aspect|orientation/.test(r.media.mediaText)) out.push({ r, text: r.media.mediaText }); if (r.cssRules) walk(r.cssRules); } };
