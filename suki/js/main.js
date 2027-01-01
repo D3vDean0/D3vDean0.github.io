@@ -22,17 +22,15 @@ import { CHAPTER, WHO } from './data/story.js';
 import { dawn } from './phases/dawn.js'; import { morning } from './phases/morning.js'; import { sell } from './phases/sell.js'; import { plan, round } from './phases/boss.js'; import { store } from './phases/store.js'; import { close, night, notes } from './phases/close.js';
 import { ready } from './build/trial.js'; import { VERSION, NEWS } from './data/news.js';
 import * as ck from './core/cloud.js';
-import { palengke, leave, relabel, titleText, storyText, remake, pk } from './build/game.js';
+import { palengke, leave, enter, behind, relabel, titleText, storyText, remake, pk } from './build/game.js';
 const RUN = { dawn, morning, sell: () => state.S.ch < 3 && (state.S.view !== 'street' || ui.quiet) ? store() : sell(), close, plan, round }, after = p => state.PARTS[state.S.ch][state.PARTS[state.S.ch].indexOf(p) + 1];
 let run = 0, where = 'title';
 
+// The first screen. Behind it stands your own market as you left it, or the empty one of Day 1
 async function title() {
-  run++; leave(); where = 'title'; kept = null; delete $('card').dataset.over; still(); stageReset(true); W.signText.name(); const S = state.S; ui.hud(false); W.board.visible = W.tabo.visible = false; W.scale.visible = false; W.ice.visible = true; backView(true); W.drawing.visible = !!S.suki.tonton.mem.met2; mood('title', 0); audio.mood('day', S.decor.includes('radio')); W.cat.home(); W.cat.g.rotation.y = Math.PI - .35;
-  const kinds = ['bangus', 'tilapia', 'galunggong']; for (let i = 0; i < 9; i++) { const m = fishMesh(kinds[i % 3]); m.position.set((i % 3 - 1) * 1.22, 1.2 + (i / 3 | 0) * .09, -.46 + (i / 3 | 0) * .52); m.rotation.set(-Math.PI / 2 + .45, 0, 0); m.rotation.order = 'YXZ'; m.rotation.y = Math.PI; tempFish(m); }
-  document.body.classList.add('pol'); const me = bring('player'); me.g.position.set(-.3, .2, 1.3); me.g.rotation.y = Math.PI; me.face('happy', 'open'); frame({ at: [.3, 1.62, -.4], az: Math.PI - .36, el: .13, w: 5.1, h: 7.4, up: -.045 }, 0); show('title', true); labels(); curtain(false); const my = run; while (my === run) { await wait(1200); if (my !== run) break; me.wave(3); await wait(5200); }
+  run++; leave(); where = 'title'; kept = null; delete $('card').dataset.over; still(); document.body.classList.add('pol'); backView(false); labels(); palengke(true); $('title').classList.remove('go'); show('title', true); labels();
 }
-import { temp } from './phases/kit.js'; const tempFish = m => temp(m, W.stall);
-function labels() { const S = state.S; $('sub').textContent = t('sub'); $('tNew').innerHTML = `${t(['Version', 'Version'])} ${VERSION} · <b>${t(NEWT)}</b>`; $('tNew').classList.toggle('dot', (S.seenV || 0) < VERSION); $('play').textContent = titleText(); $('lgE').setAttribute('aria-pressed', S.lang === 'en'); $('lgT').setAttribute('aria-pressed', S.lang !== 'en'); $('stY').textContent = t('storyY'); $('stN').textContent = t('storyN'); $('stY').setAttribute('aria-pressed', !!S.story); $('stN').setAttribute('aria-pressed', !S.story); $('tBook').hidden = true; $('tMenu').textContent = t('menu'); $('tTry').textContent = t('ownB'); $('tTry').hidden = !S.trial; $('noSave').textContent = platform.canSave() ? '' : t('nosave'); $('noSave').hidden = platform.canSave(); ui.sound(); document.documentElement.lang = S.lang === 'en' ? 'en' : 'fil'; }
+function labels() { const S = state.S; $('sub').textContent = t('sub'); $('tNew').innerHTML = `${t(['Version', 'Version'])} ${VERSION} · <b>${t(NEWT)}</b>`; $('tNew').classList.toggle('dot', (S.seenV || 0) < VERSION); $('play').innerHTML = `<b>${titleText()}</b>${S.pk?.day > 1 ? `<small>${t(['Level', 'Level'])} ${S.pk.lvl} · ₱${Math.round(S.pk.money).toLocaleString('en-US')}</small>` : ''}`; $('lgE').setAttribute('aria-pressed', S.lang === 'en'); $('lgT').setAttribute('aria-pressed', S.lang !== 'en'); $('stY').textContent = t('storyY'); $('stN').textContent = t('storyN'); $('stY').setAttribute('aria-pressed', !!S.story); $('stN').setAttribute('aria-pressed', !S.story); $('tBook').hidden = true; $('tMenu').textContent = t('menu'); $('tTry').textContent = t('ownB'); $('tTry').hidden = !S.trial; $('noSave').textContent = platform.canSave() ? '' : t('nosave'); $('noSave').hidden = platform.canSave(); ui.sound(); document.documentElement.lang = S.lang === 'en' ? 'en' : 'fil'; }
 async function play() {
   const my = ++run; await curtain(true); leave(); document.body.classList.remove('pol'); where = 'day'; show('title', false);
   state.S.started = true; state.save();
@@ -42,7 +40,7 @@ async function play() {
     await RUN[S.phase](); if (my !== run) return; await curtain(true); state.goto(after(S.phase));
   }
 }
-async function build2() { const my = ++run; await curtain(true); if (my !== run) return; delete $('card').dataset.over; kept = null; ui.closeSheet(); show('title', false); where = 'pk'; still(); palengke(); } // the palengke you build yourself
+async function build2() { const my = ++run; if (where === 'title' && behind()) { where = 'pk'; delete $('card').dataset.over; kept = null; ui.closeSheet(); $('title').classList.add('go'); setTimeout(() => { if (my === run || where !== 'title') { show('title', false); $('title').classList.remove('go'); } }, 800); return enter(); } await curtain(true); if (my !== run) return; delete $('card').dataset.over; kept = null; ui.closeSheet(); show('title', false); where = 'pk'; still(); palengke(); } // the palengke you build yourself
 // The second copy of the game answers a little later than the screen. It never cuts into a talk or an open card
 const calm = async () => { while (!(where === 'title' && $('curtain').classList.contains('on') === false || where === 'pk' && pk.mode === 'day' && !pk.busy) || !$('sheet').classList.contains('off') || !$('talk').classList.contains('off')) await wait(700); };
 const cloudHooks = {
@@ -60,7 +58,7 @@ function chapters() { // for testers: start any chapter from its first day
 }
 // Who the player is: a woman or a man. Asked once before the first game, and kept in the menu
 const face = {}; const faces = () => { for (const w of ['f', 'm']) { beMan(w === 'm'); const p = person('player'); p.face('happy', 'smile'); face[w] = photo(p.g, { w: 1.75, at: [0, 1.5, 0], az: .2, el: .08 }); p.off(); } beMan(state.S.who === 'm'); PIC.player = face[state.S.who || 'f']; };
-function who(w) { state.S.who = w; state.save(); beMan(w === 'm'); PIC.player = face[w]; if (where === 'pk') remake(); else { const o = people.player; if (o) { const p = bring('player'); p.g.position.copy(o.g.position); p.g.rotation.copy(o.g.rotation); p.g.scale.copy(o.g.scale); p.g.visible = o.g.visible; p.face('happy', 'smile'); o.gone(); o.g.removeFromParent(); } } }
+function who(w) { state.S.who = w; state.save(); beMan(w === 'm'); PIC.player = face[w]; if (where !== 'day') remake(); else { const o = people.player; if (o) { const p = bring('player'); p.g.position.copy(o.g.position); p.g.rotation.copy(o.g.rotation); p.g.scale.copy(o.g.scale); p.g.visible = o.g.visible; p.face('happy', 'smile'); o.gone(); o.g.removeFromParent(); } } }
 const WHOT = [['f', ['Woman', 'Babae']], ['m', ['Man', 'Lalaki']]];
 const askWho = () => state.S.who ? 1 : new Promise(done => { ui.sheet(`<h2>${t(['Who will you be?', 'Sino ka sa palengke?'])}</h2><div class="stb big who">${WHOT.map(([k, n]) => `<button data-who="${k}"><img alt="" src="${face[k]}"><b>${t(n)}</b></button>`).join('')}</div><p>${t(['You can change this any time in the menu.', 'Puwede mo itong palitan kahit kailan sa menu.'])}</p>`, 'low'); $('card').querySelectorAll('[data-who]').forEach(b => b.onclick = () => { snd('win'); who(b.dataset.who); ui.closeSheet(); done(1); }); });
 function mute() { const S = state.S, on = !(S.music || S.sfx); S.music = S.sfx = vol.music = vol.sfx = on; audio.wake(); audio.levels(); state.save(); ui.sound(); if (on) snd('tap'); }

@@ -1,7 +1,10 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 7;
+export const VERSION = 8;
 export const NEWS = [
+  { v: 8, d: ['January 1, 2027', 'January 1, 2027'], t: ['A new first screen', 'Bagong unang screen'], l: [
+    ['Your own market now stands behind the first screen, just as you left it.', 'Nasa likod na ng unang screen ang sarili mong palengke, kung paano mo ito iniwan.'],
+    ['Tap the big button and the camera moves into your market.', 'Pindutin ang malaking button at lalapit ang camera papasok sa palengke mo.']] },
   { v: 7, d: ['January 1, 2027', 'January 1, 2027'], t: ['Privacy policy', 'Privacy policy'], l: [
     ['You can open the privacy policy from the top of the menu.', 'Mabubuksan mo na ang privacy policy sa itaas ng menu.']] },
   { v: 6, d: ['January 1, 2027', 'January 1, 2027'], t: ['Always sideways', 'Laging pahiga'], l: [

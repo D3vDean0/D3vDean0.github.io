@@ -95,5 +95,19 @@
 .pol .card.news>.nb{position:sticky;bottom:0;z-index:1;margin:0!important;padding-top:6px!important}
 @media(min-aspect-ratio:115/100) and (max-height:380px){.pmenu .mr{min-height:44px}.pmenu .mr .seg button,.mnew{min-height:40px}.pmenu .ft .btn{min-height:46px}.pmenu .ft{margin-top:7px}}
 .pmenu .prv{float:right;padding:10px 4px 10px 14px;margin:-6px 0 -10px;font-size:14px;font-weight:700;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+/* the first screen: your own market stands behind it */
+.pol #title{--sl:max(16px,var(--il));--sr:max(16px,var(--ir));display:block;padding:0;background:none}#title .shade{position:absolute;inset:0;background:linear-gradient(90deg,#fff3ddeb 0,#fff3ddc7 26%,#fff3dd5c 42%,#fff3dd00 56%);pointer-events:none}
+.pol #title .logo,.pol #title .base{position:absolute;left:calc(var(--sl) + 14px);width:min(310px,calc(42*var(--vw)))}.pol #title .logo{top:calc(var(--st) + calc(3*var(--vh)))}.pol #title .base{bottom:calc(var(--sb) + 6px);gap:9px}
+.pol #title .logo h1{font-size:min(calc(32*var(--vh)),calc(17.5*var(--vw)),136px);white-space:nowrap;display:inline-block;margin-right:.3em}.pol #title #sub{display:table;margin:9px auto 0;font-size:17px;padding:4px 16px 2px}
+.pol #title #play{min-height:62px;font-size:23px;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:tplay 3.6s ease-in-out infinite}.pol #title #play b{font-weight:800}.pol #title #play small{font-size:15px;font-weight:700;opacity:.85}
+.pol #title .trio{grid-template-columns:1fr 56px;gap:8px}.pol #title .trio .btn{min-height:46px}.pol #title .lang{width:100%;padding:3px}.pol #title .lang button{flex:1;min-width:0;min-height:44px;font-size:16px}
+.pol #title #tNew{position:absolute;right:calc(var(--sr) + 10px);top:calc(var(--st) + 8px);margin:0}.pol #title .side{position:absolute;right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 8px);width:204px;display:grid;gap:9px}.pol #title #tTry{min-height:46px;font-size:16px;padding-inline:10px}
+.pol #title .logo,.pol #title .base,.pol #title #tNew,.pol #title .side{transition:transform .65s cubic-bezier(.6,-.25,.7,.4),opacity .5s .15s}.pol #title .shade{transition:opacity .8s}
+#title.go .shade{opacity:0}#title.go *{pointer-events:none!important}.pol #title.go .logo{transform:translateY(-130%);opacity:0}.pol #title.go .base{transform:translateX(-125%);opacity:0;transition-delay:.06s}.pol #title.go #tNew{transform:translateY(-250%);opacity:0}.pol #title.go .side{transform:translateY(250%);opacity:0}
+@keyframes tplay{0%,86%,100%{scale:1}93%{scale:1.035}}@keyframes pkin{from{opacity:0;transform:scale(1.12)}}#pk.inn{animation:pkin .7s cubic-bezier(.2,.8,.3,1)}
+@media(max-aspect-ratio:115/100){#title .shade{background:linear-gradient(0deg,#fff3ddf0 0,#fff3ddb8 34%,#fff3dd00 56%,#fff3dd00 76%,#fff3ddb0)}.pol #title .logo,.pol #title .base{left:50%;margin-left:-155px;width:310px}.pol #title .base{bottom:calc(var(--sb) + 124px)}.pol #title .side{width:310px;right:auto;left:50%;margin-left:-155px}.pol #title .logo{top:calc(var(--st) + 58px)}.pol #title .logo h1{font-size:110px}}
+@media(prefers-reduced-motion:reduce){.pol #title #play,#pk.inn{animation:none}}
+@media(min-aspect-ratio:115/100) and (max-height:350px){.pol #title #sub{display:none}.pol #title #play{min-height:54px;font-size:20px}.pol #title .base{gap:7px}}
+@media(min-aspect-ratio:115/100) and (min-height:600px){.pol #title .logo,.pol #title .base{left:calc(6*var(--vw))}.pol #title .logo{top:calc(12*var(--vh))}.pol #title .base{bottom:calc(12*var(--vh));gap:14px}.pol #title .logo h1{font-size:150px;white-space:nowrap}}
 
 #tTry[hidden],#mT[hidden],#mC[hidden],.mb:not(:has(.btn:not([hidden]))){display:none!important}
