@@ -28,3 +28,7 @@
 
 .skO small i{font-style:normal}
 @media(min-aspect-ratio:115/100) and (max-width:640px){#pkDlv small{display:none}.pol #pkDlv:not(.off){height:38px;padding:2px 11px 0 6px}#pkDlv b{font-size:13px}#pkDlv svg{width:26px!important;height:26px!important}}
+/* hints while ordering */
+.skM .skW{padding:5px 12px 5px 6px}.skM .skW .fc{width:40px;height:40px}.skW .skN{flex:1;display:block;margin:0;line-height:1.15}.pkc .skW .skN>*{background:none!important;padding:0!important;display:block!important}.skc .skW .skN svg{display:none}.skc .skW .skN :is(p,.wxl){font-size:13.5px;font-weight:600;line-height:1.2}.skc .skW .skN b{font-size:13.5px;font-weight:800}
+.skM .skO{flex:1 0 auto;min-height:54px;max-height:none}.skD.one .skT{display:none}.pol .card.skD.one .skB{grid-template-columns:1fr 212px}
+.skO .fan{display:flex;align-items:center;font-size:13px;font-weight:700;color:#2a6434;margin-top:1px}.skO .fan .fc{width:22px;height:22px;margin-right:-5px}.skO .fan span{margin-left:10px}.skO small{display:block}.skO small b{color:var(--ink);font-weight:700}
