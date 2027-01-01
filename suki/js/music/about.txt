@@ -1,0 +1,4 @@
+Music of Suki: Fish Market Life
+Four songs: Morning by the sea, Market day, Evening harbor, Rain on the roof.
+Written for this game with Claude, January 1, 2027, at Dean's request. The notes and every instrument sound are made by the project's own script
+(suki/cozy-music/source/make_music.py in the project files). No samples, recordings or outside tunes were used, so there is no third-party license to include in a store app.

@@ -1,4 +1,4 @@
-// All sound is made here in code, so there are no audio files to license or load.
+// Every effect is made here in code. Four songs are music files written for this game (js/music/about.txt); the rest, and any file that can't load, play from the notes in songs.js.
 import { platform } from './platform.js';
 import { SONGS, CHORD } from './songs.js';
 let ac, out, mus, sfx, amb, noise, timer, wx = 'fair', rainS, windS, bar = 0, nextBar = 0, plucks = {}, mood = 'day', birdsAt = 0, extra = false, waves, crowd, scene = null, chirpAt = 0, busS = null;
@@ -62,9 +62,25 @@ function songBar(k, i, t0) {
   if (round % 2 === 0 || n >= B.length / 2) for (const [q, m, l = 1] of tune) VOICE[s.voice](m, t0 + q * b + R() * .008, l * b); // every second time round, the tune rests for a while
   return b * s.per;
 }
+// ---- the recorded songs: [file, seconds of one round]. Each file has EDGE seconds extra on both sides, so the round closes without a gap on every phone
+const TAPES = { morning: ['morning-by-the-sea', 8160 / 84], day: ['market-day', 80], evening: ['evening-harbor', 76.5], rain: ['rain-on-the-roof', 260 / 3] }, EDGE = .25, LOUD = .65;
+const kept = new Map(), failed = new Set(), left = {}; let tape = null; // kept: the two songs heard last, ready to play. left: where a song stopped
+async function fetchTape(k) {
+  if (kept.has(k)) { const b = kept.get(k); kept.delete(k); kept.set(k, b); return b; }
+  const r = await fetch(`js/music/${TAPES[k][0]}.mp3`); if (!r.ok && r.status) throw r.status; const raw = await r.arrayBuffer(); let small = ac;
+  try { small = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch {} // half the memory of the full rate
+  const b = await new Promise((ok, no) => { const q = small.decodeAudioData(raw, ok, no); q?.catch?.(no); }); kept.set(k, b); while (kept.size > 2) kept.delete(kept.keys().next().value); return b;
+}
+async function playTape(k, bus) {
+  failed.delete(k); let b; try { b = await fetchTape(k); } catch { failed.add(k); return; } if (bus !== busS) return;
+  const len = TAPES[k][1], s = ac.createBufferSource(), v = ac.createGain(), t = Math.max(ac.currentTime + .05, nextBar), from = left[k] && t - left[k].t < 90 ? left[k].at : 0;
+  s.buffer = b; s.loop = true; s.loopStart = EDGE; s.loopEnd = EDGE + len; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(LOUD, t + (from ? 1.2 : .03)); s.connect(v).connect(bus); s.start(t, EDGE + from); tape = { k, s, t, from, len };
+}
+function stopTape() { if (!tape) return; const { k, s, t, from, len } = tape, now = ac.currentTime; left[k] = { t: now, at: (from + Math.max(0, now - t)) % len }; s.stop(now + 3); tape = null; }
+const taped = () => scene && TAPES[scene] && !failed.has(scene);
 function plan() {
   if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (nextBar < t) nextBar = t + .08;
-  while (nextBar < t + .6) nextBar += scene ? songBar(scene, bar++, nextBar) : playBar(bar++, nextBar);
+  if (!taped()) while (nextBar < t + .6) nextBar += scene ? songBar(scene, bar++, nextBar) : playBar(bar++, nextBar);
   if (scene === 'evening' && t > chirpAt) { chirpAt = t + 1.4 + R() * 2.6; const f = 4100 + R() * 500; for (let i = 0; i < 4; i++) tone(f, t + .1 + i * .055, .04, .012, { bus: amb }); }
   if (scene && (scene === 'evening' || wx === 'rain')) birdsAt = t + 2; else if (t > birdsAt) { birdsAt = t + 3 + R() * 6; if (vol.sfx) { const f = 2300 + R() * 1300, n = 2 + (R() * 3 | 0); for (let i = 0; i < n; i++) tone(f * (1 + R() * .12), t + .1 + i * .13, .09, .018, { to: f * 1.35, bus: amb }); } }
 }
@@ -82,8 +98,8 @@ export const audio = {
   levels() { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(vol.music ? vol.m * vol.m * 1.25 : 0, t, .08); sfx.gain.setTargetAtTime(vol.sfx ? vol.s * vol.s * 1.8 : 0, t, .03); amb.gain.setTargetAtTime(vol.sfx ? vol.s * vol.s * 1.1 : 0, t, .08); },
   // Which song plays: day, morning, rain, evening or fair. null: the music of the old chapters. The old song fades while the new one starts
   scene(k) {
-    if (scene === k) return; scene = k; bar = 0; if (!ac) return; const t = ac.currentTime, old = busS; if (old) { old.gain.setTargetAtTime(0, t, .45); setTimeout(() => old.disconnect(), 5000); } busS = null;
-    if (k) { busS = ac.createGain(); busS.connect(mus); } nextBar = t + .9; crowd.forEach(c => c.gain.setTargetAtTime(k === 'fair' ? 1.7 : k === 'evening' ? .25 : mood === 'day' ? 1 : .25, t, 1)); waves.gain.setTargetAtTime(k === 'fair' || k === 'evening' ? .5 : .12, t, 1);
+    if (scene === k) return; scene = k; bar = 0; if (!ac) return; const t = ac.currentTime, old = busS; if (old) { old.gain.setTargetAtTime(0, t, .45); setTimeout(() => old.disconnect(), 5000); } busS = null; stopTape();
+    if (k) { busS = ac.createGain(); busS.connect(mus); } nextBar = t + .9; if (TAPES[k]) playTape(k, busS); crowd.forEach(c => c.gain.setTargetAtTime(k === 'fair' ? 1.7 : k === 'evening' ? .25 : mood === 'day' ? 1 : .25, t, 1)); waves.gain.setTargetAtTime(k === 'fair' || k === 'evening' ? .5 : .12, t, 1);
   },
   weather(k) { wx = k; if (!ac) return; const t = ac.currentTime; rainS.forEach(o => o.gain.setTargetAtTime(k === 'rain' ? 1 : 0, t, 1.2)); windS.gain.setTargetAtTime(k === 'wind' ? 1 : 0, t, 1.2); },
   mood(m, radio) { mood = m; if (radio !== undefined) extra = radio; if (!ac) return; const t = ac.currentTime; waves.gain.setTargetAtTime(m === 'dawn' ? 1 : audio.sea ? .5 : .12, t, .8); crowd.forEach(c => c.gain.setTargetAtTime(m === 'day' ? 1 : .25, t, .8)); },
@@ -107,6 +123,7 @@ const S = {
 };
 const lastAt = {};
 export function snd(name, arg) { if (!ac || ac.state !== 'running' || !vol.sfx) return; const t = ac.currentTime; if (t - (lastAt[name] || 0) < .045) return; lastAt[name] = t; S[name]?.(t + .004, arg); }
+export const musicNow = () => ({ scene, tape: tape && tape.k, failed: [...failed], kept: [...kept.keys()], level: busS }); // for tests
 // Used by the sound check: renders the song and every effect without speakers
 export async function soundCheck() {
   const keep = [ac, mus, sfx, amb, noise, out], res = {}, AC = window.OfflineAudioContext, pl = plucks; plucks = {};

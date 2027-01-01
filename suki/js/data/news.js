@@ -1,7 +1,11 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 15;
+export const VERSION = 16;
 export const NEWS = [
+  { v: 16, d: ['January 1, 2027', 'January 1, 2027'], t: ['New cozy music', 'Bagong tugtog'], l: [
+    ['Four new songs: one for the morning, one for selling, one for the evening and one for rainy days.', 'Apat na bagong kanta: sa umaga, sa pagtitinda, sa gabi, at sa maulan na araw.'],
+    ['Each song starts by itself when the time or the weather changes.', 'Kusang nagpapalit ang kanta kapag nagbago ang oras o panahon.'],
+    ['You can make the music softer or louder in the pause menu.', 'Puwedeng hinaan o lakasan ang music sa pause menu.']] },
   { v: 15, d: ['January 1, 2027', 'January 1, 2027'], t: ['Your stock, delivered', 'Hatid ang stock mo'], l: [
     ['The new Stock button shows the goods in every stall, and what is low or sold out.', 'Makikita sa bagong Stock button ang laman ng bawat puwesto, at kung ano ang paubos o ubos na.'],
     ['Order from the supplier of each stall. Everything goes on one order, and morning delivery is free.', 'Um-order sa supplier ng bawat puwesto. Iisang order lang lahat, at libre ang hatid sa umaga.'],
