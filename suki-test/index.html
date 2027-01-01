@@ -12,46 +12,51 @@
 <style>
 @font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(../suki/fonts/baloo-2-latin-wght-normal.woff2)}
 @font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(../suki/fonts/baloo-2-latin-ext-wght-normal.woff2);unicode-range:U+0100-02BA,U+20A0-20C0}
-/* One daytime palette, taken from the game: market teal, sand, coral, plum ink */
-:root{color-scheme:light;--ink:#4a2c3a;--teal:#1f7f80;--deep:#155f61;--sand:#fff1d9;--paper:#fffdf9;--coral:#b8402f;--line:#ecd3ae}
-*{box-sizing:border-box;min-width:0}
+/* One daytime palette, taken from the game: market teal, sand, coral, mango, plum ink. The stall's awning closes each colored band */
+:root{color-scheme:light;--ink:#4a2c3a;--teal:#1f7f80;--deep:#155f61;--sand:#fff1d9;--paper:#fffdf9;--coral:#b8402f;--mango:#ffcf5e;--line:#ecd3ae}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sand);color:var(--ink);font:500 18px/1.5 'Baloo 2',system-ui,sans-serif;overflow-x:clip}
-img{display:block;max-width:100%;height:auto}h1,h2,h3,p,ol,ul{margin:0}
-h2{font-size:clamp(28px,5vw,38px);line-height:1.1;font-weight:800;text-wrap:balance}h3{font-size:22px;line-height:1.2;font-weight:800}
+img{display:block;max-width:100%;height:auto}h1,h2,h3,h4,p,ol,ul,figure{margin:0}ol,ul{padding:0;list-style:none}
+h2{font-size:clamp(30px,5vw,42px);line-height:1.08;font-weight:800;text-wrap:balance}h3{font-size:25px;line-height:1.15;font-weight:800}h4{font-size:20px;line-height:1.25;font-weight:800}
 p{max-width:60ch;text-wrap:pretty}a{color:var(--deep)}
 .tl [data-en],html:not(.tl) [data-tl]{display:none}
-.in{max-width:1040px;margin:auto;padding:0 max(20px,4vw)}
+.in{max-width:1080px;margin:auto;padding:0 max(20px,4vw)}
+.band{position:relative;padding:clamp(48px,7vw,84px) 0}.band .lead{margin-top:10px;font-size:19px}
+.awn{background:var(--teal);color:#fff;padding-bottom:calc(clamp(48px,7vw,84px) + 26px)}
+.awn::after{content:'';position:absolute;left:0;right:0;bottom:-20px;height:46px;z-index:1;background:linear-gradient(90deg,#f08a72 50%,#fff6e6 50%) 0 0/72px 26px repeat-x,radial-gradient(circle at 18px 26px,#f08a72 17.5px,transparent 18px) 0 0/72px 46px repeat-x,radial-gradient(circle at 54px 26px,#fff6e6 17.5px,transparent 18px) 0 0/72px 46px repeat-x}
+.awn+.band{padding-top:calc(clamp(48px,7vw,84px) + 24px)}
+.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;padding:9px 28px;border:0;border-radius:32px;background:var(--mango);color:var(--ink);font:800 22px/1.15 'Baloo 2',system-ui,sans-serif;text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 6px 0 #d99f2b;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #d99f2b}.btn small{font-size:15px;font-weight:600}
+.btn.two{background:var(--paper);box-shadow:0 6px 0 var(--line)}.btn.two:active{box-shadow:0 2px 0 var(--line)}
+.btn.sm{min-height:54px;font-size:19px;padding:6px 24px}
 header{position:relative;background:#a9e0e6;overflow:hidden}
-header .pic{width:100%;height:clamp(560px,66vw,840px);object-fit:cover;object-position:50% 45%}
-.sign{position:absolute;inset:clamp(22px,4vw,40px) 0 auto;text-align:center;display:grid;justify-items:center;padding:0 16px}
-.sign img{width:clamp(210px,30vw,340px)}
-.lang{display:flex;background:var(--sand);border-radius:99px;padding:3px}
-.lang button{font:700 15px/1 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:99px;min-height:40px;min-width:44px;padding:0 13px;cursor:pointer}.lang [aria-pressed=true]{background:var(--teal);color:#fff}
-.start{position:relative;z-index:2;margin-top:-92px}
-.card{background:var(--paper);border-radius:30px;padding:clamp(22px,4vw,38px);box-shadow:0 8px 0 var(--line)}
-.start .card{display:grid;gap:18px;justify-items:center;text-align:center}
-.start .say{font-size:clamp(20px,2.6vw,25px);line-height:1.3;font-weight:700;max-width:30ch;text-wrap:balance}
-.go{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;width:100%}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:8px 30px;border-radius:32px;background:var(--teal);color:#fff;font-size:22px;line-height:1.15;font-weight:800;text-decoration:none;box-shadow:0 6px 0 var(--deep);transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}.btn.two{background:var(--paper);color:var(--ink);box-shadow:0 0 0 2px var(--line),0 6px 0 2px var(--line)}
-.ver{font-size:16px}
-.inapp{display:none;background:#ffe3b8;border-radius:18px;padding:12px 18px;font-weight:600}.isapp .inapp{display:block}
-.isios .fa,.isand .fi{display:none}.qr{display:none}
-.isdesk .qr{display:flex;align-items:center;gap:16px;text-align:left}.qr img{width:112px;flex:none;border-radius:14px}
-section.in{padding-top:clamp(44px,7vw,76px)}
-.steps{display:grid;gap:22px;margin-top:24px}@media(min-width:760px){.steps{grid-template-columns:1fr 1fr}.isios .steps,.isand .steps{grid-template-columns:1fr}}
-.isios .steps .fi,.isand .steps .fa{order:-1}.isios .steps .fa,.isand .steps .fi{display:none}
-ol{padding-left:1.25em;margin-top:10px}li{margin:8px 0}li::marker{font-weight:800;color:var(--coral)}
-.note{margin-top:14px;font-size:16.500px}
-.shots{display:grid;gap:26px;margin-top:24px}figure{margin:0}figure img{width:100%;border-radius:24px;border:6px solid var(--paper);box-shadow:0 8px 0 var(--line)}figcaption{margin-top:18px;font-weight:600}
-@media(min-width:700px){header .pic{object-position:50% 0}.sign{top:14px}.sign img{width:clamp(230px,24vw,310px)}}
-/* On a computer the card stands beside the stall instead of over it */
-@media(min-width:1000px){header .pic{height:clamp(640px,92vh,900px);object-position:20% 60%}.sign{left:auto;right:max(4vw,calc(50vw - 640px));width:400px;top:30px}.start{position:absolute;top:190px;right:max(4vw,calc(50vw - 640px));width:400px;margin:0;padding:0}}
-@media(min-width:760px){.shots{grid-template-columns:repeat(3,1fr)}}
-.try{list-style:none;padding:0;margin-top:20px;border-top:2px solid var(--line)}.try li{margin:0;padding:15px 0;border-bottom:2px solid var(--line)}.try b{font-weight:800}
-.tell{display:grid;gap:12px;margin-top:0}footer.in{padding-block:44px 0}
-a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+header .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.bar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px}
+.tell{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:99px;background:var(--paper);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none}
+.lang{display:flex;background:var(--paper);border-radius:99px;padding:3px}
+.lang button{font:700 15px/1 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:none;border:0;border-radius:99px;min-height:40px;padding:0 13px;cursor:pointer}.lang [aria-pressed=true]{background:var(--teal);color:#fff}
+.hero{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;min-height:clamp(620px,calc(100svh - 60px),780px);padding-bottom:26px;text-align:center}
+.hero h1{margin-top:14px}.hero h1 img{width:clamp(200px,52vw,300px)}
+.pitch{margin-top:auto;background:var(--paper);border-radius:26px;padding:16px 22px;font-size:20px;line-height:1.3;font-weight:700;box-shadow:0 6px 0 var(--line);max-width:24em;text-wrap:balance}
+.go{display:flex;flex-direction:column;gap:15px;margin-top:18px;width:100%;max-width:350px}
+.isand .go .fa{order:-1}.pill{display:inline-block;background:var(--paper);color:var(--ink);border-radius:99px;padding:6px 16px;font-size:16px;font-weight:700;line-height:1.35}.hero .pill{margin-top:20px}
+.qr{display:none}.inapp{display:none;margin:14px 0 0;background:#ffe3b8;border-radius:18px;padding:12px 18px;font-weight:600}.isapp .inapp{display:block}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.join{display:grid;gap:34px;margin-top:30px}.isand .join .fa{order:-1}.join h3{margin-bottom:14px}
+.steps{display:grid;gap:12px}.steps li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:var(--paper);color:var(--ink);border-radius:24px;padding:16px 18px 18px 16px}
+.steps i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--mango);font:800 21px/1 'Baloo 2',system-ui,sans-serif}.steps .btn{margin:12px 0 8px}
+.week,.play{display:grid;gap:26px;margin-top:28px}.week li{border-top:5px solid var(--coral);padding-top:12px}
+.play img{width:100%;border-radius:24px;border:6px solid var(--paper);box-shadow:0 7px 0 var(--line)}.play h3{margin:20px 0 5px;font-size:22px}
+.fb{background:#a9dfe6}form{display:grid;gap:22px;margin-top:26px}fieldset{border:0;margin:0;padding:0}legend,label.q{display:block;padding:0;font-weight:800;font-size:19px;margin-bottom:8px}
+.opt{display:flex;flex-wrap:wrap;gap:9px}.opt label{position:relative;cursor:pointer}.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.opt span.o{display:flex;align-items:center;min-height:48px;padding:0 19px;border-radius:99px;background:var(--paper);font-weight:700}.opt input:checked+.o{background:var(--teal);color:#fff}.opt input:focus-visible+.o{outline:3px solid var(--ink);outline-offset:3px}
+textarea,input[type=text]{width:100%;border:0;border-radius:20px;background:var(--paper);color:var(--ink);font:500 18px/1.45 'Baloo 2',system-ui,sans-serif;padding:14px 18px}textarea{min-height:112px;resize:vertical}
+.send{display:flex;flex-wrap:wrap;gap:14px;align-items:center}#done{min-height:1.5em;font-weight:700}
+details{border-top:2px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:2px solid var(--line)}summary{cursor:pointer;font-weight:800;font-size:19px;padding:13px 0}details p{padding:0 0 16px}.qa{margin-top:22px}
+footer{padding:0 0 60px;text-align:center}footer .btn{margin-top:14px}
+a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visible,input[type=text]:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.awn a:focus-visible{outline-color:#fff}
+@media(min-width:760px){.join{grid-template-columns:1fr 1fr}.week{grid-template-columns:repeat(3,1fr)}.play{grid-template-columns:1fr 1fr;gap:38px 30px}.fb .in{max-width:800px}}
+@media(min-width:1000px){header .pic{width:122%;max-width:none;left:-22%;right:auto;object-position:50% 45%}.bar,.hero{max-width:1320px}.hero{align-items:flex-end;min-height:clamp(560px,calc(92vh - 60px),800px);padding-bottom:44px;text-align:left}.hero>*{width:400px;max-width:none}.hero h1{margin-top:0}.hero h1 img{width:310px;margin:auto}.hero .pitch{margin-top:20px}.go{max-width:none}.isdesk .qr{display:flex;align-items:center;gap:16px;margin-top:20px;background:var(--paper);border-radius:26px;padding:14px 18px;font-weight:600;line-height:1.35}.qr img{width:104px;flex:none}.hero .pill{width:400px;text-align:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>
 (() => { const h = document.documentElement, u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, and = /Android/.test(u);
@@ -61,54 +66,94 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset
 </head>
 <body>
 <header>
-  <picture><source media="(min-width:1000px)" srcset="hero-desk.jpg" width="2200" height="1238"><source media="(min-width:700px)" srcset="hero-wide.jpg" width="2000" height="1600"><img class="pic" src="hero-tall.jpg" width="1000" height="1567" alt="A fish stall under a green striped awning, with a smiling seller behind fresh fish on ice and a calico cat on a stool"></picture>
-  <h1 class="sign"><img src="logo.png" width="900" height="387" alt="Suki: Fish Market Life"></h1>
+  <picture><source media="(min-width:1000px)" srcset="hero-desk.jpg" width="2200" height="1238"><source media="(min-width:600px)" srcset="hero-wide.jpg" width="2000" height="1600"><img class="pic" src="hero-tall.jpg" width="1000" height="1567" alt="A fish stall under a green striped awning, with a smiling seller behind fresh fish on ice and a calico cat on a stool"></picture>
+  <div class="in bar"><a class="tell" href="#feedback">Feedback</a><div class="lang" role="group" aria-label="Language"><button data-l="tl">Taglish</button><button data-l="en">English</button></div></div>
+  <div class="in hero">
+    <h1><img src="logo.png" width="900" height="387" alt="Suki: Fish Market Life"></h1>
+    <p class="pitch"><span data-en>We need testers for our cozy fish market game! Start with one fish tray and grow a market by the sea.</span><span data-tl>Kailangan namin ng testers para sa aming cozy na palengke game! Magsimula sa isang bilao ng isda at palakihin ang palengke mo.</span></p>
+    <p class="inapp"><span data-en>You are inside another app's browser. Open its menu (•••) and choose <b>Open in browser</b> first, or Suki can't be installed.</span><span data-tl>Nasa browser ka ng ibang app. Buksan ang menu (•••) at piliin ang <b>Open in browser</b>, para ma-install ang Suki.</span></p>
+    <div class="go"><a class="btn fi" href="../suki/"><span data-en>Play on iPhone</span><span data-tl>Laruin sa iPhone</span><small><span data-en>Opens in Safari</span><span data-tl>Bubukas sa Safari</span></small></a><a class="btn fa" href="Suki-test.apk" download><span data-en>Download for Android</span><span data-tl>I-download sa Android</span><small><span data-en>APK file, 2 MB</span><span data-tl>APK file, 2 MB</span></small></a></div>
+    <div class="qr"><img src="qr.svg" width="112" height="112" alt="QR code of this page"><p><span data-en>On a computer? Scan this with your phone.</span><span data-tl>Nasa computer ka? I-scan ito gamit ang phone mo.</span></p></div>
+    <p class="pill"><span data-en>Free, no ads, works offline</span><span data-tl>Libre, walang ads, puwedeng offline</span></p>
+  </div>
 </header>
 <main>
-<div class="in start"><div class="card">
-  <p class="say"><span data-en>Start with one fish tray. Grow a whole market by the sea.</span><span data-tl>Magsimula sa isang bilao ng isda. Palakihin ang palengke sa tabing-dagat.</span></p>
-  <p class="inapp"><span data-en>You are inside another app's browser. Open its menu (•••) and choose <b>Open in browser</b> first, or Suki can't be installed.</span><span data-tl>Nasa browser ka ng ibang app. Buksan ang menu (•••) at piliin ang <b>Open in browser</b>, para ma-install ang Suki.</span></p>
-  <div class="go">
-    <a class="btn fi" href="../suki/"><span data-en>Play on iPhone</span><span data-tl>Laruin sa iPhone</span></a>
-    <a class="btn fa" href="Suki-test.apk" download><span data-en>Download for Android</span><span data-tl>I-download sa Android</span></a>
-    
+<section class="band awn" id="join"><div class="in">
+  <h2><span data-en>How to join the test</span><span data-tl>Paano sumali sa test</span></h2>
+  <p class="lead"><span data-en>Pick your phone and follow the steps. There is no account to make.</span><span data-tl>Piliin ang phone mo at sundin ang steps. Walang kailangang account.</span></p>
+  <div class="pills"><span class="pill"><span data-en>Test version 4, January 1, 2027</span><span data-tl>Test version 4, January 1, 2027</span></span><span class="pill"><span data-en>iPhone, or Android 8 and later</span><span data-tl>iPhone, o Android 8 pataas</span></span></div>
+  <div class="join">
+    <div class="fi"><h3>iPhone</h3><ol class="steps">
+      <li><i aria-hidden="true">1</i><div><h4><span data-en>Open the game in Safari</span><span data-tl>Buksan ang laro sa Safari</span></h4><a class="btn sm" href="../suki/"><span data-en>Play on iPhone</span><span data-tl>Laruin sa iPhone</span></a></div></li>
+      <li><i aria-hidden="true">2</i><div><h4><span data-en>Tap Share</span><span data-tl>Pindutin ang Share</span></h4><p><span data-en>You may need to tap <b>•••</b> first.</span><span data-tl>Baka kailangan munang pindutin ang <b>•••</b>.</span></p></div></li>
+      <li><i aria-hidden="true">3</i><div><h4><span data-en>Choose Add to Home Screen</span><span data-tl>Piliin ang Add to Home Screen</span></h4><p><span data-en>Suki gets its own icon, like an app.</span><span data-tl>Magkakaroon ng sariling icon ang Suki, parang app.</span></p></div></li>
+      <li><i aria-hidden="true">4</i><div><h4><span data-en>Play from the new icon</span><span data-tl>Maglaro mula sa bagong icon</span></h4><p><span data-en>Always open it there, because that is where your game is saved.</span><span data-tl>Doon ito laging buksan, dahil doon naka-save ang laro mo.</span></p></div></li>
+    </ol></div>
+    <div class="fa"><h3>Android</h3><ol class="steps">
+      <li><i aria-hidden="true">1</i><div><h4><span data-en>Download the APK</span><span data-tl>I-download ang APK</span></h4><a class="btn sm fa" href="Suki-test.apk" download><span data-en>Download the APK</span><span data-tl>I-download ang APK</span><small>Suki-test.apk</small></a><p><span data-en>Do this on your Android phone.</span><span data-tl>Gawin ito sa Android phone mo.</span></p></div></li>
+      <li><i aria-hidden="true">2</i><div><h4><span data-en>Open the file</span><span data-tl>Buksan ang file</span></h4><p><span data-en>If your phone asks, allow your browser to install apps.</span><span data-tl>Kung magtanong ang phone, payagan ang browser na mag-install ng app.</span></p></div></li>
+      <li><i aria-hidden="true">3</i><div><h4><span data-en>Choose Install anyway</span><span data-tl>Piliin ang Install anyway</span></h4><p><span data-en>Your phone may warn you, because Suki is not on Google Play yet.</span><span data-tl>Baka may babala ang phone, dahil wala pa sa Google Play ang Suki.</span></p></div></li>
+      <li><i aria-hidden="true">4</i><div><h4><span data-en>Open Suki and play</span><span data-tl>Buksan ang Suki at maglaro</span></h4><p><span data-en>The Android app is brand new. If the screen stays blank, tell us your phone's model and <a href="../suki/">play in the browser</a> instead.</span><span data-tl>Bagong-bago pa ang Android app. Kung blangko ang screen, sabihin sa amin ang model ng phone mo at <a href="../suki/">sa browser muna maglaro</a>.</span></p></div></li>
+    </ol></div>
   </div>
-  <div class="qr"><img src="qr.svg" width="120" height="120" alt="QR code of this page"><p><span data-en>On a computer? Scan this with your phone.</span><span data-tl>Nasa computer ka? I-scan ito gamit ang phone mo.</span></p></div>
-  <p class="ver"><span data-en>Free test version 4, January 1, 2027</span><span data-tl>Libreng test version 4, January 1, 2027</span></p>
-<div class="lang" role="group" aria-label="Language"><button data-l="tl">Taglish</button><button data-l="en">English</button></div>
-</div></div>
-
-<section class="in" id="install"><h2><span data-en>How to install it</span><span data-tl>Paano i-install</span></h2>
-<div class="steps">
-  <div class="card fi"><h3>iPhone</h3>
-    <ol data-en><li>Open <b>Play on iPhone</b> in Safari.</li><li>Tap <b>Share</b>. You may need to tap <b>•••</b> first.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Always open Suki from its new icon, because that is where your game is saved.</li></ol>
-    <ol data-tl><li>Buksan ang <b>Laruin sa iPhone</b> sa Safari.</li><li>Pindutin ang <b>Share</b>. Baka kailangan munang pindutin ang <b>•••</b>.</li><li>Piliin ang <b>Add to Home Screen</b>.</li><li>Sa bagong icon laging buksan ang Suki, dahil doon naka-save ang laro mo.</li></ol></div>
-  <div class="card fa"><h3>Android</h3>
-    <ol data-en><li>Tap <b>Download for Android</b>, then open the file.</li><li>If your phone asks, allow your browser to install apps.</li><li>Your phone may warn you, because Suki is not from the Play Store. Choose <b>Install anyway</b> to go on.</li><li>Open Suki from its new icon.</li></ol>
-    <ol data-tl><li>Pindutin ang <b>I-download sa Android</b>, tapos buksan ang file.</li><li>Kung magtanong ang phone, payagan ang browser na mag-install ng app.</li><li>Baka may babala, dahil hindi galing sa Play Store ang Suki. Piliin ang <b>Install anyway</b> para magpatuloy.</li><li>Buksan ang Suki sa bagong icon.</li></ol>
-    <p class="note"><span data-en>Needs Android 8 or later. The Android app is brand new. If it stays blank or won't open, tell us and <a href="../suki/">play in the browser</a> instead.</span><span data-tl>Kailangan ng Android 8 pataas. Bagong-bago pa ang Android app. Kung blangko o ayaw bumukas, sabihin sa amin at <a href="../suki/">sa browser muna maglaro</a>.</span></p>
-    </div>
 </div></section>
 
-<section class="in"><h2><span data-en>What you will build</span><span data-tl>Ang itatayo mo</span></h2>
-<div class="shots">
-  <figure><img src="hall.jpg" width="1266" height="585" loading="lazy" alt="The big market hall seen from above, with fish, vegetable and fruit counters, shelves and shoppers"><figcaption><span data-en>A market hall with your own team</span><span data-tl>Malaking palengke na may sarili mong team</span></figcaption></figure>
-  <figure><img src="village.jpg" width="1266" height="585" loading="lazy" alt="Riding a bike through the village beside the market, past the neighbors' houses"><figcaption><span data-en>A village you can visit by bike</span><span data-tl>Baryong mapupuntahan mo sakay ng bike</span></figcaption></figure>
-  <figure><img src="fair.jpg" width="1266" height="585" loading="lazy" alt="The fun fair on its own island with food carts, an octopus slide and children playing"><figcaption><span data-en>A fun fair on its own island</span><span data-tl>Perya sa sarili nitong isla</span></figcaption></figure>
-</div></section>
+<section class="band"><div class="in"><h2><span data-en>Your first week</span><span data-tl>Ang unang linggo mo</span></h2>
+  <p class="lead"><span data-en>A little each day is enough. Stop any time.</span><span data-tl>Sapat na ang kaunti araw-araw. Puwede kang tumigil kahit kailan.</span></p>
+  <ul class="week">
+    <li><h3><span data-en>First day</span><span data-tl>Unang araw</span></h3><p><span data-en>Install the game and finish Day 1 in the market. Tell us right away if something is broken.</span><span data-tl>I-install ang laro at tapusin ang Araw 1 sa palengke. Sabihin agad sa amin kung may sira.</span></p></li>
+    <li><h3><span data-en>The next days</span><span data-tl>Mga susunod na araw</span></h3><p><span data-en>Hire your first helper, build a new stall and visit the village. Notice where it feels slow or confusing.</span><span data-tl>Kumuha ng unang katulong, magtayo ng bagong tindahan at bisitahin ang baryo. Pansinin kung saan mabagal o nakakalito.</span></p></li>
+    <li><h3><span data-en>Day 7</span><span data-tl>Ika-7 araw</span></h3><p><span data-en>Send your feedback. Keep the game if you like it, because more is coming.</span><span data-tl>Ipadala ang feedback mo. Huwag munang burahin ang laro kung gusto mo ito, dahil may dadating pa.</span></p></li>
+  </ul></div></section>
 
-<section class="in"><h2><span data-en>What to try</span><span data-tl>Mga susubukan</span></h2>
-<ul class="try" data-en><li><b>Play Day 1 to Day 3.</b> Did you always know what to do next?</li><li><b>Serve customers yourself.</b> Is weighing and wrapping fun, or too slow?</li><li><b>Tap Test: Grand Market Hall.</b> It opens the finished market, so you can see everything at once.</li><li><b>Open the Map and visit the village.</b> Is it easy to find the houses?</li><li><b>Turn your phone sideways, then upright.</b> Is anything cut off or too small?</li><li><b>Play for 15 minutes.</b> Does your phone get hot or slow?</li></ul>
-<ul class="try" data-tl><li><b>Laruin ang Araw 1 hanggang Araw 3.</b> Alam mo ba lagi ang susunod na gagawin?</li><li><b>Ikaw mismo ang magtinda.</b> Masaya ba ang magtimbang at magbalot, o mabagal?</li><li><b>Pindutin ang Test: Indoor Palengke.</b> Bubuksan nito ang tapos nang palengke, para makita mo lahat.</li><li><b>Buksan ang Mapa at bisitahin ang baryo.</b> Madali bang hanapin ang mga bahay?</li><li><b>Ihiga ang phone, tapos itayo.</b> May naputol ba o sobrang liit?</li><li><b>Maglaro nang 15 minuto.</b> Uminit ba o bumagal ang phone mo?</li></ul></section>
+<section class="band" style="padding-top:0"><div class="in"><h2><span data-en>How to play</span><span data-tl>Paano laruin</span></h2>
+  <div class="play">
+    <figure><img src="buy.jpg" width="1266" height="585" loading="lazy" alt="Choosing how many kilos of mackerel, tilapia and milkfish to buy in the morning"><h3><span data-en>Buy your fish in the morning</span><span data-tl>Mamili ng isda sa umaga</span></h3><p><span data-en>Each fish has its own price. Buy what you think people will cook today.</span><span data-tl>May sariling presyo ang bawat isda. Bilhin ang sa tingin mo ay lulutuin ng mga tao ngayon.</span></p></figure>
+    <figure><img src="serve.jpg" width="1266" height="585" loading="lazy" alt="Serving Gino at the stall, with steps to choose, weigh, wrap and price the fish"><h3><span data-en>Serve each customer</span><span data-tl>Pagsilbihan ang bawat suki</span></h3><p><span data-en>Choose, weigh, wrap and give a price. There is no timer.</span><span data-tl>Pumili, magtimbang, magbalot at magpresyo. Walang timer.</span></p></figure>
+    <figure><img src="hall.jpg" width="1266" height="585" loading="lazy" alt="The big market hall seen from above, with counters, shelves and shoppers"><h3><span data-en>Build and hire a team</span><span data-tl>Magtayo at kumuha ng team</span></h3><p><span data-en>Place your stalls where you like, then let your team help you sell.</span><span data-tl>Ilagay ang mga tindahan kung saan mo gusto, tapos patulungin ang team mo.</span></p></figure>
+    <figure><img src="village.jpg" width="1266" height="585" loading="lazy" alt="Riding a bike through the village beside the market"><h3><span data-en>Get to know the village</span><span data-tl>Kilalanin ang baryo</span></h3><p><span data-en>Bring orders to the houses by bike and visit your neighbors.</span><span data-tl>Ihatid ang mga order sa mga bahay sakay ng bike at bisitahin ang mga kapitbahay.</span></p></figure>
+    <figure><img src="fair.jpg" width="1266" height="585" loading="lazy" alt="The fun fair on its own island with food carts, a slide and children playing"><h3><span data-en>Open new places</span><span data-tl>Magbukas ng bagong lugar</span></h3><p><span data-en>The beach, the pier, a restaurant and a fun fair open as you earn.</span><span data-tl>Habang kumikita ka, magbubukas ang beach, pier, restaurant at perya.</span></p></figure>
+    <div><h3 style="margin-top:0"><span data-en>Short on time?</span><span data-tl>Kulang sa oras?</span></h3><p><span data-en>On the first screen, tap <b>Test: Grand Market Hall</b>. It opens a finished market, so you can try everything at once. Your own game is kept.</span><span data-tl>Sa unang screen, pindutin ang <b>Test: Indoor Palengke</b>. Bubuksan nito ang tapos nang palengke, para masubukan mo agad lahat. Hindi mawawala ang sarili mong laro.</span></p></div>
+  </div></div></section>
 
-<section class="in"><div class="card tell"><h2><span data-en>Tell us what you think</span><span data-tl>Sabihin mo ang naisip mo</span></h2>
-<p><span data-en>Send your notes to the person who gave you this link. A screenshot and your phone's model help a lot.</span><span data-tl>Ipadala ang komento mo sa nagbigay ng link na ito. Malaking tulong ang screenshot at ang model ng phone mo.</span></p>
-<p><span data-en>Your game is saved only on your phone, so deleting Suki deletes your game too.</span><span data-tl>Sa phone mo lang naka-save ang laro. Kapag binura mo ang Suki, mabubura rin ang laro mo.</span></p></div></section>
+<section class="band fb" id="feedback"><div class="in"><h2><span data-en>How was the game?</span><span data-tl>Kumusta ang laro?</span></h2>
+  <p class="lead"><span data-en>Answer only what you can, and we write the message for you. Nothing is sent until you send it.</span><span data-tl>Sagutin lang ang kaya mo, at kami ang bubuo ng mensahe. Walang ipapadala hangga't hindi mo ito ipinapadala.</span></p>
+  <form id="f">
+    <fieldset data-q="where"><legend><span data-en>Where did you play?</span><span data-tl>Saan ka naglaro?</span></legend><div class="opt"><label><input type="radio" name="where" value="iPhone|iPhone"><span class="o"><span data-en>iPhone</span><span data-tl>iPhone</span></span></label><label><input type="radio" name="where" value="Android app|Android app"><span class="o"><span data-en>Android app</span><span data-tl>Android app</span></span></label><label><input type="radio" name="where" value="Browser|Browser"><span class="o"><span data-en>Browser</span><span data-tl>Browser</span></span></label></div></fieldset>
+    <fieldset data-q="days"><legend><span data-en>How far did you get?</span><span data-tl>Hanggang saan ka umabot?</span></legend><div class="opt"><label><input type="radio" name="days" value="Day 1|Araw 1"><span class="o"><span data-en>Day 1</span><span data-tl>Araw 1</span></span></label><label><input type="radio" name="days" value="Day 2 to 5|Araw 2 hanggang 5"><span class="o"><span data-en>Day 2 to 5</span><span data-tl>Araw 2 hanggang 5</span></span></label><label><input type="radio" name="days" value="Day 6 or more|Araw 6 o higit pa"><span class="o"><span data-en>Day 6 or more</span><span data-tl>Araw 6 o higit pa</span></span></label><label><input type="radio" name="days" value="Only the finished market|Tapos nang palengke lang"><span class="o"><span data-en>Only the finished market</span><span data-tl>Tapos nang palengke lang</span></span></label></div></fieldset>
+    <fieldset data-q="smooth"><legend><span data-en>Did it run smoothly?</span><span data-tl>Smooth ba ang takbo?</span></legend><div class="opt"><label><input type="radio" name="smooth" value="Yes, smooth|Oo, smooth"><span class="o"><span data-en>Yes, smooth</span><span data-tl>Oo, smooth</span></span></label><label><input type="radio" name="smooth" value="A little lag|May konting lag"><span class="o"><span data-en>A little lag</span><span data-tl>May konting lag</span></span></label><label><input type="radio" name="smooth" value="Slow|Mabagal"><span class="o"><span data-en>Slow</span><span data-tl>Mabagal</span></span></label><label><input type="radio" name="smooth" value="It did not open|Hindi bumukas"><span class="o"><span data-en>It did not open</span><span data-tl>Hindi bumukas</span></span></label></div></fieldset>
+    <fieldset data-q="money"><legend><span data-en>How is earning money?</span><span data-tl>Kumusta ang pagkita ng pera?</span></legend><div class="opt"><label><input type="radio" name="money" value="Too easy|Masyadong madali"><span class="o"><span data-en>Too easy</span><span data-tl>Masyadong madali</span></span></label><label><input type="radio" name="money" value="Just right|Tama lang"><span class="o"><span data-en>Just right</span><span data-tl>Tama lang</span></span></label><label><input type="radio" name="money" value="Too slow|Masyadong mabagal"><span class="o"><span data-en>Too slow</span><span data-tl>Masyadong mabagal</span></span></label></div></fieldset>
+    <fieldset data-q="again"><legend><span data-en>Will you play again?</span><span data-tl>Lalaruin mo ba ulit?</span></legend><div class="opt"><label><input type="radio" name="again" value="Yes|Oo"><span class="o"><span data-en>Yes</span><span data-tl>Oo</span></span></label><label><input type="radio" name="again" value="Maybe|Siguro"><span class="o"><span data-en>Maybe</span><span data-tl>Siguro</span></span></label><label><input type="radio" name="again" value="No|Hindi"><span class="o"><span data-en>No</span><span data-tl>Hindi</span></span></label></div></fieldset>
+    <div><label class="q" for="say"><span data-en>What was confusing, or what would you change?</span><span data-tl>Ano ang nakalito, o ano ang babaguhin mo?</span></label><textarea id="say"></textarea></div>
+    <div><label class="q" for="ph"><span data-en>What phone do you have?</span><span data-tl>Ano ang phone mo?</span></label><input type="text" id="ph" autocomplete="off"></div>
+    <div class="send"><a class="btn" id="mail" href="mailto:deveapp.support@gmail.com"><span data-en>Email us</span><span data-tl>I-email sa amin</span></a><button class="btn two" type="button" id="copy"><span data-en>Copy the message</span><span data-tl>Kopyahin ang mensahe</span></button></div>
+    <p><span data-en>Our email is</span><span data-tl>Ang email namin ay</span> <b>deveapp.support@gmail.com</b>. <span data-en>You can attach a screenshot there.</span><span data-tl>Puwede kang mag-attach ng screenshot doon.</span></p>
+    <p id="done" role="status"></p>
+  </form></div></section>
+
+<section class="band"><div class="in"><h2><span data-en>Good to know</span><span data-tl>Mabuting malaman</span></h2><div class="qa">
+  <details><summary><span data-en>Is my game saved?</span><span data-tl>Nase-save ba ang laro ko?</span></summary><p><span data-en>Yes, on your phone only. Deleting Suki deletes your game too. The app and the browser keep separate games.</span><span data-tl>Oo, sa phone mo lang. Kapag binura mo ang Suki, mabubura rin ang laro mo. Magkahiwalay ang laro sa app at sa browser.</span></p></details>
+  <details><summary><span data-en>How do I get a new version?</span><span data-tl>Paano makuha ang bagong version?</span></summary><p><span data-en>On iPhone, open Suki, close it, then open it again. On Android, download the APK again and install it over the old one. Don't delete the old one first.</span><span data-tl>Sa iPhone, buksan ang Suki, isara, tapos buksan ulit. Sa Android, i-download ulit ang APK at i-install sa ibabaw ng luma. Huwag munang burahin ang luma.</span></p></details>
+  <details><summary><span data-en>No sound on iPhone?</span><span data-tl>Walang tunog sa iPhone?</span></summary><p><span data-en>Turn off silent mode, then check Music and Sounds in the game's menu.</span><span data-tl>I-off ang silent mode, tapos tingnan ang Musika at Tunog sa menu ng laro.</span></p></details>
+  <details><summary><span data-en>Does the game collect data?</span><span data-tl>May kinukuha bang data ang laro?</span></summary><p><span data-en>The game has no ads and no account, and it does not send us anything. We only get what you email to us.</span><span data-tl>Walang ads at walang account ang laro, at wala itong ipinapadala sa amin. Ang natatanggap lang namin ay ang ini-email mo.</span></p></details>
+  <details><summary><span data-en>Is this the final game?</span><span data-tl>Ito na ba ang final na laro?</span></summary><p><span data-en>Not yet. This is an early test version, so things will change.</span><span data-tl>Hindi pa. Maagang test version ito, kaya magbabago pa.</span></p></details>
+</div></div></section>
 </main>
-<footer class="in"></footer>
+<footer><div class="in"><h3><span data-en>Know someone who loves cozy games?</span><span data-tl>May kilala ka bang mahilig sa cozy games?</span></h3><button class="btn" id="share" type="button"><span data-en>Share this page</span><span data-tl>I-share ang page</span></button><p id="sd" role="status" style="margin:10px auto 0"></p></div></footer>
 <script>
-const h = document.documentElement, b = document.querySelectorAll('[data-l]'), mark = () => b.forEach(x => x.setAttribute('aria-pressed', (x.dataset.l === 'tl') === h.classList.contains('tl')));
-b.forEach(x => x.onclick = () => { const t = x.dataset.l === 'tl'; h.classList.toggle('tl', t); h.lang = t ? 'fil' : 'en'; try { localStorage.setItem('suki.page.lang', x.dataset.l); } catch {} mark(); }); mark();
+const h = document.documentElement, $ = id => document.getElementById(id), tl = () => h.classList.contains('tl'), b = document.querySelectorAll('[data-l]'), mark = () => b.forEach(x => x.setAttribute('aria-pressed', (x.dataset.l === 'tl') === tl()));
+b.forEach(x => x.onclick = () => { const t = x.dataset.l === 'tl'; h.classList.toggle('tl', t); h.lang = t ? 'fil' : 'en'; try { localStorage.setItem('suki.page.lang', x.dataset.l); } catch {} mark(); make(); }); mark();
+let msg = '';
+function make() {
+  const i = tl() ? 1 : 0, out = ['Suki test version 4'];
+  document.querySelectorAll('fieldset').forEach(f => { const c = f.querySelector(':checked'); if (c) out.push(f.querySelector(i ? 'legend [data-tl]' : 'legend [data-en]').textContent + ' ' + c.value.split('|')[i]); });
+  for (const k of ['say', 'ph']) if ($(k).value.trim()) out.push(document.querySelector(`label[for=${k}] ` + (i ? '[data-tl]' : '[data-en]')).textContent + ' ' + $(k).value.trim());
+  msg = out.join('\n'); $('mail').href = 'mailto:deveapp.support@gmail.com?subject=' + encodeURIComponent('Suki feedback') + '&body=' + encodeURIComponent(msg.replaceAll('\n', '\r\n'));
+}
+$('f').addEventListener('input', make); $('f').onsubmit = e => e.preventDefault(); make();
+async function copy(text, at, ok) { try { await navigator.clipboard.writeText(text); $(at).textContent = ok; } catch { $(at).textContent = text; } }
+$('copy').onclick = () => copy(msg, 'done', tl() ? 'Nakopya na. I-paste ito sa email o chat.' : 'Copied. Paste it in an email or a chat.');
+const page = 'https://d3vdean0.github.io/suki-test/'; $('share').onclick = () => navigator.share ? navigator.share({ title: 'Suki: Fish Market Life', url: page }).catch(() => {}) : copy(page, 'sd', tl() ? 'Nakopya na ang link.' : 'Link copied.');
 </script>
 </body>
 </html>
