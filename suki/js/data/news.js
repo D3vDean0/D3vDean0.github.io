@@ -1,7 +1,12 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 19;
+export const VERSION = 20;
 export const NEWS = [
+  { v: 20, d: ['January 1, 2027', 'January 1, 2027'], t: ['Face to face', 'Harap-harapan'], l: [
+    ['When someone asks for a discount, wants to chat or has a story, they now stand right in front of you.', 'Kapag may tumatawad, nakikipagkuwentuhan o may kuwento, nasa harap mo na siya.'],
+    ['Your sellers stand behind the counter, not inside it, and a small step helps you see their faces.', 'Nasa likod na ng counter ang mga tindero mo, hindi na sa loob nito, at may tuntungan sila para kita ang mukha.'],
+    ['No more umbrellas through the stall roof.', 'Wala nang payong na lumulusot sa bubong ng puwesto.'],
+    ['When you look at a stall up close, nothing blocks the view.', 'Kapag sinilip mo nang malapitan ang puwesto, wala nang nakaharang.']] },
   { v: 19, d: ['January 1, 2027', 'January 1, 2027'], t: ['You will know when something comes up', 'Malalaman mo kapag may kailangan'], l: [
     ['While you sell, a small card tells you when the village sends an order. Tap it, and it opens after your customer.', 'Habang nagtitinda ka, may maliit na card kapag may order ang baryo. Pindutin ito, at bubukas pagkatapos ng bumibili.'],
     ['It also tells you about low stock, a fresh catch, birthdays, questions from your team and more.', 'Sinasabi rin nito kapag paubos ang paninda, may bagong huli, may birthday, may tanong ang team mo at iba pa.'],

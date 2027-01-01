@@ -32,7 +32,7 @@ export function umbrella(n) { const c = [K.C.coral, K.C.blue, K.C.butter, K.C.le
 
 // An umbrella that opens over someone. Call it every frame for everyone who is outside; one that is no longer asked for closes by itself
 const held = new Set(); let turn = 0;
-export function cover(o, up, dt, n = 0, x = .3) { let u = o.um; if (!u) { if (!up) return; u = o.um = umbrella(n); u.k = 0; u.position.set(x * 1.5, 0, -.2); o.add(u); held.add(u); } u.turn = turn; u.k += ((up ? 1 : 0) - u.k) * Math.min(1, dt * 7); const k = u.k; u.visible = k > .05; u.scale.set(.3 + k * .7, 1, .3 + k * .7); }
+export function cover(o, up, dt, n = 0, x = .3) { let u = o.um; if (!u) { if (!up) return; u = o.um = umbrella(n); u.k = 0; u.position.set(x * 1.5, 0, -.2); o.add(u); held.add(u); } u.turn = turn; u.position.x = x * 1.5; u.k += ((up ? 1 : 0) - u.k) * Math.min(1, dt * 7); const k = u.k; u.visible = k > .05; u.scale.set(.3 + k * .7, 1, .3 + k * .7); }
 export function closeAll() { turn++; for (const u of held) if (u.turn < turn - 2) { u.k = 0; u.visible = false; if (!u.parent?.parent) { held.delete(u); if (u.parent) { u.parent.um = null; u.removeFromParent(); } } } }
 // Your own umbrella, seen from below at the top of the screen, while you stand behind an outdoor stall
 let mine = null, mk = 0; const F = new T.Vector3(), Y = new T.Vector3();

@@ -88,6 +88,8 @@ export const head = it => { const s = Q[it.id]?.[0]; return s && s.st === 'line'
 export function handed(s, it, g, ok) { s.want.shift(); if (ok) s.got.push(g); it.t = 0; drop(s); shuffle(it); decide(s); }
 // Sold by hand: the first in line goes on with the visit
 export function served(s, ok) { const it = P.items.find(x => x.id === s.stall); s.want = []; if (ok) s.got.push('tilapia'); drop(s); if (it) shuffle(it); ok && !s.stay ? decide(s) : s.stay ? 0 : leave(s); }
+// Someone who talks with you comes to the counter first; the others move back one place
+export function first(s, it) { const q = Q[it.id], i = q ? q.indexOf(s) : -1; if (i > 0) { q.splice(i, 1); q.unshift(s); shuffle(it); } [s.x, s.z] = slot(it, 0); s.route = []; s.st = 'line'; s.face = it.r * PI / 2 + PI; s.m.rotation.y = s.face; place(s); }
 export const onward = s => { s.stay = 0; if (!s.home && !s.dead) decide(s); };
 function shuffle(it) { (Q[it.id] || []).forEach((s, n) => { if (s.slot === n) return; s.slot = n; const to = slot(it, n); if (s.st === 'line' || s.st === 'till') { const st = s.st; s.route = [to]; s.st = 'walk'; s.then = () => { s.st = st; s.face = it.r * PI / 2 + PI; /* face the counter again after moving up */ }; } else if (s.route.length) s.route[s.route.length - 1] = to; }); }
 // While a card is open the day waits, but people do not freeze (soft): they walk, sit and look around. Only soft.n more sales are made by the team
