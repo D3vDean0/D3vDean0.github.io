@@ -81,7 +81,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visibl
 <section class="band awn" id="join"><div class="in">
   <h2><span data-en>How to join the test</span><span data-tl>Paano sumali sa test</span></h2>
   <p class="lead"><span data-en>Pick your phone and follow the steps. There is no account to make.</span><span data-tl>Piliin ang phone mo at sundin ang steps. Walang kailangang account.</span></p>
-  <div class="pills"><span class="pill"><span data-en>Test version 5, January 1, 2027</span><span data-tl>Test version 5, January 1, 2027</span></span><span class="pill"><span data-en>iPhone, or Android 8 and later</span><span data-tl>iPhone, o Android 8 pataas</span></span></div>
+  <div class="pills"><span class="pill"><span data-en>Test version 6, January 1, 2027</span><span data-tl>Test version 6, January 1, 2027</span></span><span class="pill"><span data-en>iPhone, or Android 8 and later</span><span data-tl>iPhone, o Android 8 pataas</span></span></div>
   <div class="join">
     <div class="fi"><h3>iPhone</h3><ol class="steps">
       <li><i aria-hidden="true">1</i><div><h4><span data-en>Open the game in Safari</span><span data-tl>Buksan ang laro sa Safari</span></h4><a class="btn sm" href="../suki/"><span data-en>Play on iPhone</span><span data-tl>Laruin sa iPhone</span></a></div></li>
@@ -113,7 +113,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visibl
     <figure><img src="hall.jpg" width="1266" height="585" loading="lazy" alt="The big market hall seen from above, with counters, shelves and shoppers"><h3><span data-en>Build and hire a team</span><span data-tl>Magtayo at kumuha ng team</span></h3><p><span data-en>Place your stalls where you like, then let your team help you sell.</span><span data-tl>Ilagay ang mga tindahan kung saan mo gusto, tapos patulungin ang team mo.</span></p></figure>
     <figure><img src="village.jpg" width="1266" height="585" loading="lazy" alt="Riding a bike through the village beside the market"><h3><span data-en>Get to know the village</span><span data-tl>Kilalanin ang baryo</span></h3><p><span data-en>Bring orders to the houses by bike and visit your neighbors.</span><span data-tl>Ihatid ang mga order sa mga bahay sakay ng bike at bisitahin ang mga kapitbahay.</span></p></figure>
     <figure><img src="fair.jpg" width="1266" height="585" loading="lazy" alt="The fun fair on its own island with food carts, a slide and children playing"><h3><span data-en>Open new places</span><span data-tl>Magbukas ng bagong lugar</span></h3><p><span data-en>The beach, the pier, a restaurant and a fun fair open as you earn.</span><span data-tl>Habang kumikita ka, magbubukas ang beach, pier, restaurant at perya.</span></p></figure>
-    <div><h3 style="margin-top:0"><span data-en>Everyone starts on Day 1</span><span data-tl>Lahat ay nagsisimula sa Araw 1</span></h3><p><span data-en>You begin with one fish tray. There is no rush, so play at your own pace.</span><span data-tl>Isang bilao ng isda ang simula mo. Walang madalian, kaya maglaro sa sarili mong bilis.</span></p></div>
+    <div><h3 style="margin-top:0"><span data-en>Everyone starts on Day 1</span><span data-tl>Lahat ay nagsisimula sa Araw 1</span></h3><p><span data-en>You begin with one fish tray. Hold your phone sideways and play at your own pace.</span><span data-tl>Isang bilao ng isda ang simula mo. Ihiga ang phone mo at maglaro sa sarili mong bilis.</span></p></div>
   </div></div></section>
 
 <section class="band fb" id="feedback"><div class="in"><h2><span data-en>How was the game?</span><span data-tl>Kumusta ang laro?</span></h2>
@@ -145,7 +145,7 @@ const h = document.documentElement, $ = id => document.getElementById(id), tl = 
 b.forEach(x => x.onclick = () => { const t = x.dataset.l === 'tl'; h.classList.toggle('tl', t); h.lang = t ? 'fil' : 'en'; try { localStorage.setItem('suki.page.lang', x.dataset.l); } catch {} mark(); make(); }); mark();
 let msg = '';
 function make() {
-  const i = tl() ? 1 : 0, out = ['Suki test version 5'];
+  const i = tl() ? 1 : 0, out = ['Suki test version 6'];
   document.querySelectorAll('fieldset').forEach(f => { const c = f.querySelector(':checked'); if (c) out.push(f.querySelector(i ? 'legend [data-tl]' : 'legend [data-en]').textContent + ' ' + c.value.split('|')[i]); });
   for (const k of ['say', 'ph']) if ($(k).value.trim()) out.push(document.querySelector(`label[for=${k}] ` + (i ? '[data-tl]' : '[data-en]')).textContent + ' ' + $(k).value.trim());
   msg = out.join('\n'); $('mail').href = 'mailto:deveapp.support@gmail.com?subject=' + encodeURIComponent('Suki feedback') + '&body=' + encodeURIComponent(msg.replaceAll('\n', '\r\n'));

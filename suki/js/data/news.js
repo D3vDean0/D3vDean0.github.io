@@ -1,7 +1,10 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 5;
+export const VERSION = 6;
 export const NEWS = [
+  { v: 6, d: ['January 1, 2027', 'January 1, 2027'], t: ['Always sideways', 'Laging pahiga'], l: [
+    ['Suki is now always played with the phone held sideways.', 'Laging nakahiga na ang phone kapag naglalaro ng Suki.'],
+    ['It works even when your phone’s rotation is locked. Just turn the phone to the left.', 'Gumagana ito kahit naka-lock ang rotation ng phone mo. Ipihit lang ang phone pakaliwa.']] },
   { v: 5, d: ['January 1, 2027', 'January 1, 2027'], t: ["What's new page", "Page para sa mga bago"], l: [
     ['See the version you have and what changed, on the first screen and in the menu.', 'Makikita mo na ang version mo at kung ano ang nabago, sa unang screen at sa menu.'],
     ['The first screen is cleaner.', 'Mas malinis na ang unang screen.']] },
