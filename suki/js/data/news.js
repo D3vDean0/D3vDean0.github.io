@@ -1,7 +1,12 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 11;
+export const VERSION = 12;
 export const NEWS = [
+  { v: 12, d: ['January 1, 2027', 'January 1, 2027'], t: ['A sidewalk for everyone', 'May bangketa na'], l: [
+    ['There is a sidewalk in front of the market, so people no longer walk or wait on the road.', 'May bangketa na sa harap ng palengke, kaya wala nang naglalakad o nakapila sa kalsada.'],
+    ['You can see where to cross: at the gate and near the village.', 'May tawiran na sa gate at malapit sa baryo.'],
+    ['A small hand shows when a wooden sign, like Buy your fish, is the next thing to tap.', 'May maliit na kamay na nagtuturo kapag ang karatula, gaya ng pagbili ng isda, ang susunod na pipindutin.'],
+    ['The Buy your fish sign now opens wherever you tap it.', 'Bumubukas na ang karatula ng pagbili ng isda kahit saang bahagi mo ito pindutin.']] },
   { v: 11, d: ['January 1, 2027', 'January 1, 2027'], t: ['All buttons fit again', 'Kita na ulit ang lahat ng button'], l: [
     ['On iPhone, the Serve and pause buttons are no longer cut off at the edge of the screen.', 'Sa iPhone, hindi na napuputol ang Serve at pause button sa gilid ng screen.']] },
   { v: 10, d: ['January 1, 2027', 'January 1, 2027'], t: ['A livelier market', 'Mas buhay na palengke'], l: [

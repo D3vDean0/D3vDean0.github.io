@@ -20,14 +20,21 @@ export function clear() { for (const s of list) gone(s); list.length = 0; for (c
 const gone = s => { if (s.p) s.p.gone(); else s.m.removeFromParent(); };
 const cell = s => { const l = sim.land(P); return [Math.max(l.i0, Math.min(l.i1, Math.round(s.x / 2))), Math.max(l.k0, Math.min(l.k1, Math.round(s.z / 2)))]; };
 export const local = (it, x, z) => { const [a, b] = sim.mid(it), r = it.r * PI / 2; return [a + x * Math.cos(r) + z * Math.sin(r), b - x * Math.sin(r) + z * Math.cos(r)]; };
-const slot = (it, n) => it.k === 'kahera' ? local(it, -1 + n * 1.05, 1.35) : it.k === 'bilao' ? local(it, 0, 2.3 + n * 1.05) : local(it, n % 2 ? .75 : -.75, 2.4 + (n >> 1) * 1.1);
+const slot = (it, n) => { const p = spotOf(it, n); if (it.k === 'kahera' || inside(p)) return p; return bent(it, n) || [Math.max(ground().x0, Math.min(ground().x1, p[0])), Math.max(ground().z0, Math.min(ground().z1, p[1]))]; };
+// A line never goes through the wall and out on the road: where the floor ends, people stand beside each other
+const ground = () => { const l = sim.land(P); return { x0: l.i0 * 2 - .4, x1: l.i1 * 2 + .4, z0: l.k0 * 2 - .4, z1: l.k1 * 2 + .4 }; }, inside = ([x, z]) => { const g = ground(); return x >= g.x0 && x <= g.x1 && z >= g.z0 && z <= g.z1; };
+function bent(it, n) {
+  const full = new Set(P.items.filter(x => !sim.def(x).flat).flatMap(x => sim.cells(x.k, x.i, x.z, x.r).map(c => sim.key(...c)))), one = it.k === 'bilao', r0 = one ? 2.3 : 2.4; let m = -1; for (let i = 0; i <= n; i++) if (!inside(spotOf(it, i))) m++;
+  const l = [1.1, -1.1, 2.2, -2.2, 3.3, -3.3].map(a => a + (one ? 0 : Math.sign(a) * .75)).map(a => local(it, a, r0)).filter(p => inside(p) && !full.has(sim.key(Math.round(p[0] / 2), Math.round(p[1] / 2)))); return l[m];
+}
+const spotOf = (it, n) => it.k === 'kahera' ? local(it, -1 + n * 1.05, 1.35) : it.k === 'bilao' ? local(it, 0, 2.3 + n * 1.05) : local(it, n % 2 ? .75 : -.75, 2.4 + (n >> 1) * 1.1);
 function go(s, to, last, then) { s.route = sim.path(P, cell(s), to).slice(0, -1).map(([i, z]) => [i * 2 + s.side, z * 2 + s.side * .6]); s.route.push(last); s.then = then; s.st = 'walk'; }
 function come() {
   const v = hand(P) ? P.h.list.find(x => !x.done && !list.some(s => s.v === x)) : null; if (hand(P) && !v) return; const inn = Object.keys(SUKI).filter(k => P.lvl >= SUKI[k] && !today.has(k) && !P.crew.includes(k)), id = v ? v.id || null : inn.length && lately > 3 && R() < .55 ? inn[R() * inn.length | 0] : null, look = id || v?.look || LOOKS.filter(k => !list.some(s => s.look === k))[R() * 6 | 0] || LOOKS[R() * LOOKS.length | 0];
-  const z = size().z1, b = v ? { want: ['tilapia'], miss: null } : sim.basket(P), s = { v, n: seq++, look, id, x: GATE * 2 + (R() < .5 ? -9 : 9), z: z + 2.2, side: (R() - .5) * .8, want: b.want, miss: b.miss, got: [], wait: 0, sp: 1.55 + R() * .5, seatT: 0, said: 0, seen: 0 };
+  const z = size().z1, b = v ? { want: ['tilapia'], miss: null } : sim.basket(P), s = { v, n: seq++, look, id, x: GATE * 2 + (R() < .5 ? -9 : 9), z: z + 1.3 + R() * .7, side: (R() - .5) * .8, want: b.want, miss: b.miss, got: [], wait: 0, sp: 1.55 + R() * .5, seatT: 0, said: 0, seen: 0 };
   if (id) { today.add(id); lately = 0; s.p = person(id); s.m = s.p.g; s.offer = v ? null : hook.tale?.(id) ? 'tale' : CHATS[id] && (R() < .5 || id === 'tonton') ? 'chat' : 'taw'; s.hold = s.offer === 'tale' ? 16 : 8; s.sp = 1.5; } else { lately++; s.m = folk(look).clone(); s.m.visible = true; s.m.position.y = 0; /* the original may be hidden in the old street */ s.m.castShadow = quality.tier < 2; }
   s.due = 0; if (P.hl && !id && !v && (s.n % 4 === 1 || s.want.some(g => sim.rackOf(P, g))) && list.filter(x => x.cart).length < [9, 7, 4, 2][quality.tier]) { s.cart = trolley(s.n); s.cart.scale.setScalar(.72); s.cart.position.set(0, 0, .62); s.m.add(s.cart); }
-  outline(s.m); root.add(s.m); s.route = [[GATE * 2 + s.side * .5, z + 1.9], [GATE * 2 + s.side * .5, z - .8]]; s.then = () => { if (P.hl && !v && raining(P) && R() < .4) feel(s, 'dry', .5); decide(s); }; s.st = 'walk'; list.push(s); place(s);
+  outline(s.m); root.add(s.m); s.route = [[GATE * 2 + s.side * .5, s.z], [GATE * 2 + s.side * .5, z - .8]]; s.then = () => { if (P.hl && !v && raining(P) && R() < .4) feel(s, 'dry', .5); decide(s); }; s.st = 'walk'; list.push(s); place(s);
 }
 const place = s => { s.m.position.x = s.x; s.m.position.z = s.z; };
 function drop(s) { for (const k in Q) { const i = Q[k].indexOf(s); if (i >= 0) Q[k].splice(i, 1); } s.stall = null; }
@@ -64,7 +71,7 @@ function pay(s) { const it = P.items.filter(x => sim.def(x).till).sort((a, b) =>
 function leave(s) {
   if (pay(s)) return; if (s.due) hook.paid?.(s, settle(s)); s.home = 1; if (s.got.length) { if (s.miss) feel(s, 'none', .5, s.miss); else if (s.seen > .55) feel(s, 'pretty'); else if (s.seen < .16 && P.lvl > 1 && R() < .5) feel(s, 'plain'); else if (R() < .6) feel(s, 'fresh'); }
   const k = new Set(s.got.map(g => Object.keys(ITEMS).find(x => x !== 'bilao' && ITEMS[x].goods?.includes(g)))); if (k.has('isda') && k.has('rekado')) P.n.mix = (P.n.mix || 0) + 1;
-  const z = size().z1; go(s, [GATE, sim.land(P).k1], [GATE * 2 + s.side * .5, z - .6], () => { if (P.hl > 2 && !s.v && s.got.length && R() < .45 && rest(s, z)) return; s.route = [[GATE * 2 + s.side * .5, z + 2], [GATE * 2 + (s.n % 2 ? 10 : -10), z + 2.4]]; s.st = 'walk'; s.then = () => { s.dead = 1; }; });
+  const z = size().z1; go(s, [GATE, sim.land(P).k1], [GATE * 2 + s.side * .5, z - .6], () => { if (P.hl > 2 && !s.v && s.got.length && R() < .45 && rest(s, z)) return; { const a = z + 1.3 + R() * .8; s.route = [[GATE * 2 + s.side * .5, a], [GATE * 2 + (s.n % 2 ? 10 : -10), a]]; }; s.st = 'walk'; s.then = () => { s.dead = 1; }; });
 }
 // Some go to the park before they go home
 function rest(s, z) { const n = REST.findIndex((_, i) => !list.some(x => x.park === i)); if (n < 0) return 0; s.park = n; const [a, b, r] = REST[n]; s.route = [[GATE * 2 + s.side * .5, z + 5.2], [6.2, 11.2], [a, b]]; s.st = 'walk'; s.then = () => { s.st = 'park'; s.face = r; s.seatT = 6 + R() * 6; s.said = 0; feel(s, 'park', 2); }; return 1; }
@@ -95,7 +102,7 @@ export function tick(dt, clock, soft) {
     else if (s.st === 'pick') { if (!(soft && !soft.sell) && (s.seatT -= dt) < 0) grab(s); }
     else if (s.st === 'sit') { s.m.position.y = .34; s.seatT -= dt; if (s.seatT < 0) { s.seat = null; s.m.position.y = 0; leave(s); } }
     else if (s.st === 'till') { if (!s.slot && !(soft && !soft.sell) && (s.seatT -= dt) < 0) { const it = P.items.find(x => x.id === s.stall); hook.paid?.(s, settle(s)); feel(s, 'paid', .5); drop(s); if (it) shuffle(it); leave(s); } }
-    else if (s.st === 'park') { s.seatT -= dt; if (s.seatT < 0) { s.park = undefined; s.route = [[6.2, 11.2], [6, 8.4], [s.n % 2 ? 16 : -8, 7.6]]; s.st = 'walk'; s.then = () => { s.dead = 1; }; } }
+    else if (s.st === 'park') { s.seatT -= dt; if (s.seatT < 0) { s.park = undefined; s.route = [[6.2, 11.2], [4.4, 10.3], [4.4, 6.8], [s.n % 2 ? 16 : -8, 6.8]]; s.st = 'walk'; s.then = () => { s.dead = 1; }; } }
     cover(s.m, s.st !== 'sit' && (wet || sun && s.n % 4 === 2 && s.st === 'walk') && !(P.hl && s.z <= z1 + .3), dt, s.n);
     if (s.p && (s.look2 = (s.look2 ?? 4) - dt) < 0) { s.look2 = 3 + R() * 5; const [e, m] = s.st === 'line' && s.wait > 25 ? ['shy', 'flat'] : [['open', 'smile'], ['happy', 'smile'], ['wink', 'grin'], ['open', 'smile'], ['happy', 'grin']][R() * 5 | 0]; if (!hook.desk?.(P.items.find(x => x.id === s.stall)) || s.st !== 'line') s.p.face(e, m); }
     if (s.cart) s.cart.visible = !(s.st === 'line' && hook.desk?.(P.items.find(x => x.id === s.stall))) && s.z < size().z1 - .5 && s.st !== 'sit' && !s.seat;

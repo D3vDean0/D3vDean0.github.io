@@ -119,7 +119,7 @@ const slide = b => { for (const x of [-.5, .5]) for (const z of [-1.5, -.6]) pos
 const swing = b => { for (const x of [-1.5, 1.5]) for (const s of [-1, 1]) box(b, .16, 2.6, .16, .05, C.coral, [x, 1.2, s * .42], [s * -.33, 0, 0]); box(b, 3.3, .18, .18, .06, C.coral, [0, 2.4, 0]); for (const x of [-.65, .65]) { for (const k of [-.25, .25]) box(b, .05, 1.65, .05, .01, GREY, [x + k, 1.5, 0]); box(b, .7, .12, .36, .04, C.butter, [x, .68, 0]); } };
 export const REST = [[7.2, 12.4, PI], [11.8, 12.2, -2.4], [12.4, 15.2, -1.6], [6.6, 15.4, 1.9], [9.4, 17, PI], [15.4, 16.2, 2.6]]; // where people stop in the park
 export function yard(level, gate) {
-  const g = new T.Group(); cars.length = 0; g.add(mesh(b => { for (let i = 0; i < 6; i++) box(b, .5, .05, 3.3, .01, WHITE, [gate - 1.75 + i * .7, -.02, 8]); }));
+  const g = new T.Group(); cars.length = 0; 
   const kids = [];
   if (level > 1) {
     g.add(mesh(b => { box(b, 20.4, .5, 6.8, .2, '#A9A2AA', [PARKING[0], -.2, PARKING[1]]); box(b, 20, .06, 6.4, .02, '#B9B3BA', [PARKING[0], .04, PARKING[1]]); box(b, 5, .05, 1.8, .01, '#B9B3BA', [PARKING[0], .035, 10.4]); for (let i = 0; i < 7; i++) box(b, .14, .04, 3.6, .01, WHITE, [SLOT(i) - 1.55, .075, 15.4]); for (let i = 0; i < 6; i++) box(b, 1.8, .22, .34, .08, C.butter, [SLOT(i), .14, 17.2]); post(b, .1, 2.4, GREY, [-18.6, 1.2, 11.6]); box(b, 1.2, 1.2, .16, .16, C.blue, [-18.6, 2.8, 11.6]); }));

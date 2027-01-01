@@ -56,8 +56,12 @@ function dom() {
   $('ghNo').innerHTML = svg('no'); $('ghRot').innerHTML = svg('rot'); $('ghBox').innerHTML = svg('box'); $('ghOk').innerHTML = svg('ok'); $('ghNo').onclick = () => { snd('back'); drop(); }; $('ghRot').onclick = turn; $('ghOk').onclick = settle; $('ghBox').onclick = away;
 }
 const clock = m => { const h = Math.floor(m / 60), q = Math.floor(m % 60 / 10) * 10; return `${(h + 11) % 12 + 1}:${String(q).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
-const set = (id, h) => { const e = $(id); if (e.h !== h) { e.h = h; e.innerHTML = h; } };
-function hud() {
+// One drawing of the buttons may set the same button twice. Only the last one reaches the page, and only when it changed:
+// a button that is rebuilt while a finger is on it misses the tap
+let draft = null;
+const set = (id, h) => { if (draft) { draft[id] = h; return; } const e = $(id); if (e.h !== h) { e.h = h; e.innerHTML = h; } };
+function hud() { draft = {}; try { hudAll(); } finally { const d = draft; draft = null; for (const id in d) set(id, d[id]); } }
+function hudAll() {
   set('pkCash', ICON.coin + peso(P.money)); set('pkDay', `<b>${clock(P.min).split(' ')[0]}</b><small>${paused || mode === 'build' ? L('paused') : L('day', { n: P.day })}</small>`); $('pkDay').style.setProperty('--k', Math.round((P.min - sim.OPEN) / (R.closeAt(P) - sim.OPEN) * 100) + '%'); set('pkLvl', ICON.star + `<em>${L('lvl', { n: P.lvl })}</em><i><u style="width:${Math.round(sim.lvlPart(P) * 100)}%"></u></i>`); set('pkPpl', svg('team') + crowd.crowdIn()); set('pkHap', smile(P.happy > .72 ? 1 : P.happy > .5 ? .5 : .2) + Math.round(P.happy * 100) + '%');
   { const k = W.sky(P); set('pkWx', ic(W.bow(P) ? 'fair' : W.WX[k].ic)); $('pkWx').setAttribute('aria-label', t(W.WX[k].n)); }
   const g = sim.goal(P), a = sim.goalAt(P); set('pkGoal', g ? `<small>${ST('next', { n: g.p })}</small>${t(g.t)}<i><u style="width:${a / g.n * 100}%"></u><b>${a} / ${g.n}</b></i>` : ''); $('pkGoal').style.display = g ? '' : 'none';
@@ -66,9 +70,9 @@ function hud() {
 // In the Indoor Palengke: picture buttons with a name, a hanging sign, and pills along the top
 const NM = { map: ['Map', 'Mapa'], build: ['Build', 'Magtayo'], up: ['Upgrade', 'Upgrade'], team: ['Team', 'Team'], book: ['Regulars', 'Suki'], shut: ['Close', 'Isara'], open: ['Open market', 'Buksan na'], view: ['Look', 'Silipin'], openS: ['Open', 'Buksan'] }, nm = k => t(NM[k]);
 function hudP() {
-  const g = sim.goal(P), a = sim.goalAt(P), k = W.sky(P), hd = hand.on(), bp = boss.on() && !P.planned && !P.done, endOn = !hd && !$('pkEnd').classList.contains('off') && P.today.orders > 0, sgn = (h, x) => { set(h, SIGN + `<b>${x}</b>`); $(h).classList.add('sgn'); }, sq = (h, i, x) => { set(h, pc(i) + `<span>${x}</span>`); $(h).classList.remove('sgn'); };
+  const g = sim.goal(P), a = sim.goalAt(P), k = W.sky(P), hd = hand.on(), bp = boss.on() && !P.planned && !P.done, endOn = !hd && !$('pkEnd').classList.contains('off') && P.today.orders > 0, sgn = (h, x) => { set(h, SIGN + `<b>${x}</b>` + (h === 'pkGate' ? `<i class="tapme">${ICON.hand}</i>` : '')); $(h).classList.add('sgn'); }, sq = (h, i, x) => { set(h, pc(i) + `<span>${x}</span>`); $(h).classList.remove('sgn'); };
   set('pkDay', pc('clock') + `<span>${mode === 'build' || paused ? L('paused') : L('day', { n: P.day })}<small>${clock(P.min)}</small></span>`); set('pkCash', pc('coin') + num(P.money)); set('pkHap', pc('heart') + Math.round(P.happy * 100) + '%'); set('pkGoal', pc('goal') + (g ? `${a}<small>/${g.n}</small>${P.hl ? '' : `<em>${t(g.t)}</em>`}` : '')); $('pkGoal').setAttribute('aria-label', g ? t(g.t) : L('goals')); set('pkMenu', pc('pause')); set('pkFast', pc('speed') + `<b>${fast}×</b>`);
-  set('pkMap', pc('map') + `<span>${nm('map')}</span>`); set('pkBook', pc('book') + `<span>${nm('book')}</span>`); set('pkUps', pc('up') + `<span>${nm('up')}</span>`); set('pkBuild', mode === 'build' ? `<span>${L('done')}</span>` : pc('build') + `<span>${nm('build')}</span>`); set('pkTeam', pc('team') + `<span>${nm('team')}</span>${$('pkTeam').querySelector('q') ? '<q></q>' : ''}`); set('pkNear', pc('view') + `<span>${nm('view')}</span>`); set('pkSell', pc('sell') + `<span>${L('sellB')}</span>`);
+  set('pkMap', pc('map') + `<span>${nm('map')}</span>`); set('pkBook', pc('book') + `<span>${nm('book')}</span>`); set('pkUps', pc('up') + `<span>${nm('up')}</span>`); set('pkBuild', mode === 'build' ? `<span>${L('done')}</span>` : pc('build') + `<span>${nm('build')}</span>`); set('pkTeam', pc('team') + `<span>${nm('team')}</span>${draft.pkTeam.includes('<q>') ? '<q></q>' : ''}`); set('pkNear', pc('view') + `<span>${nm('view')}</span>`); set('pkSell', pc('sell') + `<span>${L('sellB')}</span>`);
   show('pkEnd', endOn || hd && !!P.bought && !P.done && mode === 'day'); if (endOn) sgn('pkEnd', L('endD')); else if (hd) sq('pkEnd', 'gate', nm('shut')); $('pkGate').classList.toggle('bl', hd && !!P.bought); if (hd) P.bought ? sq('pkGate', 'sell', hand.label()) : sgn('pkGate', hand.label()); else if (bp) sgn('pkGate', boss.label()); else if (P.gate || endOn) sq('pkGate', 'gate', nm(P.gate ? 'shut' : 'openS')); else sgn('pkGate', nm('open')); show('pkUps', !!P.hl); show('pkBuild', !P.hl); show('pkGate', !P.done && !(P.min >= sim.CLOSE && !P.gate && !endOn && !hd && !bp)); { const row = l => l.filter(k => !$(k).classList.contains('off') && !$(k).classList.contains('sgn')).forEach((k, n) => $(k).style.setProperty('--n', n)); row(['pkMap', 'pkBuild', 'pkUps', 'pkTeam', 'pkBook']); row(['pkSell', 'pkGate', 'pkEnd', 'pkNear']); }
   if (pr.here()) pr.hud({ set, sq, sgn });
 }
@@ -254,7 +258,7 @@ async function talk(lines, loud) { if (!lines || !S().story && !loud) return; bu
 const PLACE = { isda: 'isda', rekado: 'rekado', gulay: 'gulay', prutas: 'prutas', karinderya: 'karinderya' }, AZ0 = -.42; let AZ = AZ0, dirX = Math.sin(AZ), dirZ = Math.cos(AZ);
 function facing() { AZ = 0; dirX = Math.sin(AZ); dirZ = Math.cos(AZ); }
 function placeOf(at) {
-  if (at === 'beach') return [view.SPOT.grill[0], view.SPOT.grill[1] + 5]; if (at === 'village') return [view.SPOT.order[0] + 4, view.SPOT.order[1] + 1.5]; if (at === 'gate') return [GATE * 2 - .6, view.size().z1 + 2.4]; if (at === 'cat' && cat?.g.visible) return [cat.g.position.x + 2.1, cat.g.position.z - .9];
+  if (at === 'beach') return [view.SPOT.grill[0], view.SPOT.grill[1] + 5]; if (at === 'village') return [view.SPOT.order[0] + 4, view.SPOT.order[1] + 1.5]; if (at === 'gate') return [GATE * 2 - .6, view.size().z1 + 1.7]; if (at === 'cat' && cat?.g.visible) return [cat.g.position.x + 2.1, cat.g.position.z - .9];
   const l = sim.stalls(P), it = l.find(x => x.k === PLACE[at]) || l.find(x => x.id === P.me) || l[0]; return crowd.local(it, 0, 2.7);
 }
 let off = [], cast = [];
