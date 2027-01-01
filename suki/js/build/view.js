@@ -16,7 +16,7 @@ export function dress(P) { const w = SY.on(P), was = worn; worn = w; hall.dress(
 export function festive(kind, bday) { const k = (kind || '') + (bday ? '+' : '') + K.isRich() + (indoor ? 1 : 0) + worn.decor; if (k === fk) return; fk = k; if (fest) { fest.removeFromParent(); fest.traverse(o => o.isMesh && o.geometry.dispose()); fest = null; } if (indoor && (kind || bday || worn.decor !== 'none')) { fest = hall.festoon(kind, bday, ground.size, GATE * 2); root.add(fest); } }
 export const partyless = on => { if (fest) fest.visible = !on; if (ground?.sh) ground.sh.visible = !on; }; // flags and balloons step aside while people talk
 import * as K from '../toy/kit.js';
-export { drift, clear, SPOT } from './island.js';
+export { drift, graze, clear, SPOT, height, aside } from './island.js';
 import { cat } from '../world/people.js';
 import { LAND, ITEMS, GATE } from './data.js';
 import { mid, dims, def } from './sim.js';

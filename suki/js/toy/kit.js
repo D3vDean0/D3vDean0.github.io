@@ -144,7 +144,9 @@ export function shape(k) {
   const id = k + (HQ ? '*' : ''); if (made[id]) return made[id]; const [size, max, fn] = KIT[k], b = new Bag(); fn(b); const g = b.geo(); g.computeBoundingBox(); let q = g.boundingBox; const w = q.max.x - q.min.x, d = q.max.z - q.min.z, s = size / Math.max(w, d); g.translate(-(q.max.x + q.min.x) / 2, 0, -(q.max.z + q.min.z) / 2); g.scale(s, s, s); g.computeBoundingBox(); q = g.boundingBox;
   info[k] = { size, max, tris: g.attributes.position.count / 3, w: +(q.max.x - q.min.x).toFixed(3), d: +(q.max.z - q.min.z).toFixed(3), y0: +q.min.y.toFixed(3), h: +q.max.y.toFixed(2), cx: +((q.max.x + q.min.x) / 2).toFixed(3), cz: +((q.max.z + q.min.z) / 2).toFixed(3), s: +s.toFixed(2) }; return made[id] = g;
 }
-export function mesh(fn) { const b = new Bag(); fn(b); const m = new T.Mesh(b.geo(), mat()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; }
+// The phone skips what is out of the picture. The room to spare is for the curve of the world and for long shadows
+const snug = (m, o) => { o.computeBoundingSphere(); if (o.boundingSphere && !o.roomy) { o.boundingSphere.radius += 3; o.roomy = 1; } return m; };
+export function mesh(fn) { const b = new Bag(); fn(b); const m = new T.Mesh(b.geo(), mat()); m.castShadow = m.receiveShadow = true; return snug(m, m.geometry); }
 export function piece(k) { const m = new T.Mesh(shape(k), mat()); m.castShadow = m.receiveShadow = true; return m; }
 // Many copies in one draw call. list: [x, z, turn, y]
-export function many(k, list) { const m = new T.InstancedMesh(shape(k), mat(), list.length), o = new T.Object3D(); list.forEach(([x, z, r = 0, y = 0, s = 1], i) => { o.position.set(x, y, z); o.rotation.y = r; o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; return m; }
+export function many(k, list) { const m = new T.InstancedMesh(shape(k), mat(), list.length), o = new T.Object3D(); list.forEach(([x, z, r = 0, y = 0, s = 1], i) => { o.position.set(x, y, z); o.rotation.y = r; o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = m.receiveShadow = true; return snug(m, m); }

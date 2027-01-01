@@ -6,12 +6,13 @@ import { folk } from '../world/crowd.js';
 import { shades, outline } from './gloss3d.js';
 import * as K from '../toy/kit.js';
 import * as R from './perya.js';
+import * as F from './fairisle.js';
 import { S } from '../core/state.js';
 // Painted words follow the language
 const SIGN = { ihaw: ['GRILL', 'IHAW'], ball: ['FISH BALLS', 'FISHBALL'], turon: ['BANANA ROLLS', 'TURON'], halo: ['SHAVED ICE', 'HALO-HALO'], buko: ['COCONUT', 'BUKO'], bump: ['BUMPER JEEPS', 'BUMPER JEEPNEY'], sing: ['KARAOKE', 'VIDEOKE'], gate: ['SEASIDE FUN FAIR', 'PERYA SA BAYBAYIN'], tick: ['TICKETS', 'TICKET'] }, word = k => SIGN[k][S.lang === 'tl' ? 1 : 0];
-const PI = Math.PI, TAU = PI * 2, X0 = 80; // on its own sandy corner of the island, east of the beach
+const PI = Math.PI, TAU = PI * 2, X0 = 108, Z0 = -10; // on its own small island, over the bridge
 const C = { teal: '#5DB8AE', cream: '#FFF6E6', stone: '#FBEFE0', coral: '#F58A74', blue: '#7DB3E3', wood: '#D39A62', woodD: '#A86F45', bamboo: '#E3BF7B', butter: '#FFD169', leaf: '#74C07E', ink: '#5A4048', pink: '#F3A6B8' }, cs = [C.coral, C.butter, C.teal, C.blue, C.leaf, C.pink], BULB = '#fff0b8';
-export const root = new T.Group(), things = new T.Group(), extra = new T.Group(); root.position.x = X0; root.visible = false; root.add(things, extra); export const ox = X0;
+export const root = new T.Group(), things = new T.Group(), extra = new T.Group(); root.position.set(X0, 0, Z0); root.visible = false; root.add(things, extra); export const ox = X0, oz = Z0;
 const low = () => quality.tier > 1, B = (fn, m = clay) => bake(b => { b.far = low() ? 1 : 0; fn(b); }, m, m === clay, m === clay), G = fn => B(fn, glow), at = (o, x = 0, y = 0, z = 0, r = 0) => { o.position.set(x, y, z); o.rotation.y = r; return o; };
 const cv = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 function board(w, h, text, col = C.woodD, k = .56) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ transparent: true, map: cv(Math.round(w * 110), Math.round(h * 110), (g, a, b) => { g.fillStyle = col; g.beginPath(); g.roundRect(0, 0, a, b, b * .28); g.fill(); g.fillStyle = '#fff3d9'; g.beginPath(); g.roundRect(b * .08, b * .08, a - b * .16, b * .84, b * .22); g.fill(); g.font = `800 ${b * k}px ${FONT}`; g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, a / 2, b / 2 + b * .06, a * .9); }) })); return m; }
@@ -73,7 +74,7 @@ const MAKE = {
 };
 export function make(k) { const o = MAKE[k](); o.k = k; return o; }
 const PIC = {}, VIEW = { play: 12.5, carousel: 10, ferris: 13.5, bumpers: 10, stage: 8.4, hoops: 5.6, table: 4.4, palm: 3.8 };
-export const pic = k => PIC[k] ||= (() => { if (k === 'lights') { const g = new T.Group(); g.add(...garland([[-2.2, 0], [2.2, 0]], 2.6)); return photo(g, { w: 5.4, at: [0, 1.6, 0], az: .15, el: .1 }); } const o = make(k); o.tick?.(2.2, 1, 0); const v = VIEW[k] || 5; return photo(o.g, { w: v, at: [0, (o.h || 2) / 2, 0], az: .42, el: .34 }); })();
+export const pic = k => PIC[k] ||= (() => { if (k === 'parking') return photo(F.sample(), { w: 4.6, at: [0, 1.3, 0], az: -.5, el: .3 }); if (k === 'lights') { const g = new T.Group(); g.add(...garland([[-2.2, 0], [2.2, 0]], 2.6)); return photo(g, { w: 5.4, at: [0, 1.6, 0], az: .15, el: .1 }); } const o = make(k); o.tick?.(2.2, 1, 0); const v = VIEW[k] || 5; return photo(o.g, { w: v, at: [0, (o.h || 2) / 2, 0], az: .42, el: .34 }); })();
 // ---- strings of bulbs and little flags between two poles
 function garland([[a, c], [d, e]], h = 5) { const n = Math.max(4, Math.round(Math.hypot(d - a, e - c) / .8)), p = i => { const k = i / n; return [a + (d - a) * k, h - Math.sin(k * PI) * h * .17, c + (e - c) * k]; }, r = Math.atan2(-(e - c), d - a); return [B(b => { for (const [x, z] of [[a, c], [d, e]]) { b.lathe([[.34, 0], [.3, .3], [.1, .36], [.08, h]], C.woodD, [x, 0, z], undefined, undefined, 8); b.ball(.16, C.butter, [x, h + .05, z], undefined, undefined, 8); } b.pipe([...Array(n + 1)].map((_, i) => p(i)), .025, C.ink, n); for (let i = 1; i < n; i += 2) { const q = p(i); b.shape([[-.26, 0], [.26, 0], [0, -.5]], .03, cs[i % 5], [q[0], q[1] - .02, q[2]], [0, r, 0]); } }), G(b => { for (let i = 2; i < n; i += 2) { const q = p(i); b.ball(.12, BULB, [q[0], q[1] - .12, q[2]], undefined, undefined, 7); } })]; }
 // ---- light at night: soft dots and soft pools, two draws for everything
@@ -107,7 +108,7 @@ const turnP = (x, z, r) => { const a = r * PI / 2, c = Math.cos(a), s = Math.sin
 let lit = 0, tier = '', signs = [];
 export function draw(P, skip) { // skip: the one in the hand right now
   ground(); if (tier !== (low() ? 'l' : 'h') + S.lang) { tier = (low() ? 'l' : 'h') + S.lang; for (const s of signs) s.removeFromParent(); const gx = R.centre(R.FRONT)[0]; signs = [at(board(7.2, 1, word('gate'), '#c9553f', .74), gx, 4.38, 12.78), at(board(1.5, .5, word('tick'), C.woodD, .62), gx - 8, 2.42, 13.2)]; face.add(...signs); for (const k in PIC) delete PIC[k]; for (const o of have.values()) o.g.removeFromParent(); have.clear(); extra.clear(); lit = 0; }
-  const pr = P.pr, ids = new Set(pr.items.map(i => i.id)); for (const [id, o] of have) if (!ids.has(id)) { o.g.removeFromParent(); have.delete(id); }
+  F.dress(!!P.pr.parking); const pr = P.pr, ids = new Set(pr.items.map(i => i.id)); for (const [id, o] of have) if (!ids.has(id)) { o.g.removeFromParent(); have.delete(id); }
   const sh = [], po = [], dots = [[0, 4.4, 13.2, 8, 8, .35]], gx = R.centre(R.FRONT)[0]; dots[0][0] = gx; po.push([gx - 8, .06, 13, 5, 4, .8], [gx, .06, 13, 9, 4, .5]); sh.push([gx - 8, 12.4, 3.6, 3.2]);
   for (const it of pr.items) { let o = have.get(it.id); if (!o) { o = make(it.k); have.set(it.id, o); things.add(o.g); o.n = -1; if (o.seats) for (const [i, s] of o.seats.entries()) { const m = body((R.THINGS[it.k].kids ? KID : RID)[i % (R.THINGS[it.k].kids ? 8 : 10)], s.s); m.position.set(...s.p); m.rotation.y = s.r; m.visible = false; s.o.add(m); s.m = m; } } put(o, it); o.g.visible = it.id !== skip; if (it.id === skip) continue;
     const id = R.THINGS[it.k].pop ? it.by || HELPER[it.id % 4] : null; if (o.who !== id) { o.man?.removeFromParent(); o.who = id; o.man = null; if (id) { o.man = body(id, .96); o.man.position.set(o.st[0], o.sy || 0, o.st[1]); o.man.rotation.y = o.st[2]; o.g.add(o.man); } }

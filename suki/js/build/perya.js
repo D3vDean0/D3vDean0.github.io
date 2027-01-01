@@ -13,6 +13,7 @@ export const THINGS = {
   hoops: { tab: 'ride', w: 2, d: 2, base: 20, cost: 4, pop: 32, price: 4500, at: 6000, n: ['Basketball', 'Basketball'] },
   buko: { tab: 'food', w: 2, d: 1, base: 25, cost: 9, pop: 30, price: 3000, at: 10500, n: ['Coconut juice', 'Buko juice'] },
   carousel: { tab: 'ride', kids: 1, w: 4, d: 4, base: 30, cost: 6, pop: 50, price: 12000, at: 18000, n: ['Buffalo carousel', 'Karusel ng kalabaw'] },
+  parking: { tab: 'more', w: 0, d: 0, price: 12000, at: 12000, n: ['Parking area', 'Paradahan'] },
   lights: { tab: 'more', w: 0, d: 0, price: 9000, at: 27000, n: ['Night lights', 'Mga ilaw sa gabi'] },
   halo: { tab: 'food', w: 2, d: 1, base: 40, cost: 15, pop: 35, price: 3750, at: 39000, n: ['Mixed shaved ice', 'Halo-halo'] },
   bumpers: { tab: 'ride', w: 4, d: 3, base: 40, cost: 8, pop: 45, price: 18000, at: 54000, n: ['Bumper jeeps', 'Bumper jeepney'] },
@@ -38,7 +39,7 @@ export const PT = {
   p0: ['Very cheap. Families love it.', 'Murang-mura. Gusto ng pamilya.'], p1: ['A fair price.', 'Tama lang ang presyo.'], p2: ['A bit high, but some still come.', 'Medyo mahal, pero may pumupunta pa.'], p3: ['Too high. Many walk past.', 'Masyadong mahal. Marami ang lumalampas.'],
   up: ['Upgrade {p}', 'I-upgrade {p}'], upP: ['Room for more guests', 'Mas maraming kasya'], upMax: ['Fully upgraded', 'Todo na ang upgrade'], move: ['Move', 'Ilipat'], done: ['Done', 'Tapos'],
   here: ['Earned here: {p}', 'Kinita rito: {p}'], opens: ['{p} earned here', 'Kapag {p} na ang kita rito'], has: ['You have it', 'Meron na'], full: ['That is all of them', 'Kumpleto na'], poor: ['Not enough money yet', 'Kulang pa ang pera'], noroom: ['No room for it now. Move something first.', 'Walang espasyo. Maglipat muna ng iba.'], over: ['Something is already there', 'May nakalagay na riyan'], path: ['Leave a path so people can reach everything', 'Mag-iwan ng daan para marating ang lahat'], out: ['Keep it inside the plaza', 'Sa loob lang ng plaza'],
-  tip: ['Drag it, then tap the check.', 'I-drag, tapos pindutin ang check.'], unls: ['Many new things are waiting in Build!', 'Maraming bago sa Magtayo!'], unl: ['New in Build: {x}!', 'Bago sa Magtayo: {x}!'], next: ['Next: {x}', 'Susunod: {x}'], allOpen: ['Everything is open', 'Bukas na ang lahat'], lit: ['Night lights are up!', 'May ilaw na sa gabi!'],
+  tip: ['Drag it, then tap the check.', 'I-drag, tapos pindutin ang check.'], unls: ['Many new things are waiting in Build!', 'Maraming bago sa Magtayo!'], unl: ['New in Build: {x}!', 'Bago sa Magtayo: {x}!'], next: ['Next: {x}', 'Susunod: {x}'], allOpen: ['Everything is open', 'Bukas na ang lahat'], parked: ['Parking is open! Families from far away can come now. 15% more visitors.', 'Bukas na ang paradahan! Makakapunta na ang mga taga-malayo. 15% mas maraming bisita.'], lit: ['Night lights are up!', 'May ilaw na sa gabi!'],
   row: ['Seaside Fun Fair', 'Perya sa Baybayin'], rowT: ['Fun fair team and supplies', 'Team at gastos sa perya'], teamP: ['Everyone here does one job. The right person brings more guests.', 'Tig-isang trabaho ang bawat isa. Mas maraming bisita kapag bagay ang bantay.'], free: ['Free today', 'Libre ngayon'],
   w0: ['Parents are looking for a place to sit. Add a table.', 'Naghahanap ng mauupuan ang mga magulang. Magdagdag ng mesa.'], w1: ['Kids want one more ride.', 'Gusto ng mga bata ng isa pang sakayan.'], w2: ['Grown ups want something for them too.', 'Gusto rin ng matatanda ng para sa kanila.'], w3: ['People are hungry for something new.', 'Naghahanap ng ibang pagkain ang mga tao.'], w4: ['Some tickets feel too high.', 'May tiket na parang mahal.'], w5: ['Everyone is having a great time!', 'Ang saya ng lahat!'],
 };
@@ -50,7 +51,8 @@ export function open(P) {
   if (can(P)) return 0; P.money -= COST; const pr = P.pr = { nid: 0, items: [], e: 0, g: 0, day: day0(), seen: ['ihaw', 'ball', 'play', 'table'] };
   mk(pr, 'play', 11, 1); mk(pr, 'ihaw', 3, 5); mk(pr, 'ball', 6, 5); mk(pr, 'table', 4, 7); return 1;
 }
-export const count = (P, k) => P.pr.items.filter(i => i.k === k).length + (k === 'lights' && P.pr.lights ? 1 : 0);
+const ONCE = ['lights', 'parking']; // not placed on a square
+export const count = (P, k) => P.pr.items.filter(i => i.k === k).length + (ONCE.includes(k) && P.pr[k] ? 1 : 0);
 export const lit = P => !!P.pr?.lights;
 export const unlocked = (P, k) => P.pr.all || P.pr.e >= THINGS[k].at;
 export const canBuy = (P, k) => !unlocked(P, k) ? 'opens' : count(P, k) >= (THINGS[k].max || 1) ? THINGS[k].max ? 'full' : 'has' : P.money < THINGS[k].price ? 'poor' : '';
@@ -74,7 +76,7 @@ export function fits(P, o) { // o: { k, i, z, r, id }. '' when it can stand ther
   const all = [...rest, o], f = field(all, FRONT); return all.every(x => THINGS[x.k].joy || f.has(key(...door(x)))) ? '' : 'path';
 }
 export function spot(P, k) { let best = null, bd = 1e9; for (const r of [0, 1, 3]) { for (let i = 0; i < W; i++) for (let z = 0; z < D; z++) { const o = { k, i, z, r }, [x, y] = mid(o), far = Math.hypot(x, y - 2) + (THINGS[k].tab === 'ride' ? z * 4 : THINGS[k].tab === 'food' ? Math.abs(z - 5) * 6 : k === 'table' ? Math.abs(z - 8) * 6 : Math.min(i, W - 1 - i) * 5); if (far < bd && !fits(P, o)) { best = o; bd = far; } } if (best) return best; } return best; }
-export function buy(P, o) { if (canBuy(P, o.k)) return null; if (o.k === 'lights') { P.money -= THINGS.lights.price; P.pr.lights = 1; return 1; } if (fits(P, o)) return null; P.money -= THINGS[o.k].price; return mk(P.pr, o.k, o.i, o.z, o.r); }
+export function buy(P, o) { if (canBuy(P, o.k)) return null; if (ONCE.includes(o.k)) { P.money -= THINGS[o.k].price; P.pr[o.k] = 1; return 1; } if (fits(P, o)) return null; P.money -= THINGS[o.k].price; return mk(P.pr, o.k, o.i, o.z, o.r); }
 export const upCost = it => it.lv < 3 ? Math.round(THINGS[it.k].price * (it.lv === 1 ? .6 : 1) / 100) * 100 : 0;
 export function upgrade(P, it) { const c = upCost(it); if (!c || P.money < c) return 0; P.money -= c; it.lv++; return 1; }
 // ---- tickets
@@ -101,7 +103,7 @@ export const running = P => !!P.pr && !P.done && (!!P.gate || P.pr.lights && P.m
 // Few in the morning, many in the afternoon, most under the lights
 const flow = m => m < 540 ? .45 : m < 780 ? .8 : m < 900 ? 1 : m < CLOSE ? 1.45 : 1.6;
 // Guests in one minute at one place
-export const rate = (P, it, j = joy(P).v, sky = 1) => THINGS[it.k].pop / 720 * drawn(it) * skill(it) * (1 + (it.lv - 1) * .25) * (.35 + j * .8) * flow(P.min) * sky;
+export const rate = (P, it, j = joy(P).v, sky = 1) => THINGS[it.k].pop / 720 * drawn(it) * skill(it) * (1 + (it.lv - 1) * .25) * (.35 + j * .8) * flow(P.min) * sky * (P.pr.parking ? 1.15 : 1);
 export const SKY = { fair: 1, hot: 1.05, wind: .95, rain: .8 };
 // mins: how much of the day went by. on(it, n, money) hears about every ticket
 export function tick(P, mins, sky = 1, on) {

@@ -8,6 +8,7 @@ import * as F from './rest.js';
 import { raining, sky } from './sky.js';
 import * as PR from './perya.js';
 import * as FE from './feast.js';
+import * as VL from './village.js';
 export const OPEN = 360, CLOSE = 1080; // 6 AM to 6 PM, in minutes
 const day0 = () => ({ orders: 0, sales: 0, cost: 0, wages: 0, other: 0, feel: {}, by: {} });
 export const fresh = () => ({ v: 6, eco: 1, life: 0, part: 1, card: 0, sc: {}, ok: {}, areas: {}, money: 200, day: 1, min: OPEN, gate: 0, xp: 0, lvl: 1, land: 0, happy: .7, id: 3, goal: 0, base: 0, crew: [], n: {}, seen: {}, chat: {}, me: 1, done: 0, today: day0(), items: [{ id: 1, k: 'bilao', i: -1, z: -1, r: 0, stock: 14, lv: 1, by: null, sold: 0 }, { id: 2, k: 'plant', i: -3, z: 0, r: 0 }] });
@@ -102,8 +103,8 @@ export function assign(P, it, who) { // one person, one stall
   if (who === 'me') { const w = it.by; it.by = null; P.me = it.id; if (w && P.hl) { const o = section(P, it.k).find(s => s !== it && !s.by); if (o) o.by = w; } if (P.hl && P.boss) settleIn(P); return; }
   if (P.hl && P.boss) { const o = stalls(P).find(s => s.by === who), was = it.by; if (o === it) return settleIn(P, who); if (o) o.by = null; it.by = who; if (P.me === it.id) P.me = 0; if (was) { if (o) o.by = was; } else if (o && sec(o.k) !== sec(it.k) && !manager(P, o)) { const x = section(P, it.k).find(s => s !== it && s.by); if (x) { o.by = x.by; x.by = null; } } return settleIn(P, who); } for (const o of stalls(P)) if (o.by === who) o.by = null; if (P.me === it.id) { const other = stalls(P).find(o => o !== it && !o.by); P.me = other ? other.id : 0; } it.by = who;
 }
-export const crowd = P => Math.min(LAND[P.land].room + (P.hl > 1 ? 8 : 0), 5 + P.lvl * 2 + stalls(P).length * 2 + opened(P) * 2 + (P.hl || 0) * 3 + racks(P).length + (FE.today(P) ? 5 : 0));
-export const gap = P => (raining(P) ? P.hl ? .92 : 1.1 : 1) * (P.hl > 1 ? .85 : 1) * (FE.today(P) === 'pay' ? .78 : 1) * (1 - FE.steps(P) * .02) * 6.4 / (1 + (P.lvl - 1) * .22 + (stalls(P).length - 1) * .22) * (1.35 - P.happy * .6) * (1 - opened(P) * .06) * (P.boss ? B.pull(P) : 1); // seconds between visitors
+export const crowd = P => Math.min(LAND[P.land].room + (P.hl > 1 ? 8 : 0), 5 + P.lvl * 2 + stalls(P).length * 2 + opened(P) * 2 + (P.hl || 0) * 3 + racks(P).length + (FE.today(P) ? 5 : 0) + VL.room(P));
+export const gap = P => (raining(P) ? P.hl ? .92 : 1.1 : 1) * (P.hl > 1 ? .85 : 1) * (FE.today(P) === 'pay' ? .78 : 1) * (1 - FE.steps(P) * .02) * 6.4 / (1 + (P.lvl - 1) * .22 + (stalls(P).length - 1) * .22) * (1.35 - P.happy * .6) * (1 - opened(P) * .06) * (P.boss ? B.pull(P) : 1) * VL.pull(P); // seconds between visitors
 // ---- the Indoor Palengke: 1 the building, 2 with parking, 3 with the park
 export const canHall = (P, n) => (P.hl || 0) >= n ? 'open' : n === 1 && P.land < 3 ? 'land' : (P.hl || 0) < n - 1 ? 'before' : P.lvl < LAND[4].lvl ? 'level' : P.money < HALL[n].cost ? 'poor' : '';
 export function openHall(P) { const n = (P.hl || 0) + 1; if (canHall(P, n)) return 0; P.money -= HALL[n].cost; P.hl = n; P.land = 4; if (n === 1) furnish(P); return gainXp(P, HALL[n].xp); }
@@ -120,7 +121,7 @@ export function order(P, rnd = Math.random) { // a neighbor sends word. The orde
   const ks = Object.keys(KIND).filter(k => pool(P, k).length), k = ks[rnd() * ks.length | 0], n = 4 + Math.min(4, P.lvl - 2) + (rnd() * 3 | 0), g = pool(P, k).flatMap(it => def(it).goods), p = g.reduce((s, x) => s + GOOD[x][0], 0) / g.length; return P.ord = { k, n, r: Math.round(n * p * 1.3 / 10) * 10, who: ['nita', 'lola', 'boyet', 'gino'][rnd() * 4 | 0] };
 }
 const earn = (P, v, by) => { P.money += v; P.today.sales += v; P.today.orders++; P.today.by[by] = (P.today.by[by] || 0) + v; P.n[by] = (P.n[by] || 0) + 1; };
-export function deliver(P) { const o = P.ord; if (!o || inStock(P, o.k) < o.n) return 0; take(P, o.k, o.n); earn(P, o.r, 'order'); P.ord = null; P.ordAt = clockNow(P) + 280; return o.r; }
+export function deliver(P, tip = 0) { const o = P.ord; if (!o || inStock(P, o.k) < o.n) return 0; take(P, o.k, o.n); earn(P, o.r + tip, 'order'); P.ord = null; P.ordAt = clockNow(P) + 280; return o.r; }
 export const GRILL = 150; export function grill(P) { if (hand(P)) return 0; const g = P.grill ||= { n: 0, t: 0 }, n = Math.min(6, 12 - g.n, inStock(P, 'isda')); if (n < 1) return 0; take(P, 'isda', n); g.n += n; return n; }
 export function grilling(P, dt) { const g = P.grill; if (P.rs || !P.areas?.beach || !g?.n || !P.gate) return 0; if ((g.t += dt) < 9) return 0; g.t = 0; g.n--; earn(P, GRILL, 'grill'); return GRILL; }
 export const boatIn = P => !!P.areas?.pier && P.caught !== P.day;
