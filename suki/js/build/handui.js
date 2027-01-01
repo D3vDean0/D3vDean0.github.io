@@ -9,6 +9,7 @@ import * as h from './hand.js';
 import * as sim from './sim.js';
 import * as crowd from './shoppers.js';
 import * as view from './view.js';
+import * as stk from './stockui.js';
 const H = (k, v) => t(h.HT[k], v), peso = n => '₱' + num(Math.round(n)), kg = n => (Math.round(n * 100) / 100).toString();
 const E = { fair: '<circle cx="9" cy="9" r="4.500" fill="#ffd66b" stroke="#6a4a3c" stroke-width="2"/><path d="M9 1.500v1.200M1.500 9h1.200M3.700 3.700l.9.9" stroke="#eab33f" stroke-width="2" stroke-linecap="round"/><path d="M10 20a3.500 3.500 0 0 1 0-7 4.500 4.500 0 0 1 8.500.8A3.100 3.100 0 0 1 18.500 20z" fill="#fff" stroke="#6a4a3c" stroke-width="2" stroke-linejoin="round"/>', wind: '<path d="M3 9h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.300 2.300 0 1 1-2.300 2.300" fill="none" stroke="#4a90e2" stroke-width="2.200" stroke-linecap="round"/>', sun: '<circle cx="12" cy="12" r="5" fill="#ffd66b" stroke="#6a4a3c" stroke-width="2"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M19 5l-1.700 1.700M6.700 17.300 5 19" stroke="#eab33f" stroke-width="2.200" stroke-linecap="round"/>', rain: '<path d="M7 14a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500 1A3.600 3.600 0 0 1 17 14z" fill="#dcecf2" stroke="#6a4a3c" stroke-width="2" stroke-linejoin="round"/><path d="M8 17l-1 3M12.500 17l-1 3M17 17l-1 3" stroke="#4a90e2" stroke-width="2.200" stroke-linecap="round"/>', bag: '<path d="M5 9h14l-1 12H6z" fill="#ff7f6b" stroke="#6a4a3c" stroke-width="2" stroke-linejoin="round"/><path d="M9 11V7a3 3 0 0 1 6 0v4" fill="none" stroke="#6a4a3c" stroke-width="2" stroke-linecap="round"/>', star: '<path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z" fill="#ffd66b" stroke="#6a4a3c" stroke-width="2" stroke-linejoin="round"/>', fish: '<path d="M3 12c3-5 9-6 13-1.500L20.500 7v10L16 13.500C12 18 6 17 3 12z" fill="#bfeef0" stroke="#6a4a3c" stroke-width="2" stroke-linejoin="round"/>', coin: '<circle cx="12" cy="12" r="8.500" fill="#ffd66b" stroke="#6a4a3c" stroke-width="2"/><path d="M10 17V7.500h2.500a2.700 2.700 0 0 1 0 5.500H10M8 9.500h8" fill="none" stroke="#6a4a3c" stroke-width="1.800"/>' };
 export const ic = k => `<svg viewBox="0 0 24 24">${E[k]}</svg>`;
@@ -23,6 +24,9 @@ export const label = () => !P.bought ? H('morn') : H('serve');
 export const front = first;
 export const stop = () => { if (!cur) return; const d = cur.done; cur = null; ui.closeSheet(); d(); };
 export const waiting = () => !P.bought || !!(h.kilos(P) && first());
+export const hush = () => { later = 1; };
+// The crates are in the stall: open, and stand behind the counter
+export function begin() { const d = h.dried(P); c.openGate(); c.sellAt(h.place(P)); if (d) c.toast(H('dry', { p: peso(d) }), 4200); c.save(); c.hud(); }
 export const act = () => { if (P.done) return; if (!P.bought) { later = 0; return morning(); } const s = h.kilos(P) && first(); if (s) serve(s); else snd('back'); };
 export const closeB = () => H('closeS');
 // Runs four times a second while nothing else is open
@@ -35,6 +39,7 @@ export function shut() { const n = left().length; if (!n || !h.kilos(P)) return 
 export const evt = (i, a, b) => `<div class="evt">${ic(i)}<div><b>${a}</b><p>${b}</p></div></div>`;
 export const today = (ev, small) => { const e = h.EVENTS[ev]; return `<div class="evt">${ic(e.ic)}<div><b>${small ? small + ': ' : ''}${t(e.n)}</b><p>${t(e.h)}</p></div></div>`; };
 function morning() {
+  if (stk.on()) return stk.show();
   const q = {}; let lent = 0; if (P.money < 150 && h.kilos(P) < 2) { lent = 150 - P.money; P.money = 150; c.hud(); }
   const have = h.kilos(P), sum = () => h.KINDS.reduce((s, k) => s + (q[k] || 0), 0);
   const e = c.panel(`${c.purse()}<h2>${H('morn')}</h2>${today(P.h.ev)}<p class="cmt">${H('come', { n: h.total(P) })}${have ? ' ' + H(P.day > 1 ? 'haveI' : 'have', { n: kg(have) }) : ''}${lent ? ' ' + H('lend', { n: lent }) : ''} <span id="buyR"></span></p><div class="buys">${h.KINDS.map(k => { const f = h.FISH[k], x = P.h.cost[k] / f.c; return `<div class="byr"><img alt="" src="${PIC[k]}"><div><h3>${t(f.n)}${x < .92 ? `<i class="ch">${H('cheap')}</i>` : x > 1.08 ? `<i class="ch d">${H('dear')}</i>` : ''}</h3><p>${t(f.d)}</p><p><b>${H('per', { c: P.h.cost[k], s: f.s })}</b></p></div><div class="stp"><button data-m="${k}" aria-label="−">−</button><output id="q_${k}"></output><button data-p="${k}" aria-label="+">+</button></div>${h.board(P) ? `<div class="pseg">${Object.keys(h.TIER).map(x => `<button data-b="${k}:${x}" aria-pressed="${(P.board?.[k] || 'fair') === x}">${H('b_' + x)}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div><div class="two"><button class="btn cream" id="buyL">${c.L('later')}</button><button class="btn mango" id="buyB"></button></div>`, 'buyc');

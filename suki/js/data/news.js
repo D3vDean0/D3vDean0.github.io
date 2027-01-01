@@ -1,7 +1,15 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 13;
+export const VERSION = 15;
 export const NEWS = [
+  { v: 15, d: ['January 1, 2027', 'January 1, 2027'], t: ['Your stock, delivered', 'Hatid ang stock mo'], l: [
+    ['The new Stock button shows the goods in every stall, and what is low or sold out.', 'Makikita sa bagong Stock button ang laman ng bawat puwesto, at kung ano ang paubos o ubos na.'],
+    ['Order from the supplier of each stall. Everything goes on one order, and morning delivery is free.', 'Um-order sa supplier ng bawat puwesto. Iisang order lang lahat, at libre ang hatid sa umaga.'],
+    ['Uncle Boyet’s truck brings the crates, and your team fills the stalls.', 'Dala ng truck ni Kuya Boyet ang mga kahon, at ang team mo ang pupuno sa mga puwesto.']] },
+  { v: 14, d: ['January 1, 2027', 'January 1, 2027'], t: ['A map of your island', 'Mapa ng isla mo'], l: [
+    ['The Map button now shows your whole island. Tap a place to go there.', 'Makikita na sa Mapa ang buong isla mo. Pindutin ang lugar para pumunta.'],
+    ['Places you have not opened rest under clouds, with what they need to open.', 'Nasa ilalim ng ulap ang mga lugar na hindi pa bukas, kasama ang kailangan para mabuksan.'],
+    ['Tap Market on the map to see your building, the parking and the park.', 'Pindutin ang Palengke sa mapa para sa gusali, paradahan at parke.']] },
   { v: 13, d: ['January 1, 2027', 'January 1, 2027'], t: ['Face to face', 'Harapan na'], l: [
     ['Customers always face you, also after the line moves up, and they have more room.', 'Laging nakaharap sa iyo ang mga bumibili, kahit umusad ang pila, at mas maluwag na sila.'],
     ['You and your sellers stand behind the counter, whichever way the stall is turned.', 'Nasa likod na kayo ng counter ng mga tindera mo, saan man nakaharap ang stall.'],
