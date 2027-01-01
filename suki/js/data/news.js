@@ -1,7 +1,11 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 18;
+export const VERSION = 19;
 export const NEWS = [
+  { v: 19, d: ['January 1, 2027', 'January 1, 2027'], t: ['You will know when something comes up', 'Malalaman mo kapag may kailangan'], l: [
+    ['While you sell, a small card tells you when the village sends an order. Tap it, and it opens after your customer.', 'Habang nagtitinda ka, may maliit na card kapag may order ang baryo. Pindutin ito, at bubukas pagkatapos ng bumibili.'],
+    ['It also tells you about low stock, a fresh catch, birthdays, questions from your team and more.', 'Sinasabi rin nito kapag paubos ang paninda, may bagong huli, may birthday, may tanong ang team mo at iba pa.'],
+    ['The bell keeps everything that still waits for you. No rush.', 'Nasa bell ang lahat ng naghihintay pa sa iyo. Walang madalian.']] },
   { v: 18, d: ['January 1, 2027', 'January 1, 2027'], t: ['Music right away', 'Tugtog agad'], l: [
     ['The music now starts with your first tap when you open the game.', 'Tumutugtog na agad ang music sa unang pindot pagbukas ng laro.']] },
   { v: 17, d: ['January 1, 2027', 'January 1, 2027'], t: ['The hints are back', 'Balik ang mga hint'], l: [
