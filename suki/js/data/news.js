@@ -1,13 +1,14 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 10;
+export const VERSION = 11;
 export const NEWS = [
+  { v: 11, d: ['January 1, 2027', 'January 1, 2027'], t: ['All buttons fit again', 'Kita na ulit ang lahat ng button'], l: [
+    ['On iPhone, the Serve and pause buttons are no longer cut off at the edge of the screen.', 'Sa iPhone, hindi na napuputol ang Serve at pause button sa gilid ng screen.']] },
   { v: 10, d: ['January 1, 2027', 'January 1, 2027'], t: ['A livelier market', 'Mas buhay na palengke'], l: [
     ['People keep walking and shopping while you serve someone.', 'Tuloy ang lakad at pamimili ng mga tao habang may inaasikaso ka.'],
     ['Everyone steps out of the way while you build, so you can see the free spots.', 'Umaalis muna ang mga tao habang nagtatayo ka, para kita mo ang bakanteng puwesto.'],
     ['Pinch to zoom is steadier, and it stays on the place between your fingers.', 'Mas maayos na ang pinch zoom, at hindi na lumilipat ang lugar na tinitingnan mo.'],
-    ['The view behind the counter shows more of the customer and the fish.', 'Mas kita na ang suki at ang mga isda kapag nagtitinda ka.'],
-    ['The game now fills the whole iPhone screen when you open it from the home screen.', 'Sakop na ng laro ang buong screen ng iPhone kapag binuksan mula sa home screen.']] },
+    ['The view behind the counter shows more of the customer and the fish.', 'Mas kita na ang suki at ang mga isda kapag nagtitinda ka.']] },
   { v: 9, d: ['January 1, 2027', 'January 1, 2027'], t: ['New looks for everyone', 'Bagong itsura ng lahat'], l: [
     ['You, your team, your regulars and the whole island have new faces, hair and clothes.', 'May bagong mukha, buhok at damit ka na, pati ang team mo, mga suki at buong isla.'],
     ['Every shopper is a different person now.', 'Iba-iba na ang itsura ng bawat mamimili.']] },

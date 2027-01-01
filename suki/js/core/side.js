@@ -6,10 +6,11 @@ const get = (o, k) => Object.getOwnPropertyDescriptor(o, k)?.get, root = documen
 const rw = get(window, 'innerWidth'), rh = get(window, 'innerHeight'), cx = get(MouseEvent.prototype, 'clientX'), cy = get(MouseEvent.prototype, 'clientY'), box = Element.prototype.getBoundingClientRect;
 export let turned = false; let rules = null;
 const realW = () => rw.call(window);
-// Opened from the home screen, an iPhone starts the page under the status bar but leaves that bar's height out of innerHeight,
-// which left an empty strip at the end of the screen. The missing part is never more than the bar, so only that much is added
-const alone = () => navigator.standalone === true || !!matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches;
-const realH = () => { const h = rh.call(window), w = realW(); if (h <= w || !alone()) return h; const s = Math.max(screen.width, screen.height), gap = s - h; return gap > 0 && gap <= 70 && Math.abs(Math.min(screen.width, screen.height) - w) < 2 ? s : h; };
+// Opened from the home screen, an iPhone starts the page under the status bar but draws it only as high as innerHeight, which leaves
+// a strip at the end of the screen. Nothing can be drawn there, so the game must never be made longer (version 10 did, and it cut off buttons).
+// The strip is only colored black, like the edge of the phone
+const realH = () => rh.call(window), alone = () => navigator.standalone === true;
+const strip = () => { const gap = Math.max(screen.width, screen.height) - realH(); root.style.background = alone() && realH() > realW() && gap > 0 && gap <= 70 ? '#000' : ''; };
 // Every @media rule with a size in it, with its own words kept
 function sizes() {
   const out = [], walk = l => { for (const r of l) { if (r.media && r.cssRules && /width|height|aspect|orientation/.test(r.media.mediaText)) out.push({ r, text: r.media.mediaText }); if (r.cssRules) walk(r.cssRules); } };
@@ -24,6 +25,7 @@ export function fits(text, w, h) {
   }); return ok ? rest.join(' and ') || 'all' : 'not all';
 }
 function turn() {
+  strip();
   const w = realW(), h = realH(), on = !!rules && h > w, s = document.body.style; turned = on; root.classList.toggle('turned', on);
   for (const { r, text } of rules || []) { const t = on ? fits(text, h, w) : text; if (r.media.mediaText !== t) r.media.mediaText = t; }
   if (on) { s.width = h + 'px'; s.height = w + 'px'; s.transform = `translateX(${w}px) rotate(90deg)`; root.style.setProperty('--vw', h / 100 + 'px'); root.style.setProperty('--vh', w / 100 + 'px'); }
