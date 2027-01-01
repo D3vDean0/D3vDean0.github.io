@@ -1,7 +1,9 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 17;
+export const VERSION = 18;
 export const NEWS = [
+  { v: 18, d: ['January 1, 2027', 'January 1, 2027'], t: ['Music right away', 'Tugtog agad'], l: [
+    ['The music now starts with your first tap when you open the game.', 'Tumutugtog na agad ang music sa unang pindot pagbukas ng laro.']] },
   { v: 17, d: ['January 1, 2027', 'January 1, 2027'], t: ['The hints are back', 'Balik ang mga hint'], l: [
     ['When you order, you see the hint of the day again, like who will come for a big order.', 'Makikita ulit ang hint ng araw kapag umo-order ka, tulad ng kung sino ang may malaking order.'],
     ['At your first stall, you also see which regulars buy each fish, once you know what they like.', 'Sa unang puwesto mo, makikita rin kung sinong suki ang bumibili ng bawat isda, kapag alam mo na ang gusto nila.'],

@@ -64,22 +64,22 @@ function songBar(k, i, t0) {
 }
 // ---- the recorded songs: [file, seconds of one round]. Each file has EDGE seconds extra on both sides, so the round closes without a gap on every phone
 const TAPES = { morning: ['morning-by-the-sea', 8160 / 84], day: ['market-day', 80], evening: ['evening-harbor', 76.5], rain: ['rain-on-the-roof', 260 / 3] }, EDGE = .25, LOUD = .65;
-const kept = new Map(), failed = new Set(), left = {}; let tape = null; // kept: the two songs heard last, ready to play. left: where a song stopped
-async function fetchTape(k) {
-  if (kept.has(k)) { const b = kept.get(k); kept.delete(k); kept.set(k, b); return b; }
+const kept = new Map(), coming = {}, failed = new Set(), left = {}; let tape = null, ready = false; // ready: the game has said what to play. kept: the two songs heard last, ready to play. left: where a song stopped
+const getTape = k => { if (kept.has(k)) { const b = kept.get(k); kept.delete(k); kept.set(k, b); return Promise.resolve(b); } return coming[k] ||= fetchTape(k).finally(() => { delete coming[k]; }); };
+async function fetchTape(k) { // works before the first touch too, so the opening song is ready and waiting
   const r = await fetch(`js/music/${TAPES[k][0]}.mp3`); if (!r.ok && r.status) throw r.status; const raw = await r.arrayBuffer(); let small = ac;
   try { small = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 24000); } catch {} // half the memory of the full rate
   const b = await new Promise((ok, no) => { const q = small.decodeAudioData(raw, ok, no); q?.catch?.(no); }); kept.set(k, b); while (kept.size > 2) kept.delete(kept.keys().next().value); return b;
 }
 async function playTape(k, bus) {
-  failed.delete(k); let b; try { b = await fetchTape(k); } catch { failed.add(k); return; } if (bus !== busS) return;
+  failed.delete(k); let b; try { b = await getTape(k); } catch { failed.add(k); return; } if (bus !== busS) return;
   const len = TAPES[k][1], s = ac.createBufferSource(), v = ac.createGain(), t = Math.max(ac.currentTime + .05, nextBar), from = left[k] && t - left[k].t < 90 ? left[k].at : 0;
   s.buffer = b; s.loop = true; s.loopStart = EDGE; s.loopEnd = EDGE + len; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(LOUD, t + (from ? 1.2 : .03)); s.connect(v).connect(bus); s.start(t, EDGE + from); tape = { k, s, t, from, len };
 }
 function stopTape() { if (!tape) return; const { k, s, t, from, len } = tape, now = ac.currentTime; left[k] = { t: now, at: (from + Math.max(0, now - t)) % len }; s.stop(now + 3); tape = null; }
 const taped = () => scene && TAPES[scene] && !failed.has(scene);
 function plan() {
-  if (!ac || ac.state !== 'running') return; const t = ac.currentTime; if (nextBar < t) nextBar = t + .08;
+  if (!ac || ac.state !== 'running' || !ready) return; const t = ac.currentTime; if (nextBar < t) nextBar = t + .08;
   if (!taped()) while (nextBar < t + .6) nextBar += scene ? songBar(scene, bar++, nextBar) : playBar(bar++, nextBar);
   if (scene === 'evening' && t > chirpAt) { chirpAt = t + 1.4 + R() * 2.6; const f = 4100 + R() * 500; for (let i = 0; i < 4; i++) tone(f, t + .1 + i * .055, .04, .012, { bus: amb }); }
   if (scene && (scene === 'evening' || wx === 'rain')) birdsAt = t + 2; else if (t > birdsAt) { birdsAt = t + 3 + R() * 6; if (vol.sfx) { const f = 2300 + R() * 1300, n = 2 + (R() * 3 | 0); for (let i = 0; i < n; i++) tone(f * (1 + R() * .12), t + .1 + i * .13, .09, .018, { to: f * 1.35, bus: amb }); } }
@@ -93,16 +93,16 @@ export const audio = {
       out = ac.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 4; out.connect(ac.destination); [mus, sfx, amb] = [1, 1, 1].map(() => { const g = ac.createGain(); g.connect(out); return g; });
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
       waves = loopNoise(420, .5, .16, .11); crowd = [loopNoise(480, 1.6, .05, .37), loopNoise(860, 2.2, .025, .61)]; rainS = [loopNoise(5200, .4, .13, .19), loopNoise(1500, .5, .05, .31)]; windS = loopNoise(330, 1.1, .3, .23); audio.levels(); audio.mood(mood); audio.weather(wx); { const k = scene; scene = null; audio.scene(k); } timer = setInterval(plan, 150); platform.onHide(h => h ? ac.suspend() : ac.resume()); }
-    if (ac.state === 'suspended' && !document.hidden) ac.resume().catch(() => {});
+    if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
   },
   levels() { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(vol.music ? vol.m * vol.m * 1.25 : 0, t, .08); sfx.gain.setTargetAtTime(vol.sfx ? vol.s * vol.s * 1.8 : 0, t, .03); amb.gain.setTargetAtTime(vol.sfx ? vol.s * vol.s * 1.1 : 0, t, .08); },
   // Which song plays: day, morning, rain, evening or fair. null: the music of the old chapters. The old song fades while the new one starts
   scene(k) {
-    if (scene === k) return; scene = k; bar = 0; if (!ac) return; const t = ac.currentTime, old = busS; if (old) { old.gain.setTargetAtTime(0, t, .45); setTimeout(() => old.disconnect(), 5000); } busS = null; stopTape();
-    if (k) { busS = ac.createGain(); busS.connect(mus); } nextBar = t + .9; if (TAPES[k]) playTape(k, busS); crowd.forEach(c => c.gain.setTargetAtTime(k === 'fair' ? 1.7 : k === 'evening' ? .25 : mood === 'day' ? 1 : .25, t, 1)); waves.gain.setTargetAtTime(k === 'fair' || k === 'evening' ? .5 : .12, t, 1);
+    ready = true; if (scene === k) return; scene = k; bar = 0; if (!ac) { if (TAPES[k]) getTape(k).catch(() => {}); return; } const t = ac.currentTime, old = busS; if (old) { old.gain.setTargetAtTime(0, t, .45); setTimeout(() => old.disconnect(), 5000); } busS = null; stopTape();
+    if (k) { busS = ac.createGain(); busS.connect(mus); } nextBar = t + (old ? .9 : .05); if (TAPES[k]) playTape(k, busS); crowd.forEach(c => c.gain.setTargetAtTime(k === 'fair' ? 1.7 : k === 'evening' ? .25 : mood === 'day' ? 1 : .25, t, 1)); waves.gain.setTargetAtTime(k === 'fair' || k === 'evening' ? .5 : .12, t, 1);
   },
   weather(k) { wx = k; if (!ac) return; const t = ac.currentTime; rainS.forEach(o => o.gain.setTargetAtTime(k === 'rain' ? 1 : 0, t, 1.2)); windS.gain.setTargetAtTime(k === 'wind' ? 1 : 0, t, 1.2); },
-  mood(m, radio) { mood = m; if (radio !== undefined) extra = radio; if (!ac) return; const t = ac.currentTime; waves.gain.setTargetAtTime(m === 'dawn' ? 1 : audio.sea ? .5 : .12, t, .8); crowd.forEach(c => c.gain.setTargetAtTime(m === 'day' ? 1 : .25, t, .8)); },
+  mood(m, radio) { ready = true; mood = m; if (radio !== undefined) extra = radio; if (!ac) return; const t = ac.currentTime; waves.gain.setTargetAtTime(m === 'dawn' ? 1 : audio.sea ? .5 : .12, t, .8); crowd.forEach(c => c.gain.setTargetAtTime(m === 'day' ? 1 : .25, t, .8)); },
 };
 const S = {
   tap: t => { tone(620, t, .08, .16, { to: 880 }); }, back: t => tone(520, t, .1, .13, { to: 340 }),
@@ -132,3 +132,5 @@ export async function soundCheck() {
   { const b0 = busS; for (const k in SONGS) res['song ' + k] = await run(barsOf(k).length * SONGS[k].beat * SONGS[k].per / 2 | 0, () => { busS = mus; let t = .05; for (let i = 0; i < barsOf(k).length / 2; i++) t += songBar(k, i, t); }); busS = b0; }
   [ac, mus, sfx, amb, noise, out] = keep; plucks = pl; return res;
 }
+// Phones allow sound only from a touch, so listen from the very start, also while the game is still loading
+if (typeof addEventListener === 'function') for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(ev, () => audio.wake(), true);
