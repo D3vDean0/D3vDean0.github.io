@@ -1,5 +1,5 @@
 // The people who visit: they come through the gate, line up, buy, sit down, say how they feel and go home.
-import { quality, toScreen, V } from '../core/stage.js';
+import { quality, calm, toScreen, V } from '../core/stage.js';
 import { folk, stepping } from '../world/crowd.js';
 import { person, CAST } from '../world/people.js';
 import { snd } from '../core/audio.js';
@@ -83,21 +83,22 @@ export function handed(s, it, g, ok) { s.want.shift(); if (ok) s.got.push(g); it
 export function served(s, ok) { const it = P.items.find(x => x.id === s.stall); s.want = []; if (ok) s.got.push('tilapia'); drop(s); if (it) shuffle(it); ok && !s.stay ? decide(s) : s.stay ? 0 : leave(s); }
 export const onward = s => { s.stay = 0; if (!s.home && !s.dead) decide(s); };
 function shuffle(it) { (Q[it.id] || []).forEach((s, n) => { if (s.slot === n) return; s.slot = n; const to = slot(it, n); if (s.st === 'line' || s.st === 'till') { const st = s.st; s.route = [to]; s.st = 'walk'; s.then = () => { s.st = st; }; } else if (s.route.length) s.route[s.route.length - 1] = to; }); }
-export function tick(dt, clock) {
+// While a card is open the day waits, but people do not freeze (soft): they walk, sit and look around. Only soft.n more sales are made by the team
+export function tick(dt, clock, soft) {
   const max = Math.min(sim.crowd(P), [26, 20, 14, 9][quality.tier]); next -= dt; if (P.gate && next < 0 && (hand(P) ? list.filter(s => !s.home && !s.v?.done).length < 3 : list.length < max)) { next = hand(P) ? 1.6 : sim.gap(P) * (.7 + R() * .6); come(); }
-  for (const it of sim.stalls(P)) { const q = Q[it.id], s = q?.[0], w = sim.pace(P, it); if (!s || s.st !== 'line') { it.t = 0; continue; } if (s.v || hook.desk?.(it)) continue; if (!holds(it, s.want[0])) { decide(s); continue; } if (!w) continue; if (s.offer && s.hold > 0) { s.hold -= dt; continue; } if (s.offer) s.offer = null; it.t = (it.t || 0) + dt; if (it.t >= w) serve(s, it); }
+  for (const it of sim.stalls(P)) { const q = Q[it.id], s = q?.[0], w = sim.pace(P, it); if (!s || s.st !== 'line') { it.t = 0; continue; } if (s.v || hook.desk?.(it)) continue; if (!holds(it, s.want[0])) { decide(s); continue; } if (!w) continue; if (soft && !(soft.n > 0)) continue; if (s.offer && s.hold > 0) { s.hold -= dt; continue; } if (s.offer) s.offer = null; it.t = (it.t || 0) + dt; if (it.t >= w) { serve(s, it); if (soft) soft.n--; } }
   const wet = raining(P), sun = sky(P) === 'hot' && P.min > 540 && P.min < 960, z1 = size().z1;
   for (let i = list.length; i--;) {
     const s = list[i]; if (s.dead) { gone(s); list.splice(i, 1); continue; }
-    if (s.st === 'walk') { const to = s.route[0]; if (!to) { s.then(s); continue; } const dx = to[0] - s.x, dz = to[1] - s.z, d = Math.hypot(dx, dz), m = s.sp * dt; if (d <= m) { s.x = to[0]; s.z = to[1]; s.route.shift(); if (!s.route.length) { s.m.position.y = 0; s.m.rotation.z = 0; s.then(s); } } else { s.x += dx / d * m; s.z += dz / d * m; s.face = Math.atan2(dx, dz); stepping(s.m, clock, s.n); } }
-    else if (s.st === 'line') { if (!hook.desk?.(P.items.find(x => x.id === s.stall))) s.wait += dt; if (!s.v && s.wait > 45 && !s.offer) { s.want = []; feel(s, 'wait', .6); const it = P.items.find(x => x.id === s.stall); decide(s); if (it) shuffle(it); } }
-    else if (s.st === 'pick') { if ((s.seatT -= dt) < 0) grab(s); }
+    if (s.st === 'walk' && !dt) ; else if (s.st === 'walk') { const to = s.route[0]; if (!to) { s.then(s); continue; } const dx = to[0] - s.x, dz = to[1] - s.z, d = Math.hypot(dx, dz), m = s.sp * dt; if (d <= m) { s.x = to[0]; s.z = to[1]; s.route.shift(); if (!s.route.length) { s.m.position.y = 0; s.m.rotation.z = 0; s.then(s); } } else { s.x += dx / d * m; s.z += dz / d * m; s.face = Math.atan2(dx, dz); stepping(s.m, clock, s.n); } }
+    else if (s.st === 'line') { if (!soft && !hook.desk?.(P.items.find(x => x.id === s.stall))) s.wait += dt; if (!s.v && s.wait > 45 && !s.offer) { s.want = []; feel(s, 'wait', .6); const it = P.items.find(x => x.id === s.stall); decide(s); if (it) shuffle(it); } }
+    else if (s.st === 'pick') { if (!(soft && !soft.sell) && (s.seatT -= dt) < 0) grab(s); }
     else if (s.st === 'sit') { s.m.position.y = .34; s.seatT -= dt; if (s.seatT < 0) { s.seat = null; s.m.position.y = 0; leave(s); } }
-    else if (s.st === 'till') { if (!s.slot && (s.seatT -= dt) < 0) { const it = P.items.find(x => x.id === s.stall); hook.paid?.(s, settle(s)); feel(s, 'paid', .5); drop(s); if (it) shuffle(it); leave(s); } }
+    else if (s.st === 'till') { if (!s.slot && !(soft && !soft.sell) && (s.seatT -= dt) < 0) { const it = P.items.find(x => x.id === s.stall); hook.paid?.(s, settle(s)); feel(s, 'paid', .5); drop(s); if (it) shuffle(it); leave(s); } }
     else if (s.st === 'park') { s.seatT -= dt; if (s.seatT < 0) { s.park = undefined; s.route = [[6.2, 11.2], [6, 8.4], [s.n % 2 ? 16 : -8, 7.6]]; s.st = 'walk'; s.then = () => { s.dead = 1; }; } }
     cover(s.m, s.st !== 'sit' && (wet || sun && s.n % 4 === 2 && s.st === 'walk') && !(P.hl && s.z <= z1 + .3), dt, s.n);
     if (s.p && (s.look2 = (s.look2 ?? 4) - dt) < 0) { s.look2 = 3 + R() * 5; const [e, m] = s.st === 'line' && s.wait > 25 ? ['shy', 'flat'] : [['open', 'smile'], ['happy', 'smile'], ['wink', 'grin'], ['open', 'smile'], ['happy', 'grin']][R() * 5 | 0]; if (!hook.desk?.(P.items.find(x => x.id === s.stall)) || s.st !== 'line') s.p.face(e, m); }
     if (s.cart) s.cart.visible = !(s.st === 'line' && hook.desk?.(P.items.find(x => x.id === s.stall))) && s.z < size().z1 - .5 && s.st !== 'sit' && !s.seat;
-    place(s); const r = s.face ?? PI, d = Math.atan2(Math.sin(r - s.m.rotation.y), Math.cos(r - s.m.rotation.y)); s.m.rotation.y += d * Math.min(1, dt * 8);
+    place(s); let r = s.face ?? PI; if (!calm && (s.st !== 'walk' || !dt)) { const q = clock * .9 + s.n * 2.3, near = s.st === 'line' && !s.slot && hook.desk?.(P.items.find(x => x.id === s.stall)); r += Math.sin(q * .55) * (near ? .06 : .3); s.m.rotation.z = Math.sin(q * 1.9) * .026; if (!s.p && s.st !== 'sit') s.m.position.y = Math.max(0, Math.sin(q * 2.1)) * .022; } const d = Math.atan2(Math.sin(r - s.m.rotation.y), Math.cos(r - s.m.rotation.y)); s.m.rotation.y += d * Math.min(1, dt * 8);
   }
 }

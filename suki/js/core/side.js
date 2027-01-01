@@ -5,7 +5,11 @@
 const get = (o, k) => Object.getOwnPropertyDescriptor(o, k)?.get, root = document.documentElement;
 const rw = get(window, 'innerWidth'), rh = get(window, 'innerHeight'), cx = get(MouseEvent.prototype, 'clientX'), cy = get(MouseEvent.prototype, 'clientY'), box = Element.prototype.getBoundingClientRect;
 export let turned = false; let rules = null;
-const realW = () => rw.call(window), realH = () => rh.call(window);
+const realW = () => rw.call(window);
+// Opened from the home screen, an iPhone starts the page under the status bar but leaves that bar's height out of innerHeight,
+// which left an empty strip at the end of the screen. The missing part is never more than the bar, so only that much is added
+const alone = () => navigator.standalone === true || !!matchMedia?.('(display-mode: standalone), (display-mode: fullscreen)').matches;
+const realH = () => { const h = rh.call(window), w = realW(); if (h <= w || !alone()) return h; const s = Math.max(screen.width, screen.height), gap = s - h; return gap > 0 && gap <= 70 && Math.abs(Math.min(screen.width, screen.height) - w) < 2 ? s : h; };
 // Every @media rule with a size in it, with its own words kept
 function sizes() {
   const out = [], walk = l => { for (const r of l) { if (r.media && r.cssRules && /width|height|aspect|orientation/.test(r.media.mediaText)) out.push({ r, text: r.media.mediaText }); if (r.cssRules) walk(r.cssRules); } };

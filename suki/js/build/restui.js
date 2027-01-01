@@ -53,10 +53,11 @@ function served(s, d) {
   s.seat = at.join(':'); const [x, z] = tb[at[0]], [a, b, r] = SEATS[at[1]]; s.tb = [x + a * .42, z + b * .42]; const mid = AT[0] + (x < AT[0] ? -1.4 : 1.2); s.route = [[mid, Math.max(-4.6, s.z)], [mid, z + b], [x + a, z + b]]; s.st = 'walk'; s.then = () => { s.st = 'sit'; s.face = r; s.eat = 0; }; s.wantFood = 1;
 }
 function money(s, v, tip) { const [a, b] = toScreen(V(s.x, 2.6, s.z)); if (a > 0 && a < innerWidth && b > 50 && b < innerHeight) ui.float('+' + peso(v) + (tip ? ` (+${tip})` : ''), a, Math.max(90, b), 'pay' + (tip === undefined ? ' sm' : '')); }
-export function tick(dt, clock) {
+export const people = () => list.map(s => s.m);
+export function tick(dt, clock, soft) {
   if (!R.on(P)) return; tick0 = clock; const lv = R.lv(P), open = P.gate || lv > 2 && P.gate0 && P.min >= sim.CLOSE && P.min < R.NIGHT - 30; if (P.gate) P.gate0 = 1;
   if ((next -= dt) < 0 && open && queue().length < 3 && list.length < [0, 5, 11, 16][lv] && queue().filter(s => !s.want).length < R.free(P) - queue().filter(s => s.want).length) { next = R.gap(P) * (.7 + rnd() * .6); come(); }
-  const s0 = head(); if (s0) { if (!s0.want || !P.rs.pl[s0.want]) s0.want = R.order(P); if (!s0.want) { s0.slot = undefined; shuffle(); home(s0); } else if (!c.atSea()) { if ((cookT += dt) >= R.speed(P)) { cookT = 0; const d = s0.want, v = R.serve(P, d, lv > 1 ? 'mama' : null); money(s0, v); snd('coin', 3); if (lv > 1) c.worked('mama', 1.5); served(s0, d); c.xp(6 + Math.round(v / 40)); c.after(); } else if (lv > 1) c.worked('mama', .4); } else cookT = 0; } else cookT = 0;
+  const s0 = soft ? null : head(); if (soft); else if (s0) { if (!s0.want || !P.rs.pl[s0.want]) s0.want = R.order(P); if (!s0.want) { s0.slot = undefined; shuffle(); home(s0); } else if (!c.atSea()) { if ((cookT += dt) >= R.speed(P)) { cookT = 0; const d = s0.want, v = R.serve(P, d, lv > 1 ? 'mama' : null); money(s0, v); snd('coin', 3); if (lv > 1) c.worked('mama', 1.5); served(s0, d); c.xp(6 + Math.round(v / 40)); c.after(); } else if (lv > 1) c.worked('mama', .4); } else cookT = 0; } else cookT = 0;
   walkJun(dt);
   for (let i = list.length; i--;) {
     const s = list[i]; if (s.dead) { gone(s); list.splice(i, 1); continue; }
@@ -64,7 +65,7 @@ export function tick(dt, clock) {
     if (s.st === 'sit' && s.food && (s.eat += dt) > 9) { snd('pop', 1); if (rnd() < .5) { burst('heart', V(s.x, 2.2, s.z), 3, { wide: .4 }); } home(s); }
     const f = floor(s.x, s.z); s.y = (s.y ?? f) + (f - (s.y ?? f)) * Math.min(1, dt * 9); s.m.position.set(s.x, 0, s.z); if (s.st === 'walk') stepping(s.m, clock, s.n); s.m.position.y += s.y + (s.st === 'sit' ? .34 : 0); const d = Math.atan2(Math.sin(s.face - s.m.rotation.y), Math.cos(s.face - s.m.rotation.y)); s.m.rotation.y += d * Math.min(1, dt * 8); cover(s.m, raining(P) && s.st !== 'sit' && (lv < 2 || s.z > DECK[lv][3]), dt, s.n);
   }
-  if (P.rs.nt?.on && !P.rs.nt.done && P.min > 1130) host();
+  if (P.rs.nt?.on && !P.rs.nt.done && P.min > 1130 && !soft) host();
 }
 function put(s) { s.wantFood = 0; s.food = dish3d(s.dish); s.food.position.set(s.tb[0], 1.12, s.tb[1]); s.food.scale.setScalar(.8); view.root.add(s.food); snd('pop', 3); c.worked('jun', .6); }
 // Jun carries one plate at a time from the counter to the table
@@ -107,6 +108,7 @@ function menu(then) {
 // ---- cooking by hand, one guest at a time. There is no rush, and every plate can be served
 const say = () => `<div class="cust">${cur.s.id ? `<img alt="" src="${PIC[cur.s.id]}">` : ''}<div>${cur.s.id ? `<b>${name(cur.s.id)}</b>` : ''}<p>“${cur.say}”</p></div></div>`, st = (x, ok) => `<p class="st2${ok ? ' ok' : ''}" id="dkS">${x}</p>`, note = (x, ok) => { $('dkS').innerHTML = x; $('dkS').classList.toggle('ok', !!ok); };
 export const cooking = () => !!cur;
+export const serving = () => !!cur;
 export const stop = () => { if (!cur) return; const d = cur.done; cur.raf && cancelAnimationFrame(cur.raf); cur = null; ui.closeSheet(); d(); };
 export function cook(s) { if (!s.want || c.busy()) return 0; snd('tap'); cur = { s, d: s.want, tip: 0, k: null, say: L(rnd() < .5 ? 'ask' : 'hot', { d: dn(s.want) }) }; cur.ask = cur.say; c.close(s, () => new Promise(done => { cur.done = done; choose(); }), 1).then(() => c.after()); return 1; }
 function choose() {

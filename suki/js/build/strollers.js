@@ -1,5 +1,5 @@
 // People who stroll through the market behind the first screen. They only walk and look: they buy nothing, so the saved game stays as it was.
-import { quality } from '../core/stage.js';
+import { quality, calm } from '../core/stage.js';
 import { folk, stepping } from '../world/crowd.js';
 import { ITEMS, GATE } from './data.js';
 import * as sim from './sim.js';
@@ -30,3 +30,10 @@ export function tick(dt, t) {
     const r = Math.atan2(Math.sin(s.face - m.rotation.y), Math.cos(s.face - m.rotation.y)); m.rotation.y += r * Math.min(1, dt * 7);
   }
 }
+// Neighbours who only pass by on the street in front of the gate, all day long
+export const street = []; let wait2 = 0, m2 = 0;
+export function pass(dt, t, on, wide = 20) {
+  const max = [4, 3, 2, 2][quality.tier] ?? 2; if (on && !calm && street.length < max && (wait2 -= dt) < 0) { const first = !street.length, d = R() < .5 ? 1 : -1, look = LOOKS[(m2 * 3 + 2) % LOOKS.length], m = folk(look).clone(); wait2 = first ? .4 : 2.5 + R() * 4; m.visible = true; m.castShadow = quality.tier < 2; outline(m); root.add(m); m.rotation.y = d * PI / 2; street.push({ m, d, n: m2++, x: GATE * 2 - d * (first ? R() * 8 : wide), lane: 2.7 + R() * .9, sp: 1 + R() * .5, t: 0 }); }
+  for (let i = street.length; i--;) { const s = street[i], m = s.m; if (s.t > 0) { s.t -= dt; m.rotation.z = Math.sin(t * 1.7 + s.n) * .026; m.position.y = 0; } else { s.x += s.d * s.sp * dt; stepping(m, t, s.n); if (Math.abs(s.x - GATE * 2) > wide + 2) { m.removeFromParent(); street.splice(i, 1); continue; } if (!s.saw && Math.abs(s.x - GATE * 2) < 3) { s.saw = 1; if (R() < .6) s.t = 1.5 + R() * 2.5; } } m.position.x = s.x; m.position.z = size().z1 + s.lane; const r = (s.t > 0 ? PI : s.d * PI / 2) - m.rotation.y; m.rotation.y += Math.atan2(Math.sin(r), Math.cos(r)) * Math.min(1, dt * 6); }
+}
+export function gone() { for (const s of street) s.m.removeFromParent(); street.length = 0; }

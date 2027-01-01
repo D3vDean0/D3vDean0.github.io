@@ -1,5 +1,5 @@
 // The village on the screen: walking and riding there, handing over an order, sitting in a home, and fixing things up.
-import { V, toScreen, toPlane, frame, sunAt, sunFrom, tween, wait, quality, wide } from '../core/stage.js';
+import { V, toScreen, toPlane, frame, sunAt, sunFrom, tween, wait, quality, wide, pinching } from '../core/stage.js';
 import { input } from '../core/input.js';
 import { ui, $, PIC, show } from '../core/ui.js';
 import { snd } from '../core/audio.js';
@@ -76,7 +76,7 @@ function neighbors() {
 // ---- the camera follows you
 export function aim(ms = 0) { look.w = Math.max(wide() ? 9 : 7, Math.min(wide() ? 34 : 22, look.w)); if (inn) { sunAt(HX, 0); sunFrom(.5); return frame({ at: [HX + .2, wide() ? 2.05 : 2.3, .1], az: 0, el: .2, w: wide() ? 10.8 : 7.2, h: 1, up: wide() ? 0 : .04 }, ms); } sunAt(Math.round(look.x / 2) * 2, Math.round((look.z - 2) / 2) * 2); return frame({ at: [look.x, 1.1, look.z], az: AZ, el: wide() ? .58 : .64, w: look.w, h: 1, up: wide() ? -.04 : 0 }, ms); }
 function hands() {
-  let last, from; input.set({ down(p) { from = last = p; far = 0; }, move(p) { if (!roam()) return; far = Math.max(far, Math.hypot(p.x - from.x, p.y - from.y)); const a = toPlane(last, 0), b = toPlane(p, 0); last = p; if (!a || !b || far < 7) return; auto = 0; look.x = Math.max(-46, Math.min(-14, look.x + a.x - b.x)); look.z = Math.max(-12, Math.min(16, look.z + a.z - b.z)); aim(); }, pinch(g) { far = 99; if (g && roam()) { look.w /= g; aim(); } },
+  let last, from; const zoom = pinching(() => look, () => aim()); input.set({ down(p) { from = last = p; far = 0; }, move(p) { if (!roam()) return; if (!last) { last = p; from ||= p; far ??= 0; return; } far = Math.max(far, Math.hypot(p.x - from.x, p.y - from.y)); const a = toPlane(last, 0), b = toPlane(p, 0); last = p; if (!a || !b || far < 7) return; auto = 0; look.x = Math.max(-46, Math.min(-14, look.x + a.x - b.x)); look.z = Math.max(-12, Math.min(16, look.z + a.z - b.z)); aim(); }, pinch(g, m, one) { far = 99; if (!g) last = null; if (roam()) { if (g) auto = 0; zoom(g, m, one); look.x = Math.max(-46, Math.min(-14, look.x)); look.z = Math.max(-12, Math.min(16, look.z)); } },
     up(p) { if (far > 9 || !roam() || !$('sheet').classList.contains('off')) return; for (const y of [2.2, 1]) { const q = toPlane(p, y); if (q) for (const id in VL.HOMES) { const h = VL.HOMES[id]; if (Math.hypot(q.x - h.at[0], q.z - h.at[1]) < 2.5) return toHome(id); } } const q = toPlane(p, 0); if (q) { snd('pop', 1); walkTo(q.x, q.z); } } });
 }
 const place = () => { const h = view.height(pos.x, pos.z) ?? -.3, y = P.vil.fix.plaza && Math.hypot(pos.x - D.PLAZA[0], pos.z - D.PLAZA[1]) < 3.9 || P.vil.fix.ball && Math.abs(pos.x - D.COURT[0]) < 4.1 && Math.abs(pos.z - D.COURT[1]) < 2.8 ? .05 : h; mover.position.x = pos.x; mover.position.z = pos.z; mover.position.y += (y - mover.position.y) * .35; };

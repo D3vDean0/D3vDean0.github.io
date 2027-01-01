@@ -1,6 +1,6 @@
 // The food bazaar on the screen: going there and back, families who walk around, tickets, the team and its own Build.
 import { cover } from './weather3d.js';
-import { V, toScreen, toPlane as onPlane, frame, sunAt, quality, wide } from '../core/stage.js';
+import { V, toScreen, toPlane as onPlane, frame, sunAt, quality, wide, pinching } from '../core/stage.js';
 import { input } from '../core/input.js';
 import { ui, $, PIC, show } from '../core/ui.js';
 import { snd } from '../core/audio.js';
@@ -39,10 +39,10 @@ export function aim(ms = 0) { D.front(look.w > 21); look.w = Math.max(wide() ? 1
 // ---- touch
 const itemAt = p => { for (const y of [2, 1, 0]) { const q = toPlane(p, y); if (!q) continue; const i = Math.floor((q.x - D.ox + R.W) / 2), z = Math.floor((q.z + R.D + 1) / 2), it = P.pr.items.find(o => R.cells(o).some(([a, b]) => a === i && b === z)); if (it) return it; } };
 function hands() {
-  let last, from, far, grab; input.set({
+  let last, from, far, grab; const zoom = pinching(() => look, () => aim()); input.set({
     down(p) { from = last = p; far = 0; grab = null; if (ghost) { const q = toPlane(p, 0), [x, z] = R.mid(ghost), [w, d] = R.dims(ghost.k, ghost.r); if (q && Math.abs(q.x - D.ox - x) < w + 1 && Math.abs(q.z - z) < d + 1) grab = [x - q.x, z - q.z]; } },
-    move(p) { far = Math.max(far, Math.hypot(p.x - from.x, p.y - from.y)); const a = toPlane(last, 0), b = toPlane(p, 0); last = p; if (!a || !b || far < 7) return; if (grab) return to(b.x + grab[0], b.z + grab[1]); look.x += a.x - b.x; look.z += a.z - b.z; aim(); },
-    pinch(g) { far = 99; if (g) { look.w /= g; aim(); } },
+    move(p) { if (!last) { last = p; from ||= p; far ??= 0; return; } far = Math.max(far, Math.hypot(p.x - from.x, p.y - from.y)); const a = toPlane(last, 0), b = toPlane(p, 0); last = p; if (!a || !b || far < 7) return; if (grab) return to(b.x + grab[0], b.z + grab[1]); look.x += a.x - b.x; look.z += a.z - b.z; aim(); },
+    pinch(g, m, one) { far = 99; if (!g) last = null; zoom(g, m, one); },
     up(p) { if (far > 9) return; const it = itemAt(p); if (mode === 'build') { if (ghost) { const q = toPlane(p, 0); if (!grab && q) to(q.x - D.ox, q.z); } else if (it) lift(it); } else if (it && R.THINGS[it.k].pop) { snd('tap'); card(it); } },
   });
 }
@@ -122,8 +122,10 @@ function walk(dt, t) {
       const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), v = 2.6 * dt; if (d > .05) { const f = Math.min(1, v / d); p.x += dx * f; p.z += dz * f; if (g.st !== 'sit' || d > .5) stepping(o, t, m.n); if (d > .4) r = Math.atan2(dx, dz); } else o.rotation.z = 0; if (d <= .05 || g.st === 'sit') p.y = g.st === 'sit' && d < .4 ? .28 : d <= .05 ? 0 : p.y; let q2 = r - o.rotation.y; q2 = Math.atan2(Math.sin(q2), Math.cos(q2)); o.rotation.y += q2 * Math.min(1, dt * 9); if (ride && d < .5) o.visible = false; cover(o, wetN && !(g.st === 'sit' && d < .4), dt, m.n); });
   }
 }
+// Nobody is in the picture while you build
+const hid = new Set(); function veil(b) { if (b) { for (const o of [...groups.flatMap(g => g.m.map(m => m.o)), ...[...D.have.values()].map(o => o.man)]) if (o?.visible) { o.visible = false; hid.add(o); } } else if (hid.size) { for (const o of hid) o.visible = true; hid.clear(); } }
 export function frameTick(dt, still) {
-  if (!P?.pr || !on && !seen) return; if (first) { first = 0; fields = {}; fill(); } T0 += dt; const q = still ? 0 : dt; if (mode === 'build') { ghost?.o.tick?.(T0, 1, dt); } else if (!still) walk(Math.min(.1, q * c.speed()), T0); D.move(T0, dt); const run = R.running(P); if (P.pr.parking) F.cars(Math.min(.1, q * c.speed()), run ? Math.min(quality.tier > 1 ? 5 : F.SLOTS, 3 + groups.length) : 0);
+  veil(mode === 'build'); if (!P?.pr || !on && !seen) return; if (first) { first = 0; fields = {}; fill(); } T0 += dt; const q = still ? 0 : dt; if (mode === 'build') { ghost?.o.tick?.(T0, 1, dt); } else if (!still) walk(Math.min(.1, q * c.speed()), T0); D.move(T0, dt); const run = R.running(P) && mode !== 'build'; if (P.pr.parking) F.cars(Math.min(.1, q * c.speed()), run ? Math.min(quality.tier > 1 ? 5 : F.SLOTS, 3 + groups.length) : 0);
   for (const it of P.pr.items) if (R.THINGS[it.k].pop) { const o = D.have.get(it.id), n = o?.seats?.length; if (n) D.ride(it, run ? Math.max(1, Math.min(n, Math.round(n * Math.min(1, R.rate(P, it) / (R.THINGS[it.k].pop / 720 * 1.35))))) : 0); }
   D.night(P.min > 1040 || P.done ? 1 : 0, dt, on); D.steps(groups.flatMap(g => g.m.filter(m => m.o.visible).map(m => [m.o.position.x, m.o.position.z, 1.5, 1.35])));
   if ((payT -= dt) < 0) { payT = .55; const k = Object.keys(pay).sort((a, b) => pay[b] - pay[a])[0]; if (k) { const it = P.pr.items.find(i => i.id === +k); if (it && $('sheet').classList.contains('off') && mode !== 'build') { const [x, z] = R.mid(it), h = Math.min(5, D.have.get(it.id)?.h || 3), [a, b] = toScreen(at3(x, h, z)); if (a > 30 && a < innerWidth - 30 && b > 60 && b < innerHeight - 40) ui.float('+' + peso(pay[k]), a, b, 'pay sm'); if (rnd() < .3) snd('coin', 3); } delete pay[k]; } }

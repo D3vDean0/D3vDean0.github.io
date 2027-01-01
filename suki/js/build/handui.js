@@ -14,7 +14,7 @@ const E = { fair: '<circle cx="9" cy="9" r="4.500" fill="#ffd66b" stroke="#6a4a3
 export const ic = k => `<svg viewBox="0 0 24 24">${E[k]}</svg>`;
 let c, P, cur = null, later = 0, idle = 0;
 export const open = ctx => { c = ctx; P = c.P; cur = null; later = 0; idle = 0; if (h.hand(P)) ready(); };
-export const on = () => !!c && h.hand(P);
+export const on = () => !!c && h.hand(P), serving = () => !!cur;
 // A new day, or a palengke from before this way of selling
 export function ready() { const b = h.place(P); if (b) { P.me = b.id; b.by = null; b.stock = sim.cap(b); } if (!P.h || P.h.day !== P.day) { h.plan(P); P.h.day = P.day; } later = 0; idle = 0; }
 export const light = () => P.h?.ev === 'rain' ? 'rain' : null;

@@ -1,6 +1,7 @@
 // Renderer, light, sky, camera shots, tweens and automatic graphics quality.
 import * as T from './three.js';
 import { platform } from './platform.js';
+import { input } from './input.js';
 const PI = Math.PI, lerp = (a, b, k) => a + (b - a) * k;
 export const V = (x, y, z) => new T.Vector3(x, y, z);
 export const scene = new T.Scene();
@@ -38,7 +39,7 @@ export function slide(x = 0, y = 0) { lean.tx = x; lean.ty = y; }
 function leaning() { if (!wide()) lean.tx = lean.ty = 0; lean.x += (lean.tx - lean.x) * .16; lean.y += (lean.ty - lean.y) * .16; if (Math.abs(lean.x) + Math.abs(lean.y) < .002) { if (cam.view?.enabled) cam.clearViewOffset(); } else cam.setViewOffset(W, H, lean.x * W, lean.y * H, W, H); }
 // ---------- Camera shots: look at a point from az/el, always showing at least w by h of the world
 const shot = { x: 0, y: 1, z: 0, az: 0, el: .3, w: 4, h: 5, up: 0 };
-export function frame(s, ms = 900) { const to = { up: 0, h: 1, ...s }; if (s.at) { [to.x, to.y, to.z] = s.at; delete to.at; } if (!ms) { Object.assign(shot, to); place(); return Promise.resolve(); } return tween(shot, to, calm ? ms * .5 : ms, 'io'); }
+export function frame(s, ms = 900) { const to = { up: 0, h: 1, ...s }; if (s.at) { [to.x, to.y, to.z] = s.at; delete to.at; } if (!ms) { for (const w of tweens) if (w.o === shot) { tweens.delete(w); w.done(); } /* a finger takes over from a moving camera */ Object.assign(shot, to); place(); return Promise.resolve(); } return tween(shot, to, calm ? ms * .5 : ms, 'io'); }
 function place() {
   const half = Math.tan(cam.fov * PI / 360), tall = wide() ? Math.max(shot.h > 1 ? Math.min(shot.h, shot.w * 1.05) : 0, shot.w * .8) : shot.h, d = Math.max(shot.w / 2 / half / cam.aspect, tall / 2 / half), sway = calm ? 0 : Math.sin(clock * .5) * .008;
   const az = shot.az + sway, el = shot.el, dir = V(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
@@ -48,6 +49,10 @@ function place() {
 export const toScreen = p => { const v = p.clone().project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
 const ray = new T.Raycaster();
 export function toPlane(p, y) { ray.setFromCamera(new T.Vector2(p.x / W * 2 - 1, 1 - p.y / H * 2), cam); return ray.ray.intersectPlane(new T.Plane(V(0, 1, 0), -y), V(0, 0, 0)); }
+// Pinching: the place between the two fingers stays between them, also when both fingers move. at(): the place looked at, {x, z, w}
+export function pinching(at, aim) {
+  let G = null; return (g, m, once) => { if (!g) { G = null; return; } const L = at(); if (!G && m) G = toPlane(m, 0); L.w /= g; aim(); if (!G || !m) return; const q = toPlane(m, 0); if (q && Math.hypot(G.x - q.x, G.z - q.z) < L.w) { const l = at(); l.x += G.x - q.x; l.z += G.z - q.z; aim(); } if (once) G = null; };
+}
 // A plane facing the camera, through a point
 export function toFace(p, at) { ray.setFromCamera(new T.Vector2(p.x / W * 2 - 1, 1 - p.y / H * 2), cam); const n = cam.getWorldDirection(V(0, 0, 0)); return ray.ray.intersectPlane(new T.Plane().setFromNormalAndCoplanarPoint(n, at), V(0, 0, 0)); }
 
@@ -116,7 +121,7 @@ export function start() { scene.background = skyTex; requestAnimationFrame(loop)
 function loop(t) {
   requestAnimationFrame(loop);
   const gap = t - last; last = t; if (gap > 1000) return;
-  if (gap < 400) { fT += gap; if (++fN === 50) { stats.ms = fT / fN; if (quality.mode === 'auto' && quality.tier < 3 && stats.ms > 29) setTier(quality.tier + 1); fN = fT = 0; } }
+  if (gap < 400) { fT += gap; if (++fN === 50) { stats.ms = fT / fN; if (quality.mode === 'auto' && quality.tier < 3 && stats.ms > 29 && !input.down()) setTier(quality.tier + 1); fN = fT = 0; } }
   const dt = Math.min(50, gap) * speed.v; clock += dt / 1000;
   for (const w of [...tweens]) { w.t += dt; const k = Math.min(1, w.t / w.ms), e = w.e(k); for (const p in w.to) w.o[p] = lerp(w.from[p], w.to[p], e); w.on?.(); if (k === 1) { tweens.delete(w); w.done(); } }
   for (const f of ticks) f(dt / 1000, clock);
