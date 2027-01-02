@@ -1,8 +1,8 @@
 // Everything the bigger stalls sell. ONE draws a single piece, crateOf fills a crate with it.
 import * as T from '../core/three.js';
-import { Bag, bake, clay } from '../core/bag.js';
+import { bake } from '../core/bag.js';
 import { fishMesh } from './fish.js';
-import { crate, VEG, pina, pile, PI, WOOD, WOOD2, CREAM, CORAL, BUTTER, RED, TEAL } from './props.js';
+import { VEG, pina, PI, CREAM, CORAL, BUTTER, RED, TEAL } from './props.js';
 const bowl = (b, c = CREAM) => { b.lathe([[0, 0], [.16, 0], [.32, .2], [.34, .21], [.3, .21], [.15, .04], [0, .04]], c, undefined, undefined, undefined, 20); b.ring(.33, .015, TEAL, [0, .2, 0], [PI / 2, 0, 0]); }, plate = b => { b.lathe([[0, 0], [.2, 0], [.36, .06], [.37, .075], [.2, .03], [0, .03]], '#ffffff', undefined, undefined, undefined, 22); };
 const lay = [PI / 2, 0, PI / 2 - .3];
 const jug = (b, c, top, label, x = 0) => { b.tube(.11, .12, .34, c, [x, .18, 0]); b.tube(.045, .09, .12, c, [x, .41, 0]); b.tube(.05, .05, .06, top, [x, .5, 0]); b.tube(.115, .122, .13, label, [x, .18, 0]); };
@@ -42,16 +42,5 @@ const ONE = {
 };
 const FISHY = ['bangus', 'tilapia', 'galunggong', 'mayamaya'];
 export function one(k) { if (FISHY.includes(k)) { const g = new T.Group(), m = fishMesh(k); m.scale.setScalar(.55); m.position.y = .1; m.rotation.set(-PI / 2 + .2, 0, .15); g.add(m); return g; } return bake(ONE[k]); }
-const BIG = ['pakwan', 'kalabasa', 'pinya', 'kangkong', 'gata'], FULL = ['kangkong', 'talong', 'kamatis', 'sitaw', 'labanos', 'ampalaya'];
-// Two rows of four crates on the counter. Returns the places to tap.
-export function counter(list, { y = .98, z0 = -.42, z1 = .5, w = 1.02, cols = 4 } = {}) {
-  const g = new T.Group(), at = {}, cr = new Bag(), rows = Math.ceil(list.length / cols);
-  list.forEach((k, i) => { const r = i / cols | 0, n = Math.min(cols, list.length - r * cols), x = ((i % cols) - (n - 1) / 2) * w, z = rows === 1 ? (z0 + z1) / 2 : r ? z1 : z0, top = y + (r ? 0 : .14); crate(cr, x, top, z, i % 2 ? '#e2ab75' : WOOD, w * .92, .78); const fishy = FISHY.includes(k); cr.box(w * .82, .2, .68, .02, fishy || k === 'hipon' || k === 'pusit' ? '#e2f4fa' : '#c99a6a', [x, top + .12, z]);
-    if (fishy) for (let q = 0; q < 3; q++) { const m = fishMesh(k); m.scale.setScalar(.6); m.position.set(x, top + .3 + q * .03, z - .2 + q * .2); m.rotation.set(-PI / 2 + .3, 0, .1); g.add(m); }
-    else if (k === 'kangkong') cr.at([x, top + .2, z], null, [.95, .5, .9], () => VEG.kangkong(cr, 0, 0, 0)); else if (FULL.includes(k)) VEG[k](cr, x, top + .2, z); else if (BIG.includes(k)) for (const q of [-.2, .22]) cr.at([x + q, top + .18, z + q * .3], [0, q * 4, 0], [.82, .82, .82], () => ONE[k](cr)); else for (let q = 0; q < 5; q++) cr.at([x + [-.24, .22, 0, -.2, .24][q], top + .2 + (q === 2 ? .12 : 0), z + [-.16, -.18, 0, .16, .16][q]], [0, q * 1.3, 0], [.8, .8, .8], () => ONE[k](cr));
-    const o = new T.Object3D(); o.position.set(x, top + .42, z); o.k = k; g.add(o); at[k] = o; });
-  const m = new T.Mesh(cr.geo(), clay); m.castShadow = m.receiveShadow = true; g.add(m); g.at = at; g.list = list; return g;
-}
 export const bayong = () => bake(b => { b.lathe([[0, 0], [.42, 0], [.56, .5], [.53, .5], [.4, .04], [0, .04]], '#e3bb7a', undefined, undefined, [1.15, 1, .8], 18); for (const y of [.14, .34]) b.ring(.46 + y * .2, .03, y < .2 ? CORAL : TEAL, [0, y, 0], [PI / 2, 0, 0], [1.15, .8, 1]); for (const z of [-.36, .36]) b.pipe([[-.3, .48, z], [-.2, .85, z * .8], [.2, .85, z * .8], [.3, .48, z]], .03, '#b98a4e', 8); });
-export const melonBig = () => bake(b => ONE.pakwan(b));
 export { ONE };

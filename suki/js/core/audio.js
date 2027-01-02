@@ -96,7 +96,7 @@ export const audio = {
     if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
   },
   levels() { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(vol.music ? vol.m * vol.m * 1.25 : 0, t, .08); sfx.gain.setTargetAtTime(vol.sfx ? vol.s * vol.s * 1.8 : 0, t, .03); amb.gain.setTargetAtTime(vol.sfx ? vol.s * vol.s * 1.1 : 0, t, .08); },
-  // Which song plays: day, morning, rain, evening or fair. null: the music of the old chapters. The old song fades while the new one starts
+  // Which song plays: day, morning, rain, evening or fair. null: none. The old song fades while the new one starts
   scene(k) {
     ready = true; if (scene === k) return; scene = k; bar = 0; if (!ac) { if (TAPES[k]) getTape(k).catch(() => {}); return; } const t = ac.currentTime, old = busS; if (old) { old.gain.setTargetAtTime(0, t, .45); setTimeout(() => old.disconnect(), 5000); } busS = null; stopTape();
     if (k) { busS = ac.createGain(); busS.connect(mus); } nextBar = t + (old ? .9 : .05); if (TAPES[k]) playTape(k, busS); crowd.forEach(c => c.gain.setTargetAtTime(k === 'fair' ? 1.7 : k === 'evening' ? .25 : mood === 'day' ? 1 : .25, t, 1)); waves.gain.setTargetAtTime(k === 'fair' || k === 'evening' ? .5 : .12, t, 1);

@@ -6,5 +6,3 @@ export const FISH = {
   mayamaya: { L: 1.25, H: .25, fat: .48, back: '#d8433f', side: '#f58a76', belly: '#ffe3d6', fin: '#f2694f', tail: 'fork', prof: [.36, .68, .95, 1, .95, .82, .62, .4, .24, .2], kg: [.8, .8], buy: 0, sell: 380, tag: '#b8352f' },
   hipon: { mesh: 1, kg: [.3, .5], buy: 300, sell: 480, tag: '#c9553f', L: 1 }, pusit: { mesh: 1, kg: [.3, .5], buy: 260, sell: 420, tag: '#b0567a', L: 1 },
 };
-// The everyday fish. The maya-maya comes only on a special day.
-export const KINDS = ['bangus', 'tilapia', 'galunggong'];

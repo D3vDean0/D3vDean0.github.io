@@ -108,7 +108,7 @@ export function assign(P, it, who) { // one person, one stall. 'help': a helper,
   if (P.hl && P.boss) { const o = stalls(P).find(s => s.by === who), was = it.by; if (o === it) return settleIn(P, who); if (o) o.by = null; it.by = who; if (P.me === it.id) P.me = 0; if (was) { if (o) o.by = was; } else if (o && sec(o.k) !== sec(it.k) && !manager(P, o)) { const x = section(P, it.k).find(s => s !== it && s.by); if (x) { o.by = x.by; x.by = null; } } return settleIn(P, who); } for (const o of stalls(P)) if (o.by === who) o.by = null; if (P.me === it.id) { const other = stalls(P).find(o => o !== it && !o.by && !o.help); P.me = other ? other.id : 0; } it.by = who;
 }
 // Outdoors a full market holds more people for every stall with a seller after the fifth, so one more stall is worth its helper
-export const MOST = 26, more = P => P.hl ? 0 : Math.max(0, stalls(P).filter(it => seller(P, it)).length - 5) * 2;
+export const MOST = 26, more = P => P.hl ? [0, 6, 10, 14][P.hl] : Math.max(0, stalls(P).filter(it => seller(P, it)).length - 5) * 2;
 export const crowd = P => Math.min(LAND[P.land].room + more(P) + (P.hl > 1 ? 8 : 0), 5 + P.lvl * 2 + stalls(P).length * 2 + opened(P) * 2 + (P.hl || 0) * 3 + racks(P).length + (FE.today(P) ? 5 : 0) + VL.room(P));
 export const gap = P => (raining(P) ? P.hl ? .92 : 1.1 : 1) * (P.hl > 1 ? .85 : 1) * (FE.today(P) === 'pay' ? .78 : 1) * (1 - FE.steps(P) * .02) * 6.4 / (1 + (P.lvl - 1) * .22 + (stalls(P).length - 1) * .22) * (1.35 - P.happy * .6) * (1 - opened(P) * .06) * (P.boss ? B.pull(P) : 1) * VL.pull(P); // seconds between visitors
 // ---- the Indoor Palengke: 1 the building, 2 with parking, 3 with the park

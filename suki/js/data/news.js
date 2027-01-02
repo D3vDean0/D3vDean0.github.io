@@ -1,7 +1,10 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 26;
+export const VERSION = 27;
 export const NEWS = [
+  { v: 27, d: ['January 2, 2027', 'January 2, 2027'], t: ['One island, one story', 'Isang isla, isang kuwento'], l: [
+    ['The old story chapters are gone. Everything now happens on your island, and your market stays just as you left it.', 'Wala na ang mga lumang kabanata. Nasa isla mo na ang lahat, at walang nagbago sa palengke mo.'],
+    ['The Grand Market Hall is busier. Parking and the park bring in more shoppers, so the hall earns more.', 'Mas masigla na ang Indoor Palengke. Mas maraming mamimili dahil sa paradahan at parke, kaya mas malaki ang kita.']] },
   { v: 26, d: ['January 2, 2027', 'January 2, 2027'], t: ['A helper for every stall', 'Katulong sa bawat puwesto'], l: [
     ['A stall with no seller? Tap it and choose a helper. They cost ₱80, only on days they sell.', 'May puwestong walang tindero? I-tap ito at pumili ng katulong. ₱80 lang, sa araw na may benta.'],
     ['A bigger outdoor market now brings more shoppers, so your extra stalls earn more.', 'Mas maraming mamimili na ang pumapasok kapag mas malaki ang palengke, kaya mas kumikita ang dagdag na puwesto.'],

@@ -7,12 +7,12 @@ export const cloud = { on: false, done: false, ready: null };
 const meta = () => { try { return JSON.parse(localStorage.getItem(META)) || memo; } catch { return memo; } }, note = m => { memo = m; try { localStorage.setItem(META, JSON.stringify(m)); } catch {} };
 const sum = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h + ':' + s.length; };
 const mine = () => { const { trial, own, test, ...g } = state.S; if (trial) g.pk = own ?? null; return JSON.stringify(g); }; // the test palengke is never kept
-const played = g => !!(g && (g.started || g.pk && (g.pk.day > 1 || g.pk.xp > 0 || g.pk.n?.any)));
-export const about = g => g.pk ? { day: g.pk.day, lvl: g.pk.lvl, money: g.pk.money } : { day: g.day, lvl: 0, money: g.wallet };
+const played = g => !!(g?.pk && (g.pk.day > 1 || g.pk.xp > 0 || g.pk.n?.any));
+export const about = g => ({ day: g.pk?.day || 0, lvl: g.pk?.lvl || 0, money: g.pk?.money || 0 });
 const parse = d => { try { const g = JSON.parse(d.body); return g?.v === 2 ? g : null; } catch { return null; } };
 async function read() { const s = await ref.get(); if (s.metadata?.fromCache) throw Error('not sure yet'); return s.exists ? s.data() : null; }
 // What is there compared with what is here: 'go' to write, 'take' to bring it back, 'ask' when both have been played
-function compare(d) { const m = meta(), there = d && parse(d), body = mine(); if (d && !there) return 'stop'; if (!d) return 'go'; if (d.rev === m.rev) return 'go'; if (!played(JSON.parse(body)) || m.sum === sum(body)) return 'take'; return sum(d.body) === sum(body) ? 'same' : 'ask'; }
+function compare(d) { const m = meta(), there = d && parse(d), body = mine(); if (d && !there) return 'stop'; if (!d) return 'go'; if (d.rev === m.rev || !played(there) && played(JSON.parse(body))) return 'go'; if (!played(JSON.parse(body)) || m.sum === sum(body)) return 'take'; return sum(d.body) === sum(body) ? 'same' : 'ask'; }
 async function check() { // answers true when writing is safe
   const d = await read(), k = compare(d); if (k === 'go') return d || 1; if (k === 'same') { note({ rev: d.rev, sum: sum(d.body) }); return d; } if (k === 'stop') return 0;
   const g = parse(d); if (k === 'take') { if (await ask.take(() => state.adopt(g), () => compare(d) === 'take')) note({ rev: d.rev, sum: sum(mine()) }); else timer = setTimeout(sync, 1500); return 0; }
