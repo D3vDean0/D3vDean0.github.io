@@ -3,7 +3,9 @@
 // Every piece rests on y = 0, centred on (0, 0, 0), front to +z, and fits a 1x1, 2x2 or 4x4 square exactly.
 import * as T from '../core/three.js';
 let HQ = false; // rounder shapes and richer materials for mid and high phones
-export const rich = v => { HQ = !!v; }, isRich = () => HQ;
+let MID = false; // the medium setting: the same rich look, with fewer corners
+// 0 light, 1 medium, 2 best
+export const rich = v => { HQ = v > 0; MID = v === 1; }, isRich = () => HQ, level = () => HQ ? MID ? 1 : 2 : 0;
 const PI = Math.PI, V2 = T.Vector2;
 export const C = { sand: '#F4E4C1', sea: '#5CE1E6', cream: '#FFFDF9', coral: '#FF7F6B', blue: '#4A90E2', green: '#6BCB77', wood: '#D9A066', wood2: '#B97F4E', straw: '#E9C27E', straw2: '#D9AC62', butter: '#FFD66B', leaf: '#8ADB8E', leaf2: '#4FB565', ink: '#5B4A55', skin: '#D99A6C', skin2: '#B97850' };
 const paint0 = new T.MeshLambertMaterial({ vertexColors: true }), paint = new T.MeshLambertMaterial({ vertexColors: true }), land = new T.MeshLambertMaterial({ vertexColors: true });
@@ -36,7 +38,7 @@ class Bag {
 // ---- cheap shapes
 // Bevelled box, 44 triangles. Flat sides keep flat light and the bevel blends between them, so it looks rounded
 export function bevel(w, h, d, r) {
-  if (HQ) { const s = Math.min(w, h, d) > .5 ? 2 : 1, g = new T.BoxGeometry(1, 1, 1, s * 2 + 1, s * 2 + 1, s * 2 + 1).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, H = [w / 2, h / 2, d / 2], v = new T.Vector3(), q = new T.Vector3(); r = Math.min(r, w * .48, h * .48, d * .48); const half = .5 / (s * 2 + 1);
+  if (HQ && !(MID && Math.min(w, h, d) < .3)) { const s = !MID && Math.min(w, h, d) > .5 ? 2 : 1, g = new T.BoxGeometry(1, 1, 1, s * 2 + 1, s * 2 + 1, s * 2 + 1).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, H = [w / 2, h / 2, d / 2], v = new T.Vector3(), q = new T.Vector3(); r = Math.min(r, w * .48, h * .48, d * .48); const half = .5 / (s * 2 + 1);
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); q.set(...[v.x, v.y, v.z].map(a => Math.sign(a) * Math.max(0, Math.abs(a) - half))).normalize(); n.setXYZ(i, q.x, q.y, q.z); p.setXYZ(i, Math.sign(v.x) * (H[0] - r) + q.x * r, Math.sign(v.y) * (H[1] - r) + q.y * r, Math.sign(v.z) * (H[2] - r) + q.z * r); } return g; }
   const H = [w / 2, h / 2, d / 2], P = [], N = []; r = Math.min(r, w * .48, h * .48, d * .48); const pt = (s, a) => ({ p: s.map((q, i) => q * (H[i] - (i === a ? 0 : r))), n: s.map((q, i) => i === a ? q : 0) });
   const tri = (...v) => { const [a, b, c] = v.map(q => new T.Vector3(...q.p)), f = b.clone().sub(a).cross(c.clone().sub(a)), mid = a.clone().add(b).add(c); if (f.dot(mid) < 0) v.reverse(); for (const q of v) { P.push(...q.p); N.push(...q.n); } }, quad = (a, b, c, e) => { tri(a, b, c); tri(a, c, e); };
@@ -44,18 +46,19 @@ export function bevel(w, h, d, r) {
   for (const x of S) for (const y of S) for (const z of S) tri(pt([x, y, z], 0), pt([x, y, z], 1), pt([x, y, z], 2)); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); return g;
 }
 const box = (b, w, h, d, r, c, p, ro) => b.add(bevel(w, h, d, r), c, p, ro);
-const ball = (b, r, c, p, s, ro, q = 8) => HQ ? b.add(r < .16 ? new T.SphereGeometry(r, 10, 7) : new T.SphereGeometry(r, 18, 12), c, p, ro, s) : b.add(new T.SphereGeometry(r, q, q === 12 ? 10 : Math.max(4, q - 2)), c, p, ro, s);
-const bead = (b, r, c, p, s) => { if (HQ) return b.add(new T.SphereGeometry(r, 10, 7), c, p, undefined, s); const g = new T.IcosahedronGeometry(r, 0), a = g.attributes.position.array; g.setAttribute('normal', new T.Float32BufferAttribute(a.map(v => v / r), 3)); b.add(g, c, p, undefined, s); }; // 20 triangles, round light
-const lathe = (b, pts, c, p, q = 10, s, ro) => b.add(new T.LatheGeometry(pts.map(v => new V2(...v)), HQ ? 24 : q), c, p, ro, s);
-const post = (b, r, h, c, p, ro, q = 6) => b.add(new T.CylinderGeometry(r * .9, r, h, HQ ? 12 : q, 1, true), c, p, ro);
+let FAR = 0; // drawing the shape of a tree that stands far away: same look, fewer corners
+const ball = (b, r, c, p, s, ro, q = 8) => HQ ? b.add(FAR ? new T.SphereGeometry(r, r < .16 ? 5 : 8, r < .16 ? 3 : 6) : MID ? new T.SphereGeometry(r, r < .16 ? 6 : 10, r < .16 ? 4 : 7) : r < .16 ? new T.SphereGeometry(r, 10, 7) : new T.SphereGeometry(r, 18, 12), c, p, ro, s) : b.add(new T.SphereGeometry(r, q, q === 12 ? 10 : Math.max(4, q - 2)), c, p, ro, s);
+const bead = (b, r, c, p, s) => { if (HQ) return b.add(MID ? new T.SphereGeometry(r, 7, 5) : new T.SphereGeometry(r, 10, 7), c, p, undefined, s); const g = new T.IcosahedronGeometry(r, 0), a = g.attributes.position.array; g.setAttribute('normal', new T.Float32BufferAttribute(a.map(v => v / r), 3)); b.add(g, c, p, undefined, s); }; // 20 triangles, round light
+const lathe = (b, pts, c, p, q = 10, s, ro) => b.add(new T.LatheGeometry(pts.map(v => new V2(...v)), HQ ? MID ? 14 : 24 : q), c, p, ro, s);
+const post = (b, r, h, c, p, ro, q = 6) => b.add(new T.CylinderGeometry(r * .9, r, h, HQ ? MID ? 8 : 12 : q, 1, true), c, p, ro);
 const plate = (b, w, h, c, p, ro) => b.add(new T.PlaneGeometry(w, h), c, p, ro); // two triangles, for things seen from the front only
-const round = (b, r, c, p, q = 10, ro, s) => b.add(new T.CircleGeometry(r, HQ ? 24 : q), c, p, ro, s);
-const wheel = (b, x, y, z, r, w = .3) => { b.add(new T.CylinderGeometry(r, r, w, HQ ? 22 : 10), C.ink, [x, y, z], [PI / 2, 0, 0]); for (const k of [-1, 1]) round(b, r * .5, C.cream, [x, y, z + k * (w / 2 + .01)], 6, [0, k < 0 ? PI : 0, 0]); };
+const round = (b, r, c, p, q = 10, ro, s) => b.add(new T.CircleGeometry(r, HQ ? MID ? 14 : 24 : q), c, p, ro, s);
+const wheel = (b, x, y, z, r, w = .3) => { b.add(new T.CylinderGeometry(r, r, w, HQ ? MID ? 14 : 22 : 10), C.ink, [x, y, z], [PI / 2, 0, 0]); for (const k of [-1, 1]) round(b, r * .5, C.cream, [x, y, z + k * (w / 2 + .01)], 6, [0, k < 0 ? PI : 0, 0]); };
 const fish = (b, x, y, z, c, s = 1) => { bead(b, .24 * s, c, [x, y, z], [.6, .6, 1.3]); bead(b, .13 * s, c, [x, y, z - .36 * s], [1, .4, .7]); };
 // ---- buildings
 const door = (b, x, y, z, c, s = 1) => { box(b, .98 * s, 1.35 * s, .2, .09, C.cream, [x, y + .66 * s, z]); plate(b, .68 * s, 1.1 * s, c, [x, y + .58 * s, z + .11]); round(b, .34 * s, c, [x, y + 1.02 * s, z + .112], 8); };
 const pane = (b, x, y, z, r = .4) => { round(b, r + .13, C.cream, [x, y, z], 10); round(b, r, '#FFE39A', [x, y, z + .02], 10); plate(b, .07, r * 1.9, C.cream, [x, y, z + .035]); plate(b, r * 1.9, .07, C.cream, [x, y, z + .035]); };
-const roof = (b, w, y, c, c2) => { for (const k of [-1, 1]) { box(b, w, .56, 2.5, .22, c, [0, y, k * .96], [k * .74, 0, 0]); if (HQ) for (let q = 0; q < 4; q++) for (let j = 0; j < 7; j++) b.at([0, y, k * .96], [k * .74, 0, 0], null, () => box(b, w / 7.6, .16, .7, .07, (q + j) % 3 ? c : c2, [(j - 3) * w / 7.9, .27, k * (-.85 + q * .57)], [-k * .09, 0, 0])); for (const x of [-1, 1]) box(b, .4, .66, 2.54, .2, c2, [x * (w / 2 - .22), y + .03, k * .96], [k * .74, 0, 0]); } box(b, w + .06, .46, .56, .2, c2, [0, y + .92, 0]); };
+const roof = (b, w, y, c, c2) => { for (const k of [-1, 1]) { box(b, w, .56, 2.5, .22, c, [0, y, k * .96], [k * .74, 0, 0]); if (MID) for (let q = 0; q < 4; q++) b.at([0, y, k * .96], [k * .74, 0, 0], null, () => box(b, w - .5, .16, .7, .07, q % 2 ? c : c2, [0, .27, k * (-.85 + q * .57)], [-k * .09, 0, 0])); else if (HQ) for (let q = 0; q < 4; q++) for (let j = 0; j < 7; j++) b.at([0, y, k * .96], [k * .74, 0, 0], null, () => box(b, w / 7.6, .16, .7, .07, (q + j) % 3 ? c : c2, [(j - 3) * w / 7.9, .27, k * (-.85 + q * .57)], [-k * .09, 0, 0])); for (const x of [-1, 1]) box(b, .4, .66, 2.54, .2, c2, [x * (w / 2 - .22), y + .03, k * .96], [k * .74, 0, 0]); } box(b, w + .06, .46, .56, .2, c2, [0, y + .92, 0]); };
 const cottage = (wall, top, top2, dr) => b => {
   box(b, 3.7, .4, 3.4, .14, C.sand, [0, .1, 0]); box(b, 3.1, 2, 2.5, .3, wall, [0, 1.25, 0]); for (const s of [-1, 1]) b.add(new T.CylinderGeometry(0, 1.5, 1.35, 4, 1, true), wall, [s * 1.18, 2.75, 0], [0, 0, 0], [.35, 1, .82]);
   roof(b, 4, 2.75, top, top2); box(b, .66, 1.2, .66, .16, C.cream, [.95, 3.7, -.75]); box(b, .84, .3, .84, .12, top2, [.95, 4.35, -.75]); door(b, -.72, .28, 1.3, dr, 1.05); pane(b, .75, 1.5, 1.27); box(b, 1.3, .34, .44, .12, C.wood, [.75, .9, 1.42]); for (let i = 0; i < 4; i++) bead(b, .17, [C.coral, C.leaf, C.butter, C.leaf][i], [.3 + i * .3, 1.12, 1.46]); box(b, 1.2, .2, .7, .08, C.cream, [-.72, .1, 1.72]);
@@ -141,7 +144,7 @@ export { thatch, Bag, box, bead, ball, post, lathe, plate, round };
 // ---- one shared shape for each piece. The longest side is made exactly as long as its grid size
 const made = {}; export const info = {};
 export function shape(k) {
-  const id = k + (HQ ? '*' : ''); if (made[id]) return made[id]; const [size, max, fn] = KIT[k], b = new Bag(); fn(b); const g = b.geo(); g.computeBoundingBox(); let q = g.boundingBox; const w = q.max.x - q.min.x, d = q.max.z - q.min.z, s = size / Math.max(w, d); g.translate(-(q.max.x + q.min.x) / 2, 0, -(q.max.z + q.min.z) / 2); g.scale(s, s, s); g.computeBoundingBox(); q = g.boundingBox;
+  const id = k + (HQ ? MID ? '*mid' : '*' : ''); if (made[id]) return made[id]; const [size, max, fn] = KIT[k], b = new Bag(); fn(b); const g = b.geo(); g.computeBoundingBox(); let q = g.boundingBox; const w = q.max.x - q.min.x, d = q.max.z - q.min.z, s = size / Math.max(w, d); g.translate(-(q.max.x + q.min.x) / 2, 0, -(q.max.z + q.min.z) / 2); g.scale(s, s, s); g.computeBoundingBox(); q = g.boundingBox;
   info[k] = { size, max, tris: g.attributes.position.count / 3, w: +(q.max.x - q.min.x).toFixed(3), d: +(q.max.z - q.min.z).toFixed(3), y0: +q.min.y.toFixed(3), h: +q.max.y.toFixed(2), cx: +((q.max.x + q.min.x) / 2).toFixed(3), cz: +((q.max.z + q.min.z) / 2).toFixed(3), s: +s.toFixed(2) }; return made[id] = g;
 }
 // The phone skips what is out of the picture. The room to spare is for the curve of the world and for long shadows
@@ -150,3 +153,28 @@ export function mesh(fn) { const b = new Bag(); fn(b); const m = new T.Mesh(b.ge
 export function piece(k) { const m = new T.Mesh(shape(k), mat()); m.castShadow = m.receiveShadow = true; return m; }
 // Many copies in one draw call. list: [x, z, turn, y]
 export function many(k, list) { const m = new T.InstancedMesh(shape(k), mat(), list.length), o = new T.Object3D(); list.forEach(([x, z, r = 0, y = 0, s = 1], i) => { o.position.set(x, y, z); o.rotation.y = r; o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = m.receiveShadow = true; return snug(m, m); }
+
+// ---- below the best setting, all the standing scenery of one side of the island is one shape: one draw for houses, trees, rocks and lamps together
+const packed = cozy(new T.MeshLambertMaterial({ vertexColors: true }), '/* the soft dark at the feet is already in the colors */');
+export function pack(list) { // list: groups made with many(), which keep their places in .all
+  const P = [], N = [], K0 = [], at = [], all = [], m = new T.Matrix4(), v = new T.Vector3(), nm = new T.Matrix3();
+  for (const q of list) { const a = q.geometry.attributes, n = a.position.count; q.all.forEach((place, i) => { q.getMatrixAt(i, m); nm.getNormalMatrix(m); at.push([P.length, n * 3]); all.push(place); for (let j = 0; j < n; j++) { const y = a.position.getY(j), k = MID ? Math.min(1, Math.max(0, (y + .05) / .65)) : 1, s = k * k * (3 - 2 * k); v.fromBufferAttribute(a.position, j).applyMatrix4(m); P.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, j).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); K0.push(a.color.getX(j) * (.74 + .26 * s), a.color.getY(j) * (.72 + .28 * s), a.color.getZ(j) * (.82 + .18 * s)); } }); }
+  const g = new T.BufferGeometry(); for (const [k, l] of [['position', P], ['normal', N], ['color', K0]]) g.setAttribute(k, new T.Float32BufferAttribute(l, 3)); const o = new T.Mesh(g, MID ? packed : paint0), pos = g.attributes.position, full = pos.array.slice(); o.receiveShadow = true; o.all = all; snug(o, g);
+  // someone in the way steps aside: that piece shrinks to nothing, and comes back
+  o.setMatrixAt = (i, q) => { const [a, n] = at[i]; if (q.getMaxScaleOnAxis() < .01) pos.array.fill(0, a, a + n); else pos.array.set(full.subarray(a, a + n), a); pos.addUpdateRange(a, n); }; o.instanceMatrix = { set needsUpdate(x) { pos.needsUpdate = true; } }; return o;
+}
+// ---- trees with two shapes. Near ones are full, far ones have fewer corners, and the shadows always use the simple shape
+const farShape = k => { const id = k + '*far'; if (made[id]) return made[id]; const keep = info[k]; FAR = 1; const full = made[k + '*']; delete made[k + '*']; const g = shape(k); made[id] = g; if (full) made[k + '*'] = full; else delete made[k + '*']; FAR = 0; if (keep) info[k] = keep; return g; };
+const woods = new Set(); export const lodOn = { v: true, near: 30 };
+export function forest(k, list) {
+  if (!HQ || MID) return many(k, list); const g = new T.Group(), n = list.length, M = list.map(() => new T.Matrix4()), P = list.map(() => new T.Vector3()), S = list.map(() => 1), is = list.map(() => 1), o = new T.Object3D(), ghost = farShade ||= new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  const near = new T.InstancedMesh(shape(k), mat(), n), far = new T.InstancedMesh(farShape(k), mat(), n), cast = new T.InstancedMesh(farShape(k), ghost, n); near.receiveShadow = far.receiveShadow = far.castShadow = cast.castShadow = true; g.add(near, far, cast); let dirty = 1, was = null;
+  g.setMatrixAt = (i, m) => { M[i].copy(m); P[i].setFromMatrixPosition(m); S[i] = m.getMaxScaleOnAxis(); dirty = 1; }; g.instanceMatrix = { set needsUpdate(v) { dirty = 1; } };
+  list.forEach(([x, z, r = 0, y = 0, s = 1], i) => { o.position.set(x, y, z); o.rotation.y = r; o.scale.setScalar(s); o.updateMatrix(); g.setMatrixAt(i, o.matrix); });
+  const fill = (m, l) => { m.count = l.length; m.visible = !!l.length; if (!l.length) return; l.forEach((i, j) => m.setMatrixAt(j, M[i])); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.boundingSphere.radius += 3; };
+  g.look = eye => { const on = lodOn.v; if (on !== was) { was = on; dirty = 1; } const w = g.parent ? g.parent.position.y : 0; for (let i = 0; i < n; i++) { const d = Math.hypot(P[i].x - eye.x, P[i].y + w - eye.y, P[i].z - eye.z), q = !on || d < lodOn.near + (is[i] ? 1.5 : -1.5) ? 1 : 0; if (q !== is[i]) { is[i] = q; dirty = 1; } }
+    if (!dirty) return; dirty = 0; const a = [], b = []; for (let i = 0; i < n; i++) if (S[i] > .01) (is[i] ? a : b).push(i); fill(near, a); fill(far, b); fill(cast, on ? a : []); near.castShadow = !on; };
+  g.look({ x: 0, y: 20, z: 20 }); woods.add(g); return g;
+}
+let farShade = null; const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; else if (!o.parent) return o.isScene; return false; };
+export const lod = eye => { for (const g of woods) if (shown(g)) g.look(eye); };

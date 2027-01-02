@@ -89,13 +89,35 @@ export const sunAt = (x, z) => { sun.cx = x; sun.cz = z; };
 export const sunFrom = az => { sun.az = az; }; // null: where the hour of the day puts it. A number keeps faces bright from that side
 
 // ---------- Quality: 0 best, 3 lightest. Drops by itself when frames are slow
-export const quality = { tier: 0, mode: 'auto', on: [] };
+export const quality = { tier: 0, mode: 'auto', on: [], hold: false }; // hold: a steady 30 pictures a second, when 60 is too much
 const DPR = [2, 1.5, 1.15, .85];
 export function setTier(n) {
   quality.tier = n; ren.setPixelRatio(Math.min(DPR[n], (devicePixelRatio || 1) * (n > 2 ? .85 : 1))); ren.setSize(W, H, false);
   sun.castShadow = n < 2; quality.on.forEach(f => f(n));
 }
-export function setMode(m) { quality.mode = m; setTier(m === 'low' ? 3 : m === 'high' ? 0 : platform.weak() ? 1 : 0); }
+export function setMode(m, fresh) {
+  quality.mode = m; quality.hold = false; J = judge(); const k = m === 'auto' && !fresh ? found() : null; if (fresh) try { localStorage.removeItem(FOUND); } catch {}
+  setTier(m === 'low' ? 3 : m === 'mid' ? 1 : m === 'high' ? 0 : k ? k.t : platform.weak() && !/iPhone|iPad|Macintosh/.test(navigator.userAgent) /* these never tell how many cores they have */ ? 1 : 0); if (k) { quality.hold = !!k.h; J.mid = 99; }
+}
+// What this phone can do. Two slow stretches in a row: first medium, then light. If light does not reach 60 either, the better looking one stays, at a steady 30
+const SLOW = 21, FOUND = 'suki.gfx', WIN = 60, judge = () => ({ n: 0, t: 0, slow: 0, rest: 3000, jam: 0, mid: 0, held: 0, probe: 60000 });
+let J = judge();
+const found = () => { try { const k = JSON.parse(localStorage.getItem(FOUND)); return k && k.t >= 0 && k.t < 4 && Date.now() - k.d < 3 * 864e5 ? k : null; } catch { return null; } };
+const note = () => { if (quality.mode === 'auto') try { localStorage.setItem(FOUND, JSON.stringify({ t: quality.tier, h: +quality.hold, d: Date.now() })); } catch {} };
+function pace(tier, hold) { if (tier !== quality.tier) setTier(tier); quality.hold = hold; J.held = 0; J.slow = 0; J.rest = 1500; note(); }
+function weigh(gap) {
+  if (J.rest > 0) { J.rest -= gap; J.n = J.t = 0; return; } if (gap > 120 && ++J.jam < 4) return; if (gap <= 120) J.jam = 0; // loading something is not the phone being slow
+  J.t += gap; J.held += gap; if (++J.n < WIN) return; const ms = stats.ms = J.t / J.n, auto = quality.mode === 'auto', q = quality.tier; J.n = J.t = 0; if (input.down()) return;
+  if (quality.hold) {
+    if (ms > 38 && auto && q < 3) { if (++J.slow > 1) pace(q + 1, true); return; } J.slow = 0;
+    if (J.held > J.probe) { quality.hold = false; J.probe *= 2; J.held = 0; J.rest = 300; J.try = 1; } return; // now and then it looks if 60 is possible after all
+  }
+  if (ms <= SLOW) { J.slow = 0; if (J.try) { J.try = 0; note(); } return; }
+  if (++J.slow < 2) return;
+  if (!auto || J.try) { J.try = 0; return pace(q, true); }
+  if (q === 0) return pace(1, false); if (q === 1) { if (J.mid) return pace(1, true); J.mid = ms; return pace(2, false); }
+  if (J.mid && J.mid <= 36) return pace(1, true); if (ms > 36 && q < 3) return pace(3, false); pace(q, true);
+}
 
 export function init(canvas) {
   ren = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -116,15 +138,16 @@ export function photo(o, { w = 1.4, at = [0, 0, 0], az = .35, el = .3, px = 200 
   const k = document.createElement('canvas'); k.width = k.height = px; k.getContext('2d').drawImage(ren.domElement, 0, 0); o.position.copy(p); o.rotation.copy(r); s.remove(o); par?.add(o);
   setTier(quality.tier); return k.toDataURL('image/png');
 }
-let last = 0, fN = 0, fT = 0; export const stats = { ms: 16, info: () => ren.info.render };
+let beat = 0, last = 0; export const stats = { ms: 16, info: () => ren.info.render };
 export function start() { scene.background = skyTex; requestAnimationFrame(loop); }
 function loop(t) {
   requestAnimationFrame(loop);
-  const gap = t - last; last = t; if (gap > 1000) return;
-  if (gap < 400) { fT += gap; if (++fN === 50) { stats.ms = fT / fN; if (quality.mode === 'auto' && quality.tier < 3 && stats.ms > 29 && !input.down()) setTier(quality.tier + 1); fN = fT = 0; } }
+  if (quality.hold && t - last < 31) return; const gap = t - last; last = t; if (gap > 1000) return; weigh(gap);
   const dt = Math.min(50, gap) * speed.v; clock += dt / 1000;
   for (const w of [...tweens]) { w.t += dt; const k = Math.min(1, w.t / w.ms), e = w.e(k); for (const p in w.to) w.o[p] = lerp(w.from[p], w.to[p], e); w.on?.(); if (k === 1) { tweens.delete(w); w.done(); } }
   for (const f of ticks) f(dt / 1000, clock);
   leaning(); place(); { const o = sun.off, r = Math.hypot(o[0], o[2]), a = sun.az; sun.position.set(sun.cx + (a == null ? o[0] : Math.sin(a) * r), o[1], sun.cz + (a == null ? o[2] : Math.cos(a) * r)); } sun.target.position.set(sun.cx, .5, sun.cz);
+  // Below the best setting only things that stand still throw a shadow, so it is drawn again every fourth picture
+  ren.shadowMap.autoUpdate = !quality.tier; if (quality.tier && (!(++beat & (quality.hold ? 1 : 3)) || input.down())) ren.shadowMap.needsUpdate = true;
   ren.render(scene, cam);
 }

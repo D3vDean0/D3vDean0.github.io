@@ -26,7 +26,7 @@ const put = () => { T.g.position.set(T.x, view.height(T.x, ROAD) ?? 0, ROAD + Ma
 function way(from, it) { const f = sim.front(it.k, it.i, it.z, it.r), l = sim.land(P), cell = f[f.length >> 1], k1 = l.k1, inside = from[1] < k1 * 2 + 1; const a = inside ? [Math.round(from[0] / 2), Math.round(from[1] / 2)] : [GATE, k1]; return [...(inside ? [] : [[GATE * 2, 6.7], [GATE * 2, k1 * 2]]), ...sim.path(P, a, cell).map(([i, z]) => [i * 2, z * 2])]; }
 const home = from => [...sim.path(P, [Math.round(from[0] / 2), Math.round(from[1] / 2)], [GATE, sim.land(P).k1]).map(([i, z]) => [i * 2, z * 2]), [GATE * 2, 6.7], [STOP - .6, 7.1]];
 function start() {
-  T.at = 'stop'; snd('till'); view.doors(1); const two = P.crew.includes('ador') && !B.hand2(P), ids = two ? ['boyet', 'ador'] : ['boyet'], dist = j => Math.hypot(sim.mid(j.it)[0] - GATE * 2, sim.mid(j.it)[1] - 5); const jobs = T.jobs.slice().sort((a, b) => dist(a) - dist(b)); let len = 0;
+  T.at = 'stop'; snd('till'); const two = P.crew.includes('ador') && !B.hand2(P), ids = two ? ['boyet', 'ador'] : ['boyet'], dist = j => Math.hypot(sim.mid(j.it)[0] - GATE * 2, sim.mid(j.it)[1] - 5); const jobs = T.jobs.slice().sort((a, b) => dist(a) - dist(b)); let len = 0;
   T.crew = ids.map((id, n) => { const p = person(id), w = { p, id, n, x: STOP - 1 + n * 1.6, z: 7.1, jobs: jobs.filter((j, i) => i % ids.length === n), route: [], load: [], wait: n * .35 }; p.g.position.set(w.x, 0, w.z); p.g.rotation.y = -.6; p.face('happy', n ? 'smile' : 'open'); view.outline(p.g); view.root.add(p.g); let at = [w.x, w.z], l = 0; for (const j of w.jobs) { const r = way(at, j.it); for (const q of r) { l += Math.hypot(q[0] - at[0], q[1] - at[1]); at = q; } } len = Math.max(len, l); arms(w); return w; });
   T.sp = Math.max(4.2, len / 5.5); // a big market is not a longer wait
 }
@@ -49,3 +49,4 @@ export function tick(dt, t, show, walk) {
   for (const w of T.crew) if (w.gone) w.p.g.visible = false;
   if (!T.jobs.length && !T.told) { T.told = 1; finish(); } if (T.crew.every(w => w.gone)) { for (const w of T.crew) w.p.gone(); T.crew = []; if (T.hid) { T.hid.visible = true; T.hid = null; } if (T.next.length) { T.told = 0; load(); return start(); } T.at = 'off'; T.t = 0; snd('whoosh'); }
 }
+export const atGate = () => !!T && T.crew.some(w => !w.gone);

@@ -57,7 +57,7 @@ Object.assign(SHAPE, {
 });
 const cache = {}, BACK = k => k === 'kahera' ? -.75 : -1.65;
 export function counter(k) {
-  const id = k + K.isRich(), sg = wear.sign, [c1, c2, c3] = sg === 'kahoy' ? ['#8f5b3a', '#EBCB9C', '#5a3626'] : sg === 'buo' ? [C.cream, NAMES[k][1], '#ffffff'] : [NAMES[k][1], '#FFF3D9', '#5A4048'], geo = cache[id] ||= mesh(b => SHAPE[k](b)), top = cache[id + 't' + sg] ||= mesh(b => { for (const x of [-1.75, 1.75]) post(b, .08, 3.2, C.cream, [x, 1.6, BACK(k)]); box(b, 3.8, .85, .2, .16, c1, [0, 3.35, BACK(k)]); box(b, 3.5, .62, .1, .12, c2, [0, 3.35, BACK(k) + .08]); if (k !== 'kahera') for (const x of [-1.15, 1.15]) lampB(b, x, .5); }), g = new T.Group(), up = g.up2 = new T.Group(); up.add(top.clone()); g.add(geo.clone(), up);
+  const id = k + K.level(), sg = wear.sign, [c1, c2, c3] = sg === 'kahoy' ? ['#8f5b3a', '#EBCB9C', '#5a3626'] : sg === 'buo' ? [C.cream, NAMES[k][1], '#ffffff'] : [NAMES[k][1], '#FFF3D9', '#5A4048'], geo = cache[id] ||= mesh(b => SHAPE[k](b)), top = cache[id + 't' + sg] ||= mesh(b => { for (const x of [-1.75, 1.75]) post(b, .08, 3.2, C.cream, [x, 1.6, BACK(k)]); box(b, 3.8, .85, .2, .16, c1, [0, 3.35, BACK(k)]); box(b, 3.5, .62, .1, .12, c2, [0, 3.35, BACK(k) + .08]); if (k !== 'kahera') for (const x of [-1.15, 1.15]) lampB(b, x, .5); }), g = new T.Group(), up = g.up2 = new T.Group(); up.add(top.clone()); g.add(geo.clone(), up);
   const s = sign(3.1, .62, NAMES[k][0], c3, null, 125); s.position.set(0, 3.36, BACK(k) + .15); up.add(s); return g;
 }
 // ---- the pieces that make it a supermarket
@@ -77,7 +77,7 @@ const FIX = {
 export const fixed = k => k !== 'table' && !!FIX[k];
 const HQ = () => K.isRich();
 export function fix(k) {
-  const g = new T.Group(); g.add((cache['f' + k + K.isRich()] ||= mesh(b => FIX[k](b))).clone()); if (k !== 'fan') return g;
+  const g = new T.Group(); g.add((cache['f' + k + K.level()] ||= mesh(b => FIX[k](b))).clone()); if (k !== 'fan') return g;
   const w = (cache.blades ||= (() => { const m = mesh(b => { for (let i = 0; i < 4; i++) box(b, .2, .42, .04, .015, '#9FD8F0', [Math.sin(i * PI / 2) * .27, 2 + Math.cos(i * PI / 2) * .27, 0], [0, .35, -i * PI / 2]); }); m.geometry.translate(0, -2, 0); return m; })()).clone(); w.position.set(0, 1.8, .16); w.onBeforeRender = () => { w.rotation.z = performance.now() * .009 % (PI * 2); }; g.add(w); return g;
 }
 // What an upgrade adds to every counter of a section. The seller stands at z -.75, the sign hangs at -1.65
@@ -94,7 +94,7 @@ const EXTRA = {
   karinderya: [b => { box(b, 2.7, 1, .55, .08, GREY, [-.3, .5, -1.4]); for (const x of [-1.1, .3]) { lathe(b, [[0, 0], [.34, 0], [.38, .4], [.32, .4], [0, .34]], x < 0 ? C.coral : C.blue, [x, 1.02, -1.4], 12); bead(b, .08, '#FFB04A', [x, .98, -1.08]); } box(b, 2.9, .4, .7, .12, '#E8EDF0', [-.3, 2.35, -1.4]); box(b, .7, .5, .5, .08, '#E8EDF0', [-.3, 2.75, -1.4]); for (let i = 0; i < 5; i++) box(b, .5, .14, .16, .06, '#D9994A', [-1.2 + i * .12, 1.24 + i % 2 * .1, 1.12], [0, .2, 0]); },
     b => { box(b, 1, .8, .7, .1, C.butter, [1.35, .4, -1.3]); lathe(b, [[0, 0], [.36, 0], [.42, .44], [.36, .44], [0, .36]], '#B48AD0', [1.35, .82, -1.3], 12); for (let i = 0; i < 5; i++) bead(b, .1, [WHITE, '#C9A0E0', '#FFD66B'][i % 3], [1.35 + Math.cos(i * 1.3) * .2, 1.24, -1.3 + Math.sin(i * 1.3) * .18]); for (let i = 0; i < 8; i++) bead(b, .1, [C.coral, C.butter, C.leaf2, C.blue][i % 4], [-1.75 + i * .5, 3 - Math.abs(3.5 - i) * -.06, -.6]); }],
 };
-export const extra = (k, lv) => { const g = new T.Group(); for (let i = 0; i < lv; i++) g.add((cache['x' + k + i + K.isRich()] ||= mesh(b => EXTRA[k][i](b))).clone()); return g; };
+export const extra = (k, lv) => { const g = new T.Group(); for (let i = 0; i < lv; i++) g.add((cache['x' + k + i + K.level()] ||= mesh(b => EXTRA[k][i](b))).clone()); return g; };
 // Little flags across the ceiling on a special day, and balloons at the gate for a birthday
 // What the player chose to hang above the aisles
 const hang = (k, cx, cz, w, d) => mesh(b => { const F = [C.coral, C.butter, C.blue, C.leaf2, '#F7A8C4']; for (const z of [-.44, -.14]) { const n = k === 'parol' ? 7 : Math.round(w / 1.05), y = i => 5.1 - Math.abs(Math.sin(i / n * PI * (k === 'parol' ? 3.5 : 4))) * .45, Z = cz + z * d; for (let i = 0; i < n; i++) { const x = cx - w / 2 + (i + .5) * w / n; box(b, w / n + .04, .05, .05, .01, k === 'lights' ? C.wood2 : C.cream, [x, k === 'parol' ? 5.2 : y(i), Z]);
@@ -109,7 +109,7 @@ export function festoon(kind, bday, { cx, cz, w, d, z1 }, gate) {
 }
 export const cake = () => mesh(b => { lathe(b, [[0, 0], [.62, 0], [.62, .08], [0, .08]], WHITE, [0, 0, 0], 14); lathe(b, [[.5, .08], [.5, .42], [.46, .46], [0, .46]], '#F7A8C4', [0, 0, 0], 14); lathe(b, [[.32, .46], [.32, .74], [.28, .78], [0, .78]], WHITE, [0, 0, 0], 12); for (let i = 0; i < 8; i++) bead(b, .07, C.coral, [Math.cos(i * PI / 4) * .42, .5, Math.sin(i * PI / 4) * .42]); for (let i = 0; i < 3; i++) { post(b, .03, .26, C.blue, [-.14 + i * .14, .9, 0]); bead(b, .05, '#FFB04A', [-.14 + i * .14, 1.07, 0], [.8, 1.4, .8]); } });
 export const parcel = n => (cache['p' + n % 5] ||= mesh(b => box(b, .3, .3, .28, .06, packs[n % 5], [0, .15, 0]))).clone();
-export function trolley(n) { const c = n & 4 ? C.blue : C.coral; return (cache['c' + c + K.isRich()] ||= mesh(b => cart(c)(b))).clone(); }
+export function trolley(n) { const c = n & 4 ? C.blue : C.coral; return (cache['c' + c + K.level()] ||= mesh(b => cart(c)(b))).clone(); }
 export const has = k => !!SHAPE[k];
 // ---- outside: the parking lot with cars that come and go, and the park
 const car = (c, van) => mesh(b => { box(b, 2.9, .66, 1.55, .26, c, [0, .64, 0]); box(b, van ? 2.2 : 1.6, .7, 1.36, .28, c, [van ? .26 : .1, 1.2, 0]); box(b, van ? 2.25 : 1.66, .42, 1.1, .14, GLASS, [van ? .26 : .1, 1.23, 0]); for (const s of [-1, 1]) plate(b, van ? 1.7 : 1.1, .38, GLASS, [van ? .26 : .1, 1.24, s * .7], [0, s < 0 ? PI : 0, 0]); for (const x of [-.9, .9]) for (const s of [-1, 1]) { b.add(new T.CylinderGeometry(.32, .32, .26, 12), C.ink, [x, .32, s * .7], [PI / 2, 0, 0]); round(b, .16, C.cream, [x, .32, s * .845], 8, [0, s < 0 ? PI : 0, 0]); } for (const s of [-1, 1]) bead(b, .13, '#FFF0B8', [-1.44, .72, s * .48]); });

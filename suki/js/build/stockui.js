@@ -93,7 +93,7 @@ const landed = (it, n) => c.landed(it, byHand() ? T('kg', { n }) : n);
 // The sign says Open market while the crates are carried in. A tap opens at once
 export const rush = () => { if (!truck.coming()) return 0; snd('tap'); truck.skip(); return 1; };
 export const over = () => { if (truck.out()) { truck.skip(); } };
-export const clear = () => truck.clear();
+export const clear = () => truck.clear(), atGate = () => truck.atGate();
 let el; function dom() { el = $('pkDlv'); if (!el) { el = document.createElement('div'); el.id = 'pkDlv'; el.className = 'off'; $('pk').append(el); } el.h = ''; }
 function chip() { const s = truck.state(), on = s && s.at !== 'off' && s.n; el.classList.toggle('off', !on); if (!on) return; const x = `${VAN}<span><b>${T(s.at === 'in' ? 'chipIn' : 'chipAt')}</b><small>${s.at === 'in' ? s.n > 1 ? T('chipInP', { n: s.n }) : T('chipIn1') : T('chipAtP')}</small></span>`; if (el.h !== x) { el.h = x; el.innerHTML = x; } }
 export function tick(dt, t, show3, walk) { if (!c) return; if (P.done && truck.out() && truck.state().at !== 'off') truck.skip(); truck.tick(dt, t, show3, walk); chip(); }

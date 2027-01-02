@@ -1,6 +1,6 @@
 // The people who visit: they come through the gate, line up, buy, sit down, say how they feel and go home.
 import { quality, calm, toScreen, V } from '../core/stage.js';
-import { folk, stepping } from '../world/crowd.js';
+import { slim, folk, stepping } from '../world/crowd.js';
 import { person, CAST } from '../world/people.js';
 import { snd } from '../core/audio.js';
 import { burst } from '../core/fx.js';
@@ -15,6 +15,11 @@ import { cover } from './weather3d.js';
 const PI = Math.PI, R = Math.random, LOOKS = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10', 'n11', 'n12', 'n13', 'n14', 'w1', 'w2', 'w3'];
 export const SUKI = { lola: 1, tonton: 2, nita: 2, boyet: 3, gino: 3, dindo: 4, bebang: 4, weng: 4 }; // the level at which each regular starts to come
 export const list = [], Q = {}; let P, hook, next = 0, seq = 0, today = new Set(), lately = 0;
+// Slower phones draw fewer people. The others still walk, buy and pay as always, so the day earns the same on every phone
+const DRAWN = [26, 12, 10, 8], drawn = () => list.reduce((n, s) => n + !s.ghost, 0);
+function reveal(s) { if (!s.ghost) return; s.ghost = 0; s.pop = 0; s.big = s.m.scale.x; root.add(s.m); place(s); }
+// The place in line that is seen: people who are not drawn leave no hole in it
+const seen = (q, s) => s.ghost ? q.indexOf(s) : q.slice(0, q.indexOf(s)).filter(x => !x.ghost).length;
 export function open(p, h) { P = p; hook = h; sim.collect(P); /* carts left from last time are paid */ clear(); next = 1; }
 export function clear() { for (const s of list) gone(s); list.length = 0; for (const k in Q) delete Q[k]; today = new Set(); }
 const gone = s => { if (s.p) s.p.gone(); else s.m.removeFromParent(); };
@@ -33,12 +38,12 @@ function come() {
   const v = hand(P) ? P.h.list.find(x => !x.done && !list.some(s => s.v === x)) : null; if (hand(P) && !v) return; const inn = Object.keys(SUKI).filter(k => P.lvl >= SUKI[k] && !today.has(k) && !P.crew.includes(k)), id = v ? v.id || null : inn.length && lately > 3 && R() < .55 ? inn[R() * inn.length | 0] : null, look = id || v?.look || LOOKS.filter(k => !list.some(s => s.look === k))[R() * 6 | 0] || LOOKS[R() * LOOKS.length | 0];
   const z = size().z1, b = v ? { want: ['tilapia'], miss: null } : sim.basket(P), s = { v, n: seq++, look, id, x: GATE * 2 + (R() < .5 ? -9 : 9), z: z + 1.3 + R() * .7, side: (R() - .5) * .8, want: b.want, miss: b.miss, got: [], wait: 0, sp: 1.55 + R() * .5, seatT: 0, said: 0, seen: 0 };
   if (id) { today.add(id); lately = 0; s.p = person(id); s.m = s.p.g; s.offer = v ? null : hook.tale?.(id) ? 'tale' : CHATS[id] && (R() < .5 || id === 'tonton') ? 'chat' : 'taw'; s.hold = s.offer === 'tale' ? 16 : 8; s.sp = 1.5; } else { lately++; s.m = folk(look).clone(); s.m.visible = true; s.m.position.y = 0; /* the original may be hidden in the old street */ s.m.castShadow = quality.tier < 2; }
-  s.due = 0; if (P.hl && !id && !v && (s.n % 4 === 1 || s.want.some(g => sim.rackOf(P, g))) && list.filter(x => x.cart).length < [9, 7, 4, 2][quality.tier]) { s.cart = trolley(s.n); s.cart.scale.setScalar(.72); s.cart.position.set(0, 0, .62); s.m.add(s.cart); }
-  outline(s.m); root.add(s.m); s.route = [[GATE * 2 + s.side * .5, s.z], [GATE * 2 + s.side * .5, z - .8]]; s.then = () => { if (P.hl && !v && raining(P) && R() < .4) feel(s, 'dry', .5); decide(s); }; s.st = 'walk'; list.push(s); place(s);
+  s.ghost = !id && !v && drawn() >= DRAWN[quality.tier] ? 1 : 0; s.due = 0; if (P.hl && !s.ghost && !id && !v && (s.n % 4 === 1 || s.want.some(g => sim.rackOf(P, g))) && list.filter(x => x.cart).length < [9, 7, 4, 2][quality.tier]) { s.cart = trolley(s.n); s.cart.scale.setScalar(.72); s.cart.position.set(0, 0, .62); s.m.add(s.cart); }
+  outline(s.m); if (!s.ghost) root.add(s.m); s.route = [[GATE * 2 + s.side * .5, s.z], [GATE * 2 + s.side * .5, z - .8]]; s.then = () => { if (P.hl && !v && raining(P) && R() < .4) feel(s, 'dry', .5); decide(s); }; s.st = 'walk'; list.push(s); place(s);
 }
-const place = s => { s.m.position.x = s.x; s.m.position.z = s.z; };
+const place = s => { if (s.ghost) return; s.m.position.x = s.x; s.m.position.z = s.z; if (s.pop < 1) { s.pop = Math.min(1, s.pop + .12); s.m.scale.setScalar(s.big * s.pop); } if (!s.p) slim(s.m, s.look); };
 function drop(s) { for (const k in Q) { const i = Q[k].indexOf(s); if (i >= 0) Q[k].splice(i, 1); } s.stall = null; }
-export function feel(s, k, w = 1, v) { sim.addFeel(P, k, w); if (s.said > 1 || !v && R() < .25) return; s.said++; const f = FEEL[k].t, x = f[R() * f.length | 0]; hook.bubble(s, k, x, v); }
+export function feel(s, k, w = 1, v) { sim.addFeel(P, k, w); if (s.said > 1 || !v && R() < .25) return; s.said++; const f = FEEL[k].t, x = f[R() * f.length | 0]; if (!s.ghost) hook.bubble(s, k, x, v); }
 function decide(s) {
   drop(s);
   while (s.want.length) {
@@ -46,7 +51,7 @@ function decide(s) {
     const all = sim.stalls(P).filter(it => sim.def(it).goods.includes(g) && (!s.v || it === handAt(P))), has = all.filter(it => s.v || holds(it, g)), free = has.filter(it => (Q[it.id] || []).length < sim.def(it).q);
     if (!has.length) { s.want.shift(); if (all.length) { (P.today.miss ||= {})[g] = (P.today.miss[g] || 0) + 1; feel(s, 'out'); } continue; } if (!free.length) { s.want.shift(); feel(s, 'wait'); continue; }
     const it = free.sort((a, b) => (Q[a.id] || []).length - (Q[b.id] || []).length + Math.hypot(sim.mid(a)[0] - s.x, sim.mid(a)[1] - s.z) * .08 - Math.hypot(sim.mid(b)[0] - s.x, sim.mid(b)[1] - s.z) * .08)[0], q = Q[it.id] ||= [], f = sim.front(it.k, it.i, it.z, it.r);
-    s.stall = it.id; s.wait = 0; q.push(s); const n = q.length - 1; s.slot = n; go(s, f[n % f.length], slot(it, n), () => { s.st = 'line'; s.face = it.r * PI / 2 + PI; }); s.seen = Math.max(s.seen, sim.charm(P, ...sim.mid(it))); return;
+    s.stall = it.id; s.wait = 0; q.push(s); const n = q.length - 1; s.slot = n; go(s, f[n % f.length], slot(it, s.vs = seen(q, s)), () => { s.st = 'line'; s.face = it.r * PI / 2 + PI; }); s.seen = Math.max(s.seen, sim.charm(P, ...sim.mid(it))); return;
   }
   const ate = s.got.some(g => ITEMS.karinderya.goods.includes(g)); if (!s.rested && s.got.length && R() < (ate ? .95 : .5)) { s.rested = 1; const st = seat(s); if (st) return; if (P.lvl > 1 && R() < .5) feel(s, 'seat'); }
   leave(s);
@@ -67,7 +72,7 @@ function seat(s) {
   go(s, to, [to[0] * 2, to[1] * 2], () => { const [x, z] = local(o.it, o.q[0], o.q[1]); s.route = [[x, z]]; s.st = 'walk'; s.then = () => { s.st = 'sit'; s.seatT = 7 + R() * 5; s.face = o.it.r * PI / 2 + o.q[2]; feel(s, s.got.some(g => ITEMS.karinderya.goods.includes(g)) ? 'yum' : 'rest'); }; }); return 1;
 }
 // With a cashier counter shoppers pay Ma'am Cora on the way out
-function pay(s) { const it = P.items.filter(x => sim.def(x).till).sort((a, b) => (Q[a.id]?.length || 0) - (Q[b.id]?.length || 0))[0]; if (!it || s.paid || s.v || !s.got.length || !P.crew.includes('cora')) return 0; const q = Q[it.id] ||= []; if (q.length > 3) return 0; s.paid = 1; s.stall = it.id; q.push(s); s.slot = q.length - 1; const f = sim.front(it.k, it.i, it.z, it.r); s.seatT = 1.5; go(s, f[0], slot(it, s.slot), () => { s.st = 'till'; s.face = it.r * PI / 2 + PI; }); return 1; }
+function pay(s) { const it = P.items.filter(x => sim.def(x).till).sort((a, b) => (Q[a.id]?.length || 0) - (Q[b.id]?.length || 0))[0]; if (!it || s.paid || s.v || !s.got.length || !P.crew.includes('cora')) return 0; const q = Q[it.id] ||= []; if (q.length > 3) return 0; s.paid = 1; s.stall = it.id; q.push(s); s.slot = q.length - 1; const f = sim.front(it.k, it.i, it.z, it.r); s.seatT = 1.5; go(s, f[0], slot(it, s.vs = seen(q, s)), () => { s.st = 'till'; s.face = it.r * PI / 2 + PI; }); return 1; }
 function leave(s) {
   if (pay(s)) return; if (s.due) hook.paid?.(s, settle(s)); s.home = 1; if (s.got.length) { if (s.miss) feel(s, 'none', .5, s.miss); else if (s.seen > .55) feel(s, 'pretty'); else if (s.seen < .16 && P.lvl > 1 && R() < .5) feel(s, 'plain'); else if (R() < .6) feel(s, 'fresh'); }
   const k = new Set(s.got.map(g => Object.keys(ITEMS).find(x => x !== 'bilao' && ITEMS[x].goods?.includes(g)))); if (k.has('isda') && k.has('rekado')) P.n.mix = (P.n.mix || 0) + 1;
@@ -89,25 +94,30 @@ export function handed(s, it, g, ok) { s.want.shift(); if (ok) s.got.push(g); it
 // Sold by hand: the first in line goes on with the visit
 export function served(s, ok) { const it = P.items.find(x => x.id === s.stall); s.want = []; if (ok) s.got.push('tilapia'); drop(s); if (it) shuffle(it); ok && !s.stay ? decide(s) : s.stay ? 0 : leave(s); }
 // Someone who talks with you comes to the counter first; the others move back one place
-export function first(s, it) { const q = Q[it.id], i = q ? q.indexOf(s) : -1; if (i > 0) { q.splice(i, 1); q.unshift(s); shuffle(it); } [s.x, s.z] = slot(it, 0); s.route = []; s.st = 'line'; s.face = it.r * PI / 2 + PI; s.m.rotation.y = s.face; place(s); }
+export function first(s, it) { const q = Q[it.id], i = q ? q.indexOf(s) : -1; if (i > 0) { q.splice(i, 1); q.unshift(s); shuffle(it); } [s.x, s.z] = slot(it, 0); s.route = []; s.st = 'line'; s.face = it.r * PI / 2 + PI; s.m.rotation.y = s.face; s.vs = 0; place(s); }
 export const onward = s => { s.stay = 0; if (!s.home && !s.dead) decide(s); };
-function shuffle(it) { (Q[it.id] || []).forEach((s, n) => { if (s.slot === n) return; s.slot = n; const to = slot(it, n); if (s.st === 'line' || s.st === 'till') { const st = s.st; s.route = [to]; s.st = 'walk'; s.then = () => { s.st = st; s.face = it.r * PI / 2 + PI; /* face the counter again after moving up */ }; } else if (s.route.length) s.route[s.route.length - 1] = to; }); }
+function shuffle(it) { (Q[it.id] || []).forEach((s, n, q) => { s.slot = n; const v = seen(q, s); if (s.vs === v) return; s.vs = v; const to = slot(it, v); if (s.st === 'line' || s.st === 'till') { const st = s.st; s.route = [to]; s.st = 'walk'; s.then = () => { s.st = st; s.face = it.r * PI / 2 + PI; /* face the counter again after moving up */ }; } else if (s.route.length) s.route[s.route.length - 1] = to; }); }
 // While a card is open the day waits, but people do not freeze (soft): they walk, sit and look around. Only soft.n more sales are made by the team
 export function tick(dt, clock, soft) {
-  const max = Math.min(sim.crowd(P), [26, 20, 14, 9][quality.tier]); next -= dt; if (P.gate && next < 0 && (hand(P) ? list.filter(s => !s.home && !s.v?.done).length < 3 : list.length < max)) { next = hand(P) ? 1.6 : sim.gap(P) * (.7 + R() * .6); come(); }
-  for (const it of sim.stalls(P)) { const q = Q[it.id], s = q?.[0], w = sim.pace(P, it); if (!s || s.st !== 'line') { it.t = 0; continue; } if (s.v || hook.desk?.(it)) continue; if (!holds(it, s.want[0])) { decide(s); continue; } if (!w) continue; if (soft && !(soft.n > 0)) continue; if (s.offer && s.hold > 0) { s.hold -= dt; continue; } if (s.offer) s.offer = null; it.t = (it.t || 0) + dt; if (it.t >= w) { serve(s, it); if (soft) soft.n--; } }
+  const max = Math.min(sim.crowd(P), 26); next -= dt; if (P.gate && next < 0 && (hand(P) ? list.filter(s => !s.home && !s.v?.done).length < 3 : list.length < max)) { next = hand(P) ? 1.6 : sim.gap(P) * (.7 + R() * .6); come(); }
+  for (const it of sim.stalls(P)) { const q = Q[it.id], s = q?.[0], w = sim.pace(P, it); if (q && q.some(x => x.ghost) && (sim.seller(P, it) === 'me' || !w || hook.desk?.(it))) { q.forEach(reveal); shuffle(it); } /* whoever the player serves is always there to see */ if (!s || s.st !== 'line') { it.t = 0; continue; } if (s.v || hook.desk?.(it)) continue; if (!holds(it, s.want[0])) { decide(s); continue; } if (!w) continue; if (soft && !(soft.n > 0)) continue; if (s.offer && s.hold > 0) { s.hold -= dt; continue; } if (s.offer) s.offer = null; it.t = (it.t || 0) + dt; if (it.t >= w) { serve(s, it); if (soft) soft.n--; } }
   const wet = raining(P), sun = sky(P) === 'hot' && P.min > 540 && P.min < 960, z1 = size().z1;
   for (let i = list.length; i--;) {
     const s = list[i]; if (s.dead) { gone(s); list.splice(i, 1); continue; }
-    if (s.st === 'walk' && !dt) ; else if (s.st === 'walk') { const to = s.route[0]; if (!to) { s.then(s); continue; } const dx = to[0] - s.x, dz = to[1] - s.z, d = Math.hypot(dx, dz), m = s.sp * dt; if (d <= m) { s.x = to[0]; s.z = to[1]; s.route.shift(); if (!s.route.length) { s.m.position.y = 0; s.m.rotation.z = 0; s.then(s); } } else { s.x += dx / d * m; s.z += dz / d * m; s.face = Math.atan2(dx, dz); stepping(s.m, clock, s.n); } }
+    if (s.st === 'walk' && !dt) ; else if (s.st === 'walk') { const to = s.route[0]; if (!to) { s.then(s); continue; } const dx = to[0] - s.x, dz = to[1] - s.z, d = Math.hypot(dx, dz), m = s.sp * dt; if (d <= m) { s.x = to[0]; s.z = to[1]; s.route.shift(); if (!s.route.length) { s.m.position.y = 0; s.m.rotation.z = 0; s.then(s); } } else { s.x += dx / d * m; s.z += dz / d * m; s.face = Math.atan2(dx, dz); if (!s.ghost) stepping(s.m, clock, s.n); } }
     else if (s.st === 'line') { if (!soft && !hook.desk?.(P.items.find(x => x.id === s.stall))) s.wait += dt; if (!s.v && s.wait > 45 && !s.offer) { s.want = []; feel(s, 'wait', .6); const it = P.items.find(x => x.id === s.stall); decide(s); if (it) shuffle(it); } }
     else if (s.st === 'pick') { if (!(soft && !soft.sell) && (s.seatT -= dt) < 0) grab(s); }
     else if (s.st === 'sit') { s.m.position.y = .34; s.seatT -= dt; if (s.seatT < 0) { s.seat = null; s.m.position.y = 0; leave(s); } }
     else if (s.st === 'till') { if (!s.slot && !(soft && !soft.sell) && (s.seatT -= dt) < 0) { const it = P.items.find(x => x.id === s.stall); hook.paid?.(s, settle(s)); feel(s, 'paid', .5); drop(s); if (it) shuffle(it); leave(s); } }
     else if (s.st === 'park') { s.seatT -= dt; if (s.seatT < 0) { s.park = undefined; s.route = [[6.2, 11.2], [4.4, 10.3], [4.4, 6.8], [s.n % 2 ? 16 : -8, 6.8]]; s.st = 'walk'; s.then = () => { s.dead = 1; }; } }
+    if (s.ghost) continue;
     cover(s.m, s.st !== 'sit' && (wet || sun && s.n % 4 === 2 && s.st === 'walk') && !(P.hl && s.z <= z1 + .3), dt, s.n);
     if (s.p && (s.look2 = (s.look2 ?? 4) - dt) < 0) { s.look2 = 3 + R() * 5; const [e, m] = s.st === 'line' && s.wait > 25 ? ['shy', 'flat'] : [['open', 'smile'], ['happy', 'smile'], ['wink', 'grin'], ['open', 'smile'], ['happy', 'grin']][R() * 5 | 0]; if (!hook.desk?.(P.items.find(x => x.id === s.stall)) || s.st !== 'line') s.p.face(e, m); }
     if (s.cart) s.cart.visible = !(s.st === 'line' && hook.desk?.(P.items.find(x => x.id === s.stall))) && s.z < size().z1 - .5 && s.st !== 'sit' && !s.seat;
     place(s); let r = s.face ?? PI; if (!calm && (s.st !== 'walk' || !dt)) { const q = clock * .9 + s.n * 2.3, near = s.st === 'line' && !s.slot && hook.desk?.(P.items.find(x => x.id === s.stall)); r += Math.sin(q * .55) * (near ? .06 : .3); s.m.rotation.z = Math.sin(q * 1.9) * .026; if (!s.p && s.st !== 'sit') s.m.position.y = Math.max(0, Math.sin(q * 2.1)) * .022; } const d = Math.atan2(Math.sin(r - s.m.rotation.y), Math.cos(r - s.m.rotation.y)); s.m.rotation.y += d * Math.min(1, dt * 8);
   }
 }
+// Somebody walks through the gate, in or out. The gate opens for them, also when the market takes no new customers
+const cross = (x, z, home) => { const z1 = size().z1, a = Math.abs(x - GATE * 2); return home ? a < 4.5 && z > z1 - 4.5 && z < z1 + 1.15 : z > z1 ? a < 4.5 && z < z1 + 2.2 : a < 1.6 && z > z1 - 1.3; };
+export const atGate = () => list.some(s => !s.ghost && s.st === 'walk' && s.park === undefined && cross(s.x, s.z, s.home));
+export const near = cross;

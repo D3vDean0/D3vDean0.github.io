@@ -20,7 +20,7 @@ const crateB = (k, rich) => b => { const ice = FISH.includes(k), W2 = '#E3AE74';
   plate(b, .86, .6, ice ? '#DDF6FA' : C.straw, [0, .4, 0], [-PI / 2, 0, 0]);
   if (!rich || ice) for (const x of rich ? [-.3, .32] : [-.24, .05, .3]) bead(b, ice ? .15 : .17, ice ? '#7fa9c9' : COL[k] || C.coral, [x, .48, x > 0 && x < .1 ? .08 : -.03], ice ? [.7, .6, 1.7] : [1, .9, 1]);
 };
-const bank = {}, geo = (k, fn) => bank[k + K.isRich()] ||= fn();
+const bank = {}, geo = (k, fn) => bank[k + K.level()] ||= fn();
 export const truck = () => geo('truck', () => mesh(body)).clone();
 export function crate(k) { const rich = K.isRich(), g = new T.Group(); g.add(geo('c' + k, () => mesh(crateB(k, rich))).clone()); if (rich) { const fish = FISH.slice(0, 3).includes(k), good = geo('g' + k, () => one(k)); for (const x of fish ? [0] : [-.25, .22]) { const o = good.clone(); o.position.set(fish ? 0 : x, .4, fish ? x * .8 : 0); o.scale.setScalar(fish ? 1.05 : .82); o.rotation.y = fish ? 0 : x; g.add(o); } } return g; }
 export const tris = o => { let n = 0; o.traverse(m => { if (m.isMesh) n += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; }); return Math.round(n); };

@@ -36,14 +36,14 @@ const MAKE = {
 // The kit throws away faces near the ground and presses points above it, so things are made a little higher and then lowered
 const LIFT = 1, made = {};
 function thing(k) {
-  const id = k + (hq() ? 'r' : ''); if (made[id]) return made[id]; const g = new T.Group(), L = new K.Bag(), up = new T.Matrix4().makeTranslation(0, LIFT, 0); L.S = [up]; g.add(mesh(b => { b.S = [up.clone()]; MAKE[k](b, L); })); if (L.P.length) { const m = new T.Mesh(L.geo(), glowM); m.frustumCulled = false; g.add(m); } g.position.y = -LIFT; return made[id] = g;
+  const id = k + ['', 'm', 'r'][K.level()]; if (made[id]) return made[id]; const g = new T.Group(), L = new K.Bag(), up = new T.Matrix4().makeTranslation(0, LIFT, 0); L.S = [up]; g.add(mesh(b => { b.S = [up.clone()]; MAKE[k](b, L); })); if (L.P.length) { const m = new T.Mesh(L.geo(), glowM); m.frustumCulled = false; g.add(m); } g.position.y = -LIFT; return made[id] = g;
 }
 let on = {};
 export function draw(P) { const f = P.vil?.fix || {}; for (const k in MAKE) { const g = P.areas?.village && f[k] ? thing(k) : null; if (on[k] !== g) { on[k]?.removeFromParent(); on[k] = g; } if (g && g.parent !== root) root.add(g); } town(f); return on; }
 export const tris = () => Object.fromEntries(Object.entries(on).filter(x => x[1]).map(([k, g]) => [k, g.children.reduce((s, m) => s + m.geometry.attributes.position.count / 3, 0)]));
 // ---- things that are only there while you are in the village
 const tube = (b, p, q, r = .06, c = C.coral) => { const A = new T.Vector3(...p), B = new T.Vector3(...q), d = B.clone().sub(A), e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize())); b.add(new T.CylinderGeometry(r, r, d.length(), hq() ? 10 : 6), c, A.add(B).multiplyScalar(.5).toArray(), [e.x, e.y, e.z]); };
-const bank = {}, keep = (k, fn) => { const o = bank[k + hq()] ||= fn(); return o; };
+const bank = {}, keep = (k, fn) => { const o = bank[k + K.level()] ||= fn(); return o; };
 export const bike = () => keep('bike', () => { const g = new T.Group(), q = hq(), W = mesh(b => { b.add(new T.TorusGeometry(.5, .085, q ? 10 : 5, q ? 28 : 14), C.ink, [0, 1, 0], [0, PI / 2, 0]); for (let i = 0; i < 4; i++) box(b, .03, .84, .03, .01, C.cream, [0, 1, 0], [i * PI / 4, 0, 0]); });
   g.add(mesh(b => { for (const z of [-.95, .95]) b.add(new T.TorusGeometry(.6, .055, 5, q ? 18 : 8, PI * .8), C.coral, [0, .6, z], [0, PI / 2, PI * .1]); tube(b, [0, .58, -.95], [0, .55, -.1]); tube(b, [0, .55, -.1], [0, 1.1, -.35]); tube(b, [0, .58, -.95], [0, 1.05, -.35]); tube(b, [0, .55, -.1], [0, 1.15, .68]); tube(b, [0, 1.02, -.33], [0, 1.12, .66]); tube(b, [0, .58, .95], [0, 1.5, .62], .055); tube(b, [-.42, 1.56, .5], [.42, 1.56, .5], .045, C.wood2); for (const s of [-1, 1]) bead(b, .075, C.ink, [s * .44, 1.56, .5], [1.5, 1, 1]); box(b, .34, .13, .5, .06, C.wood2, [0, 1.14, -.4]); box(b, .62, .06, .6, .03, C.wood, [0, 1.1, 1.16]); bead(b, .1, C.butter, [0, 1.3, .78]); }));
   g.wheels = [-.95, .95].map(z => { const a = new T.Group(), m = z < 0 ? W : W.clone(); a.position.set(0, .58, z); m.position.y = -1; a.add(m); g.add(a); return a; }); return g; });

@@ -1,7 +1,7 @@
 // What the palengke you build looks like: the land, the stalls, everything you can place, and the pictures on the cards.
 import * as T from '../core/three.js';
 import { bake, clay, wet, glow, sign } from '../core/bag.js';
-import { scene, photo, quality, haze, cam } from '../core/stage.js';
+import { scene, photo, quality, haze, cam, every } from '../core/stage.js';
 import { fishMesh } from '../world/fish.js';
 import { island } from './island.js';
 import { build as buildResto } from './resto3d.js';
@@ -13,7 +13,7 @@ export const { outside, isOut, look, traffic, PARKING, PARK, extra, cake } = hal
 let fest = null, fk = '', worn = SY.on({});
 // The chosen floor, walls, signs and decor. Gives back 1 when the counters need new signs
 export function dress(P) { const w = SY.on(P), was = worn; worn = w; hall.dress(w); GL.wearFloor(w.floor === SY.first('floor') ? null : SY.STYLE.floor.o[w.floor]); if (w.sign !== was.sign) for (const k in pics) delete pics[k]; if (ground?.hall && w.wall !== was.wall) { const o = ground.hall; o.removeFromParent(); o.traverse(m => m.isMesh && m.geometry.dispose()); ground.add(ground.hall = hall.hall(ground.size, GATE * 2)); } return w.sign !== was.sign; }
-export function festive(kind, bday) { const k = (kind || '') + (bday ? '+' : '') + K.isRich() + (indoor ? 1 : 0) + worn.decor; if (k === fk) return; fk = k; if (fest) { fest.removeFromParent(); fest.traverse(o => o.isMesh && o.geometry.dispose()); fest = null; } if (indoor && (kind || bday || worn.decor !== 'none')) { fest = hall.festoon(kind, bday, ground.size, GATE * 2); root.add(fest); } }
+export function festive(kind, bday) { const k = (kind || '') + (bday ? '+' : '') + K.level() + (indoor ? 1 : 0) + worn.decor; if (k === fk) return; fk = k; if (fest) { fest.removeFromParent(); fest.traverse(o => o.isMesh && o.geometry.dispose()); fest = null; } if (indoor && (kind || bday || worn.decor !== 'none')) { fest = hall.festoon(kind, bday, ground.size, GATE * 2); root.add(fest); } }
 export const partyless = on => { if (fest) fest.visible = !on; if (ground?.sh) ground.sh.visible = !on; }; // flags and balloons step aside while people talk
 import * as K from '../toy/kit.js';
 export { drift, graze, clear, SPOT, height, aside } from './island.js';
@@ -49,9 +49,10 @@ const MAKE = {
 };
 // Pieces from the new kit, stretched to the squares they stand on
 const KITS = { isda: ['stallFish', 1.75, 1.45], rekado: ['stallRekado', 1.75, 1.45], gulay: ['stallGulay', 1.75, 1.45], table: ['table', 1.42, 1.42], bench: ['bench', .95, .95], plant: ['planter', 1.25, 1.25], tree: ['tree', 1, 1.05], lamp: ['lamp', 1.35, 1.35] };
-export const rich = () => { const r = quality.tier < 2; if (r === K.isRich()) return 0; K.rich(r); for (const k in pics) delete pics[k]; return 1; };
+const want = () => [2, 1, 0, 0][quality.tier]; export const stale = () => want() !== K.level();
+export const rich = () => { const r = want(); if (r === K.level()) return 0; K.rich(r); for (const k in pics) delete pics[k]; return 1; };
 const calm = {}; let indoor = 0; export const inHall = () => indoor;
-export function make(k) { if (indoor && k === 'table' || hall.fixed(k)) return hall.fix(k); if (hall.has(k) && (indoor || !KITS[k])) return hall.counter(k); if (KITS[k]) { const [n, s, h] = KITS[k], g = new T.Group(), m = K.piece(n); if (/^stall/.test(n)) m.geometry = calm[n + K.isRich()] ||= GL.soft({ geometry: m.geometry.clone() }).geometry; m.scale.set(s, h, s); g.add(m); return g; } const list = geo[k] ||= MAKE[k](), g = new T.Group(); for (const m of list) g.add(m.clone()); return g; }
+export function make(k) { if (indoor && k === 'table' || hall.fixed(k)) return hall.fix(k); if (hall.has(k) && (indoor || !KITS[k])) return hall.counter(k); if (KITS[k]) { const [n, s, h] = KITS[k], g = new T.Group(), m = K.piece(n); if (/^stall/.test(n)) m.geometry = calm[n + K.level()] ||= GL.soft({ geometry: m.geometry.clone() }).geometry; m.scale.set(s, h, s); g.add(m); return g; } const list = geo[k] ||= MAKE[k](), g = new T.Group(); for (const m of list) g.add(m.clone()); return g; }
 export function put(m, it) { const [x, z] = mid(it); m.position.set(x, 0, z); m.rotation.y = it.r * PI / 2; return m; }
 const PHOTO = { bilao: [2.4, .5], isda: [5, 1.6], rekado: [5, 1.6], gulay: [5, 1.6], prutas: [5, 1.6], karinderya: [5, 1.6], kahera: [4.6, 1.5], table: [4, 1.4], bench: [2.2, .5], plant: [1.7, .5], tree: [3.8, 1.5], lamp: [3.6, 1.5], parol: [3.9, 1.7], path: [2.6, 0], shelf: [4.6, 1.2], shelf2: [4.6, 1.2], fridge: [4.8, 1.6], tank: [4.2, 1.1], trolley: [3.4, .6], pillar: [4.6, 1.9], palm: [3.4, 1.35], fan: [3, 1.2] };
 const pics = {}; export const pic = k => pics[k] ||= photo(make(k), { w: PHOTO[k][0], at: [0, PHOTO[k][1], 0], az: -.4, el: k === 'path' ? 1 : .3 });
@@ -84,14 +85,18 @@ let deep; export function under(on) { deep ||= new T.Mesh(new T.PlaneGeometry(24
 export const under2 = l => ground?.sh?.lay(l), steps = l => ground?.sp?.lay(l);
 export const group = () => new T.Group();
 export const size = () => ground.size;
-export const doors = k => { gate[0].rotation.y = k * 1.7; gate[1].rotation.y = PI - k * 1.7; };
+let ajar = 0; export const doors = (k = ajar) => { ajar = k; const e = k * k * (3 - 2 * k); gate[0].rotation.y = e * 1.7; gate[1].rotation.y = PI - e * 1.7; };
+// Called for every picture: the gate swings to open or closed, whoever needs it
+export const swing = (open, dt) => { const k = open ? Math.min(1, ajar + dt * 2.2) : Math.max(0, ajar - dt * 1.6); if (k !== ajar) doors(k); };
 // ---- squares shown while building
 const flat = new T.InstancedMesh(new T.BoxGeometry(1.8, .05, 1.8), new T.MeshBasicMaterial({ transparent: true, opacity: .62 }), 160); flat.frustumCulled = false; flat.visible = false; root.add(flat);
 export function squares(list) { flat.visible = !!list; if (!list) return; const o = new T.Object3D(), c = new T.Color(); flat.count = Math.min(160, list.length); list.forEach(([i, k, col], n) => { if (n > 159) return; o.position.set(i * 2, .05 + (col === 1 ? 0 : .03), k * 2); o.updateMatrix(); flat.setMatrixAt(n, o.matrix); flat.setColorAt(n, c.set(['#58c46e', '#cdeebb', '#f08a78', '#ffe08a'][col])); }); flat.instanceMatrix.needsUpdate = true; if (flat.instanceColor) flat.instanceColor.needsUpdate = true; }
-export const isRich = K.isRich;
+export const isRich = K.isRich, level = K.level;
 export const bend = d => { K.U.d0.value = d + 20; };
 export const tagpi = () => { const c = cat(); return c; };
 let kept = null;
 export function sunny(on) { haze.k = on ? 5 : 1; cam.far = on ? 260 : 90; cam.updateProjectionMatrix(); // the shadow has to cover the whole market
   scene.traverse(o => { if (!o.isDirectionalLight) return; const c = o.shadow.camera; kept ||= { left: c.left, right: c.right, top: c.top, bottom: c.bottom, far: c.far, n: o.shadow.mapSize.x }; const r = on ? 22 : 0; Object.assign(c, on ? { left: -r, right: r, top: r, bottom: -r, near: -30, far: 70 } : { left: kept.left, right: kept.right, top: kept.top, bottom: kept.bottom, near: 1, far: kept.far }); const n = on ? 2048 : kept.n; if (o.shadow.mapSize.x !== n) { o.shadow.mapSize.set(n, n); o.shadow.map?.dispose(); o.shadow.map = null; } o.shadow.normalBias = on ? .06 : .035; c.updateProjectionMatrix(); });
 }
+
+every(() => K.lod(cam.position));

@@ -36,14 +36,15 @@ export class Bag {
     }
     g.dispose(); return this;
   }
-  ball(r, col, p, s, ro, q = 12) { if (this.far) q = Math.max(6, q - 4); return this.add(new T.SphereGeometry(r, q, Math.max(5, Math.round(q * .65))), col, p, ro, s); }
-  dome(r, th, col, p, ro, s, q = 18) { return this.add(new T.SphereGeometry(r, q, 8, 0, PI * 2, 0, th), col, p, ro, s); }
-  tube(a, b, h, col, p, ro, s, q = 14) { return this.add(new T.CylinderGeometry(a, b, h, q), col, p, ro, s); }
+  few(q, low = 5) { return this.far > 1 ? Math.max(low, Math.round(q * .5)) : q; } // corners left when someone stands far away
+  ball(r, col, p, s, ro, q = 12) { if (this.far) q = this.far > 1 ? Math.max(5, Math.round(q * .5)) : Math.max(6, q - 4); return this.add(new T.SphereGeometry(r, q, Math.max(5, Math.round(q * .65))), col, p, ro, s); }
+  dome(r, th, col, p, ro, s, q = 18) { return this.add(new T.SphereGeometry(r, this.few(q, 8), this.few(8, 4), 0, PI * 2, 0, th), col, p, ro, s); }
+  tube(a, b, h, col, p, ro, s, q = 14) { return this.add(new T.CylinderGeometry(a, b, h, this.few(q, 6)), col, p, ro, s); }
   cone(r, h, q, col, p, ro, s) { return this.add(new T.ConeGeometry(r, h, q), col, p, ro, s); }
-  pill(r, l, col, p, ro, s) { return this.add(new T.CapsuleGeometry(r, l, 3, 8), col, p, ro, s); }
-  ring(R, r, col, p, ro, s, arc = PI * 2, q = 18) { return this.add(new T.TorusGeometry(R, r, 6, q, arc), col, p, ro, s); }
+  pill(r, l, col, p, ro, s) { return this.add(new T.CapsuleGeometry(r, l, this.few(3, 2), this.few(8, 5)), col, p, ro, s); }
+  ring(R, r, col, p, ro, s, arc = PI * 2, q = 18) { return this.add(new T.TorusGeometry(R, r, this.few(6, 4), this.few(q, 6), arc), col, p, ro, s); }
   box(w, h, d, r, col, p, ro) { return this.add(roundBox(w, h, d, r, this.far ? 2 : 3), col, p, ro); }
-  lathe(pts, col, p, ro, s, q = 16) { return this.add(new T.LatheGeometry(pts.map(v => new T.Vector2(...v)), q), col, p, ro, s); }
+  lathe(pts, col, p, ro, s, q = 16) { return this.add(new T.LatheGeometry(pts.map(v => new T.Vector2(...v)), this.few(q, 8)), col, p, ro, s); }
   pipe(pts, r, col, q = 10) { return this.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v => new T.Vector3(...v))), q, r, 6), col); }
   shape(pts, d, col, p, ro, s, curved) {
     const sh = new T.Shape();

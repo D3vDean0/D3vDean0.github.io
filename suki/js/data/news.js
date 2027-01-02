@@ -1,7 +1,12 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 20;
+export const VERSION = 21;
 export const NEWS = [
+  { v: 21, d: ['January 2, 2027', 'January 2, 2027'], t: ['Smoother on more phones', 'Mas swabe sa mas maraming phone'], l: [
+    ['The game now finds the graphics that fit your phone. There is a new Medium setting in the menu too.', 'Hinahanap na ng laro ang graphics na bagay sa phone mo. May bagong “Sakto” na setting din sa menu.'],
+    ['Slower phones show fewer shoppers at once. You sell and earn the same.', 'Mas kaunti ang nakikitang mamimili sa mas mabagal na phone. Pareho pa rin ang benta at kita mo.'],
+    ['Your level is back beside your money, with a bar that fills up to the next one.', 'Nasa tabi na ulit ng pera mo ang level mo, may guhit na napupuno hanggang sa susunod.'],
+    ['When the market is closed, the gate still opens for customers on their way home.', 'Kahit sarado na ang palengke, bumubukas pa rin ang gate para sa mga pauwi.']] },
   { v: 20, d: ['January 1, 2027', 'January 1, 2027'], t: ['Face to face', 'Harap-harapan'], l: [
     ['When someone asks for a discount, wants to chat or has a story, they now stand right in front of you.', 'Kapag may tumatawad, nakikipagkuwentuhan o may kuwento, nasa harap mo na siya.'],
     ['Your sellers stand behind the counter, not inside it, and a small step helps you see their faces.', 'Nasa likod na ng counter ang mga tindero mo, hindi na sa loob nito, at may tuntungan sila para kita ang mukha.'],

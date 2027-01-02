@@ -1,7 +1,7 @@
 // Chibi people: big heads, small bodies. Each one is a few baked meshes so faces and arms can move.
 import * as T from '../core/three.js';
 import { Bag, bake, clay, glow } from '../core/bag.js';
-import { every, tween, wait, calm, quality } from '../core/stage.js';
+import { cam, every, tween, wait, calm, quality } from '../core/stage.js';
 import { maker } from './folk.js';
 import { PEOPLE } from './looks.js';
 const PI = Math.PI;
@@ -57,16 +57,20 @@ export const toque = () => bake(b => { b.tube(.3, .28, .16, '#fff', [0, 0, 0]); 
 const bank = {};
 const geo = (k, fn) => bank[k] ||= (() => { const b = new Bag(); fn(b); return b.geo(); })();
 // When the graphics get lighter or richer, everyone who stands there changes too
-const live = new Set(), isFar = () => quality.tier > 1 ? 1 : 0; let was = 0; quality.on.push(() => { if (was === isFar()) return; was = isFar(); for (const f of live) f(was); });
+const live = new Set(), isFar = () => quality.tier > 1 ? 1 : 0; let was = 0; const shady = new Set(); quality.on.push(() => { for (const f of shady) f(); if (was === isFar()) return; was = isFar(); for (const f of live) f(was); });
 export function person(id) {
   const me = id; if (man && CAST[id + 'M']) id += 'M';
-  const s = CAST[id], g = new T.Group(), parts = []; let far = isFar(), D = draw(id, far); const inn = new T.Group(), H = new T.Group(), part = (k, fn) => geo(id + (far ? '~' : '.') + k, b => { b.far = far; fn(b); }), m = (k, fn, par, cast) => { const o = new T.Mesh(part(k, fn), clay); parts.push([o, k, fn]); o.castShadow = !!cast; par.add(o); return o; };
+  const s = CAST[id], g = new T.Group(), parts = []; let far = isFar(), D = draw(id, far); const inn = new T.Group(), H = new T.Group(), part = (k, fn) => geo(id + (far ? '~' : '.') + k, b => { b.far = far; fn(b); }), m = (k, fn, par, cast) => { const o = new T.Mesh(part(k, fn), clay); parts.push([o, k, fn]); o.own = 1; o.cast = !!cast; o.castShadow = o.cast && !quality.tier; par.add(o); return o; };
   g.scale.setScalar(1.42 * (s.size || 1)); g.add(inn); m('b', b => D.torso(b), inn, true).receiveShadow = true;
   H.position.y = D.nk; inn.add(H); m('h', b => D.head(b), H, true);
-  const refit = v => { far = v; D = draw(id, far); for (const [o, k, fn] of parts) { const q = part(k, fn); for (const c of o.children) if (c.isLine2) c.geometry = q; o.geometry = q; } }; live.add(refit);
+  const refit = v => { far = v; D = draw(id, far); for (const [o, k, fn] of parts) { const q = part(k, fn); for (const c of o.children) if (c.isLine2) c.geometry = q; o.geometry = q; } }; live.add(refit); const shadow = () => { for (const [o] of parts) o.castShadow = o.cast && !quality.tier; }; shady.add(shadow);
   // Each face is made the first time it is needed
   const E = {}, M = {}, eyeOf = k => E[k] ||= m('e' + k, b => D.eyes(b, k), H), mouthOf = k => M[k] ||= m('m' + k, b => D.mouth(b, k), H), only = (L, k, of) => { of(k); for (const q in L) L[q].visible = q === k; };
   const arm = x => { const a = new T.Group(); a.position.set(x * D.armAt[0], D.armAt[1], D.armAt[2]); m('a' + x, b => b.at([0, 0, 0], null, [x, 1, 1], () => D.arm(b)), a, true); a.rotation.z = x * .42; inn.add(a); return a; };
+  // Below the best setting, someone who stands far away and only waits is drawn as one piece. Close by, or with busy hands, the parts are back
+  let one = null, solid = 0; const where = new T.Vector3(), plain = (a, x) => a.children.every(c => c.own) && !a.rotation.x && !a.rotation.y && Math.abs(a.rotation.z - x * .42) < .02;
+  const whole = () => { if (!quality.tier || p.talk || !H.children.every(c => c.own) || Math.abs(H.rotation.x) + Math.abs(H.rotation.y) > .02 || !plain(p.armL, -1) || !plain(p.armR, 1)) return 0; return where.setFromMatrixPosition(g.matrixWorld).distanceToSquared(cam.position) > (solid ? 121 : 144); };
+  const gather = () => { const v = whole() ? 1 : 0; if (v === solid) return; solid = v; if (v && !one) { one = new T.Mesh(geo(id + '#', b => figure(b, id, 2)), clay); one.own = 1; one.receiveShadow = true; inn.add(one); } one.visible = !!v; for (const o of [inn.children.find(c => c === parts[0][0]), H, p.armL, p.armR]) o.visible = !v; };
   const p = { id: me, g, inn, head: H, armL: arm(-1), armR: arm(1), seed: Math.random() * 9, talk: 0, eye: 'open', mouth: 'smile', pitch: s.pitch };
   p.face = (e = 'open', mo = 'smile') => { p.eye = e; p.mouth = mo; only(E, e, eyeOf); only(M, mo, mouthOf); }; p.face();
   p.blink = on => { if (p.eye === 'open') only(E, on ? 'happy' : 'open', eyeOf); };
@@ -75,11 +79,11 @@ export function person(id) {
   p.jump = async (h = .22) => { await tween(inn.position, { y: h }, 150, 'out'); await tween(inn.position, { y: 0 }, 170, 'in'); };
   let next = 1 + Math.random() * 3;
   const stop = every((dt, t) => {
-    if (!g.visible) return; const q = t * 2.2 + p.seed; if (!calm) { inn.scale.set(1 - Math.sin(q) * .008, 1 + Math.sin(q) * .018, 1 - Math.sin(q) * .008); H.rotation.z = Math.sin(q * .43) * .035 + (p.talk ? Math.sin(t * 9) * .03 : 0); }
+    if (!g.visible) return; gather(); const q = t * 2.2 + p.seed; if (!calm) { inn.scale.set(1 - Math.sin(q) * .008, 1 + Math.sin(q) * .018, 1 - Math.sin(q) * .008); H.rotation.z = Math.sin(q * .43) * .035 + (p.talk ? Math.sin(t * 9) * .03 : 0); }
     if (p.talk) p.flap(Math.sin(t * 17) > 0);
     next -= dt; if (next < 0) { p.blink(true); if (next < -.13) { p.blink(false); next = 2 + Math.random() * 3; } }
   });
-  p.off = () => { stop(); live.delete(refit); };
+  p.off = () => { stop(); live.delete(refit); shady.delete(shadow); };
   p.say = on => { p.talk = on; if (!on) p.flap(false); };
   p.walk = async (to, ms = 1100) => { const a = { k: 0 }, f = g.position.clone(), side = to.x - f.x; const ry = g.rotation.y; await tween(g.rotation, { y: Math.abs(side) > .3 ? Math.sign(side) * 1.25 : ry }, 160); await tween(a, { k: 1 }, ms, 'io', () => { g.position.lerpVectors(f, to, a.k); inn.position.y = Math.abs(Math.sin(a.k * PI * ms / 210)) * .06; inn.rotation.z = Math.sin(a.k * PI * ms / 210) * .05; }); inn.position.y = inn.rotation.z = 0; };
   p.hold = (m, q, r) => { m.position.set(...q.map(v => v / 1.42)); m.scale.multiplyScalar(1 / 1.42); if (r) m.rotation.set(...r); p.inn.add(m); return m; };
@@ -87,7 +91,8 @@ export function person(id) {
   return p;
 }
 // A passer-by for the background: one mesh, no moving parts
-export function passer(id) { const D = draw(id, 1); return bake(b => { b.far = 1; D.torso(b); b.at([0, D.nk, 0], null, null, () => { D.head(b); D.eyes(b, 'open'); D.mouth(b, 'smile'); }); for (const x of [-1, 1]) b.at([x * D.armAt[0], D.armAt[1], 0], [0, 0, x * .38], [x, 1, 1], () => D.arm(b)); b.box(.24, .22, .14, .05, '#f3dca6', [D.armAt[0] + .15, .17, .02]); }, clay, false, false); }
+const figure = (b, id, far) => { const D = draw(id, far); b.far = far; D.torso(b); b.at([0, D.nk, 0], null, null, () => { D.head(b); D.eyes(b, 'open'); D.mouth(b, 'smile'); }); for (const x of [-1, 1]) b.at([x * D.armAt[0], D.armAt[1], 0], [0, 0, x * .38], [x, 1, 1], () => D.arm(b)); return D; };
+export function passer(id, far = 1) { return bake(b => { const D = figure(b, id, far); b.box(.24, .22, .14, .05, '#f3dca6', [D.armAt[0] + .15, .17, .02]); }, clay, false, false); }
 
 // Tagpi, the market cat: cream with orange and brown patches
 export function cat() {
