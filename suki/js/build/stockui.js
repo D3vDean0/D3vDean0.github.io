@@ -11,6 +11,8 @@ import * as h from './hand.js';
 import * as hand from './handui.js';
 import * as boss from './bossui.js';
 import * as sim from './sim.js';
+import * as KD from './kinds.js';
+import * as kui from './kindsui.js';
 import * as truck from './truck.js';
 import { i as pc } from './icons.js';
 export const KT = {
@@ -64,6 +66,7 @@ function stock() {
   const l = rows(), e0 = early(), once = byHand() && !e0, any = l.some(s => s.goods.some(low)), smart = !byHand() && (P.hl ? 'mgr' : P.crew.includes('ador') ? 'ador' : '');
   const e = frame(BOX, T('stock'), 0, `${news()}<div class="skG n${Math.min(4, l.length)}">${l.map(s => `<section style="--c:${WHO[s.k][2]}"><header>${face(WHO[s.k][0])}<span><h3>${t(sim.def(s.items[0]).n)}</h3><small>${c.name(WHO[s.k][0])} · ${cnt(s.n)}/${s.m}</small></span>${once ? '' : `<button class="btn cream" data-o="${s.k}">${T('order')}</button>`}</header>${s.goods.map(r => { const m = mark(r); return `<div class="skR ${m}"><img alt="" src="${gp(r.g)}"><div><p><b>${cap1(gn(r.g))}</b>${m ? `<em>${T(m === 'lw' ? 'low' : m)}</em>` : r.way ? `<em class="way">${T('way', { n: r.way })}</em>` : ''}</p><div><i><u style="width:${Math.min(100, r.n / r.par * 100)}%"></u></i><span>${byHand() ? T('kg', { n: kg(r.n) }) : r.n}</span></div></div></div>`; }).join('')}</section>`).join('')}</div>`,
     `<button class="btn cream" id="skP">${T(byHand() ? 'pricesH' : 'prices')}</button>${once ? `<span>${T('once')}</span>` : `${smart ? `<button class="btn cream" id="skA">${smart === 'ador' ? face('ador') : ''}${T(smart)}</button>` : ''}${e0 && before() ? `<button class="btn cream" id="skS">${T('same')}</button>` : ''}${any ? `<button class="btn mango" id="skO">${T('fill')}</button>` : e0 ? `<button class="btn mango" id="skO">${T('openM')}</button>` : `<button class="btn mango" disabled>${T('full')}</button>`}`}`, 'skS');
+  const kd = !byHand() && !P.gate && sim.stalls(P).find(i => KD.canPick(P, i)); if (kd) { e.querySelector('.skH h2').insertAdjacentHTML('afterend', `<button class="btn cream skK" id="skKd">${t(KD.KT.pickS)}</button>`); $('skKd').onclick = () => { page = ''; kui.choose(kd, () => { q = {}; stock(); }); }; }
   e.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { snd('tap'); tab = b.dataset.o; order(); }); const go = f => () => { snd('paper'); f(); const s = rows().find(x => added(x)); if (s) tab = s.k; order(); };
   $('skP').onclick = () => { snd('tap'); page = ''; byHand() ? prices() : boss.plan(stock); }; if ($('skA')) $('skA').onclick = go(() => list(it => B.clever(P, it))); if ($('skS')) $('skS').onclick = go(() => list(byHand() ? k => P.fq[k] : it => B.usual(P, it))); if ($('skO')) $('skO').onclick = any ? go(fillLow) : send;
 }

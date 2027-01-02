@@ -1,3 +1,4 @@
+import { note } from './kinds.js';
 // Part 1: selling by hand. What the day brings, what each suki likes, and what a sale is worth. Nothing here draws. Text is [English, Taglish].
 // c: cost of a kilo, s: a fair price for a kilo, g: how heavy one fish is, in grams
 export const FISH = {
@@ -60,7 +61,7 @@ export const amount = (k, m, rate) => r5(FISH[k].s * rate * m.pay);
 // yes, or the price they ask for
 export function answer(P, v, m, tier) { const l = limit(P, v, m), q = TIER[tier]; if (q <= l && !(LIKE[v.id]?.haggle && tier !== 'suki')) return null; const low = Math.max(.86, Math.min(l - .08, q - .08)); return { low, mid: (low + q) / 2, ok: (low + q) / 2 <= l + .06 }; }
 // The sale. rate: the price they agreed on. peeked: you looked in your notes. o: how it went
-export function sell(P, v, k, g, m, rate, o = {}) {
+export function sell(P, v, k, g, m, rate, o = {}) { note(P, k);
   const knew = met2(P, v), mem = knew && m.right && !o.peeked && !o.wrong && !v.sp && !LIKE[v.id].big, v0 = amount(k, m, rate), tip = (mem ? 10 : 0) + (m.sakto ? 5 : 0) + (o.clean ? 10 : 0) + (o.wrap ? 5 : 0); let hearts = 0; if (v.id) { hearts = (m.right && !o.wrong ? 1 : 0) + (mem || m.heavy || o.kind ? 1 : 0) - (o.pushed ? 1 : 0); hearts = Math.max(0, Math.min(2, hearts)); }
   for (const x of g) P.fish[k].splice(P.fish[k].indexOf(x), 1); P.money += v0 + tip; P.today.sales += v0 + tip; P.today.orders++; const at = place(P).k; P.today.by[at] = (P.today.by[at] || 0) + v0; P.n.any = (P.n.any || 0) + 1; P.n[at] = (P.n[at] || 0) + 1; v.done = 1; P.h.got += v0; { const b = P.h.by[k] ||= { w: 0, v: 0 }; b.w += m.w; b.v += v0; } P.h.tips += tip; if (m.sakto) P.h.sakto++; if (mem) P.h.mem++; if (v.id && m.right) (P.know ||= {})[v.id] = 1; if (hearts) { const b = ((P.sk ||= {})[v.id] ||= { hearts: 0, knows: {}, c: 0 }); b.hearts += hearts; }
   return { v: v0, tip, hearts, mem };

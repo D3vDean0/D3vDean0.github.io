@@ -8,6 +8,7 @@ import { burst } from '../core/fx.js';
 import { FEEL, GOOD, GATE, CHATS, ITEMS } from './data.js';
 import { REST, trolley, parcel } from './hall3d.js';
 import * as sim from './sim.js';
+import { FAV, kindOf } from './kinds.js';
 import { hand, place as handAt } from './hand.js';
 import { has as holds, tooMuch } from './boss.js';
 import { root, size, outline } from './view.js';
@@ -39,6 +40,7 @@ function go(s, to, last, then) { s.route = sim.path(P, cell(s), to).slice(0, -1)
 function come() {
   const v = hand(P) ? P.h.list.find(x => !x.done && !list.some(s => s.v === x)) : null; if (hand(P) && !v) return; const inn = Object.keys(SUKI).filter(k => P.lvl >= SUKI[k] && !today.has(k) && !P.crew.includes(k)), id = v ? v.id || null : inn.length && lately > 3 && R() < .55 ? inn[R() * inn.length | 0] : null, look = id || v?.look || LOOKS.filter(k => !list.some(s => s.look === k))[R() * 6 | 0] || LOOKS[R() * LOOKS.length | 0];
   let from = R() < .5 ? -1 : 1; const z = size().z1, b = v ? { want: ['tilapia'], miss: null } : sim.basket(P), s = { v, n: seq++, look, id, x: start(GATE * 2 + from * 9, z + lane(-from), from), z: z + lane(-from), side: (R() - .5) * .8, want: b.want, miss: b.miss, got: [], wait: 0, sp: 1.55 + R() * .5, seatT: 0, said: 0, seen: 0 };
+  if (id && !v && FAV[id] && R() < .6 && sim.stalls(P).some(it => sim.def(it).goods.includes(FAV[id]))) s.want = [FAV[id], ...s.want.filter(g => kindOf(g) !== kindOf(FAV[id]))]; // what this regular loves
   if (id) { today.add(id); lately = 0; s.p = person(id); s.m = s.p.g; s.offer = v ? null : hook.tale?.(id) ? 'tale' : CHATS[id] && (R() < .5 || id === 'tonton') ? 'chat' : 'taw'; s.hold = s.offer === 'tale' ? 16 : 8; s.sp = 1.5; } else { lately++; s.m = folk(look).clone(); s.m.visible = true; s.m.position.y = 0; /* the original may be hidden in the old street */ s.m.castShadow = quality.tier < 2; }
   s.ghost = !id && !v && drawn() >= DRAWN[quality.tier] ? 1 : 0; s.due = 0; if (P.hl && !s.ghost && !id && !v && (s.n % 4 === 1 || s.want.some(g => sim.rackOf(P, g))) && list.filter(x => x.cart).length < [9, 7, 4, 2][quality.tier]) { s.cart = trolley(s.n); s.cart.scale.setScalar(.72); s.cart.position.set(0, 0, .62); s.m.add(s.cart); }
   outline(s.m); if (!s.ghost) root.add(s.m); s.route = [[GATE * 2 + s.side * .5, s.z], [GATE * 2 + s.side * .5, z - .8]]; s.then = () => { if (P.hl && !v && raining(P) && R() < .4) feel(s, 'dry', .5); decide(s); }; s.st = 'walk'; list.push(s); place(s);
@@ -77,7 +79,7 @@ function seat(s) {
 function pay(s) { const it = P.items.filter(x => sim.def(x).till).sort((a, b) => (Q[a.id]?.length || 0) - (Q[b.id]?.length || 0))[0]; if (!it || s.paid || s.v || !s.got.length || !P.crew.includes('cora')) return 0; const q = Q[it.id] ||= []; if (q.length > 3) return 0; s.paid = 1; s.stall = it.id; q.push(s); s.slot = q.length - 1; const f = sim.front(it.k, it.i, it.z, it.r); s.seatT = 1.5; go(s, f[0], slot(it, s.vs = seen(q, s)), () => { s.st = 'till'; s.face = it.r * PI / 2 + PI; }); return 1; }
 function leave(s) {
   if (pay(s)) return; if (s.due) hook.paid?.(s, settle(s)); s.home = 1; if (s.got.length) { if (s.miss) feel(s, 'none', .5, s.miss); else if (s.seen > .55) feel(s, 'pretty'); else if (s.seen < .16 && P.lvl > 1 && R() < .5) feel(s, 'plain'); else if (R() < .6) feel(s, 'fresh'); }
-  const k = new Set(s.got.map(g => Object.keys(ITEMS).find(x => x !== 'bilao' && ITEMS[x].goods?.includes(g)))); if (k.has('isda') && k.has('rekado')) P.n.mix = (P.n.mix || 0) + 1;
+  const k = new Set(s.got.map(g => kindOf(g))); if (k.has('isda') && k.has('rekado')) P.n.mix = (P.n.mix || 0) + 1;
   const z = size().z1; go(s, [GATE, sim.land(P).k1], [GATE * 2 + s.side * .5, z - .6], () => { if (P.hl > 2 && !s.v && s.got.length && R() < .45 && rest(s, z)) return; { const a = z + lane(s.n % 2 ? 1 : -1); s.route = [[GATE * 2 + s.side * .5, a], [GATE * 2 + (s.n % 2 ? 10 : -10), a]]; }; s.st = 'walk'; s.then = () => { s.dead = 1; }; });
 }
 // Some go to the park before they go home

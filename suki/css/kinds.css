@@ -1,0 +1,14 @@
+/* Choosing what a stall sells, and the Goods page of the book */
+.kdG,.kdB{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;margin:6px 0 10px}
+.kd{display:flex;align-items:center;gap:8px;min-height:64px;padding:5px 10px 4px 6px;border-radius:16px;background:var(--paper,#fffdf6);box-shadow:0 2.5px 0 #ecd6b4,0 0 0 1.5px #ecd9ba;color:var(--ink);font:inherit;text-align:left;line-height:1.15;border:0}
+.kd img,.kb img{width:52px;height:52px;object-fit:contain;flex:none}
+.kd span,.kb>div{min-width:0;flex:1}.kd b,.kb b{display:block;font-size:16px;font-weight:800}
+.kd small,.kb small{display:block;font-size:13.5px;font-weight:600;color:var(--soft)}
+.kd em,.kb em{display:inline-block;font-style:normal;font-size:12.5px;font-weight:800;border-radius:9px;padding:2px 8px 1px;margin-top:3px;background:#ffe2a0;color:#7c4a0c}
+.kd[aria-pressed=true]{background:#dcf3dc;box-shadow:0 2.5px 0 #8fc79a,0 0 0 3px var(--leaf)}
+.kd[aria-pressed=true]::after{content:'✓';flex:none;width:26px;height:26px;border-radius:50%;background:var(--leaf);color:#fff;font-weight:900;display:grid;place-items:center}
+.kd.shut{background:#f3e9da}.kd.shut img,.kb.dark img{filter:brightness(0) opacity(.28)}
+.kb{display:flex;align-items:center;gap:9px;min-height:66px;padding:6px 11px 6px 7px;border-radius:16px;background:var(--paper,#fffdf6);box-shadow:0 2.5px 0 #ecd6b4,0 0 0 1.5px #ecd9ba;line-height:1.2;text-align:left}
+.kb.dark,.kb.dim{background:#f3e9da}.kb.dim img{filter:grayscale(.8) opacity(.6)}.kb em{background:#ffd9d1;color:#96301f}
+.pol .skc .skH .skK{width:auto;margin:0 auto 0 0;min-height:44px;padding:5px 18px 2px;font-size:16px}.skc .skH:has(.skK) h2{margin-right:6px}
+.kdT{flex-wrap:wrap}.kdT button{flex:1 1 128px;font-size:15px;padding:4px 10px 2px}

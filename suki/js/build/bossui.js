@@ -12,6 +12,8 @@ import { evt, ic } from './handui.js';
 import { sky, skyOf, WX } from './sky.js';
 import * as B from './boss.js';
 import * as sim from './sim.js';
+import * as KD from './kinds.js';
+import * as kui from './kindsui.js';
 import * as F from './rest.js';
 import * as crowd from './shoppers.js';
 import * as view from './view.js';
@@ -39,9 +41,9 @@ export function plan(back) {
   const all = sim.shops(P), ord = it => it.k === 'bilao' ? 3 : sim.def(it).rack ? 1 : all.find(x => x.k === it.k) === it ? 0 : 2, st = [...all].sort((a, b) => ord(a) - ord(b)); /* one of each section, the shelves, then the other counters */ for (const it of st) B.goods(it); tab = Math.min(tab, st.length - 1); const it = st[tab], d = sim.def(it), w = sim.seller(P, it), sc = $('card').querySelector?.('.bplan') ? $('card').scrollTop : 0, again = () => plan(back);
   const e = c.panel(`<div class="bplan"><h2>${T('plan')}</h2>${fx.saleRow()}${st.length > 1 ? `<div class="stb">${st.map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}"><img alt="" src="${view.pic(s.k)}"><b>${t(sim.def(s).n)}</b><small>${s.stock}/${sim.cap(s)}</small></button>`).join('')}</div>` : ''}
 <div class="buys">${d.goods.map(g => `<div class="byr"><img alt="" src="${gp(g)}"><div><h3>${gn(g)}</h3><p><b>${T('each', { c: B.unit(P, g, it), s: sim.price(it, g) })}</b></p></div>${seg(it, g)}</div>`).join('')}</div>
-<p class="cmt">${T('tip')}</p>${d.rack ? `<p class="cmt"><b>${c.L('rackP')}</b></p>` : `<h3>${T(P.hl ? 'whoM' : 'who')}</h3>${c.whos(it, k => k === 'me' ? '' : `<small>${T('r' + B.rank(P, k))}${B.TALENT[k] === it.k ? ' ★' : ''}</small>`)}<p class="cmt">${T(sim.stalls(P).some(s => sim.seller(P, s) === 'me') ? 'meOn' : 'meOff')}</p>`}</div>
+${KD.canPick(P, it) && !P.gate ? `<button class="btn cream wide" id="plK">${t(KD.KT.pickB)}</button>` : ''}<p class="cmt">${T('tip')}</p>${d.rack ? `<p class="cmt"><b>${c.L('rackP')}</b></p>` : `<h3>${T(P.hl ? 'whoM' : 'who')}</h3>${c.whos(it, k => k === 'me' ? '' : `<small>${T('r' + B.rank(P, k))}${B.TALENT[k] === it.k ? ' ★' : ''}</small>`)}<p class="cmt">${T(sim.stalls(P).some(s => sim.seller(P, s) === 'me') ? 'meOn' : 'meOff')}</p>`}</div>
 <button class="btn mango wide" id="plB">${T('done')}</button>`, 'buyc bpl');
-  e.scrollTop = sc; segs(e, it, again); fx.wireSale(e, again); e.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { snd('tap'); tab = +b.dataset.tab; $('card').scrollTop = 0; $('card').querySelector('.bplan')?.classList.remove('bplan'); again(); });
+  if ($('plK')) $('plK').onclick = () => kui.choose(it, again); e.scrollTop = sc; segs(e, it, again); fx.wireSale(e, again); e.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { snd('tap'); tab = +b.dataset.tab; $('card').scrollTop = 0; $('card').querySelector('.bplan')?.classList.remove('bplan'); again(); });
   e.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { snd('pop', 4); if (b.dataset.w === 'me' && w && w !== 'me' && w !== 'help') it.was = w; sim.assign(P, it, b.dataset.w); self = b.dataset.w === 'me' ? it.id : self === it.id ? 0 : self; c.sync(); again(); }); $('plB').onclick = () => { snd('back'); c.save(); back(); };
 }
 // The goods are in the stalls: the kitchen first, and then the day begins

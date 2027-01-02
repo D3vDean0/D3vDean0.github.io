@@ -1,7 +1,12 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 28;
+export const VERSION = 29;
 export const NEWS = [
+  { v: 29, d: ['January 2, 2027', 'January 2, 2027'], t: ['12 new goods, and a Goods book', '12 bagong paninda, at aklat ng paninda'], l: [
+    ['New fish, spices and vegetables for your outside market, from catfish at level 3 to crab at level 7.', 'Mga bagong isda, rekado at gulay para sa palengke mo, mula hito sa level 3 hanggang alimango sa level 7.'],
+    ['Grouper opens when you sell 100 fish after the pier opens. Purple yam opens at 5 hearts with Auntie Nita.', 'Bubukas ang lapu-lapu pag nakabenta ka ng 100 isda pagkabukas ng pantalan. Ang ube, sa 5 puso kay Aling Nita.'],
+    ['Choose up to 4 kinds for each stall in the morning. Your stalls stay the same until you change them.', 'Pumili ng hanggang 4 na uri para sa bawat puwesto tuwing umaga. Walang magbabago hangga’t hindi mo pinapalitan.'],
+    ['The Goods page in your Story book tells you something fun about everything you have sold.', 'May nakakatuwang kaalaman sa Paninda sa aklat ng kuwento tungkol sa bawat naibenta mo.']] },
   { v: 28, d: ['January 2, 2027', 'January 2, 2027'], t: ['One finger moves, two fingers zoom', 'Isang daliri para gumalaw, dalawa para mag-zoom'], l: [
     ['One finger no longer zooms in by mistake, for example after a delivery in the village.', 'Hindi na nag-zoom in nang mali kapag isang daliri lang, gaya ng pagkatapos mag-deliver sa nayon.'],
     ['You can rest your hand on the edge of the screen while you move the view with one finger.', 'Puwede mong ipatong ang kamay sa gilid ng screen habang ginagalaw ang view gamit ang isang daliri.']] },

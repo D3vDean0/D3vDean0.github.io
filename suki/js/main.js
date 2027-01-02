@@ -65,7 +65,7 @@ function shut() { delete $('card').dataset.over; if (kept) { const cls = kept.po
 
 async function boot() {
   const S = state.load(); $('ldT').textContent = t(['Getting the stall ready…', 'Inaayos ang tindahan…']); init($('cv')); input.init($('cv')); initFx(); ui.init(); document.body.insertAdjacentHTML('afterbegin', DEF);
-  for (const k in FISH) PIC[k] = photo(fishMesh(k), { w: 1.5, az: .1, el: .12 }); for (const id of ['player', ...WHO, 'teroy', 'caloy', 'kardo', 'w1', 'w2', 'w3', 'n1', 'n2', 'n5', 'n7', 'n8', 'n9', 'n11', 'n12', 'n13', 'n14']) { const kid = id === 'tonton' ? .82 : id === 'gino' ? .9 : 1, p = person(id); p.face('happy', 'smile'); PIC[id] = photo(p.g, { w: 1.85 * kid, at: [0, 1.4 * kid, 0], az: .2, el: .08 }); p.off(); } faces();
+  for (const k in FISH) if (FISH[k].mesh !== 2) PIC[k] = photo(fishMesh(k), { w: FISH[k].tail && !FISH[k].buy && k !== 'mayamaya' ? 1.8 : 1.5, az: .1, el: .12 }); for (const id of ['player', ...WHO, 'teroy', 'caloy', 'kardo', 'w1', 'w2', 'w3', 'n1', 'n2', 'n5', 'n7', 'n8', 'n9', 'n11', 'n12', 'n13', 'n14']) { const kid = id === 'tonton' ? .82 : id === 'gino' ? .9 : 1, p = person(id); p.face('happy', 'smile'); PIC[id] = photo(p.g, { w: 1.85 * kid, at: [0, 1.4 * kid, 0], az: .2, el: .08 }); p.off(); } faces();
   setMode(S.gfx); start();
   // The page learns here when a selling card is open. As a rule in the style sheet it made the phone check every button each time a small bubble appeared
   { const c = $('card'), look = () => { const b = document.body.classList, a = !!(c.matches('.srv') || c.querySelector('.srv')); if (b.contains('serving') !== a) b.toggle('serving', a); }; new MutationObserver(look).observe(c, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); look(); }

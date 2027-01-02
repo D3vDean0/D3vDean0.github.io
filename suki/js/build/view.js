@@ -18,6 +18,7 @@ export const partyless = on => { if (fest) fest.visible = !on; if (ground?.sh) g
 import * as K from '../toy/kit.js';
 export { drift, graze, clear, SPOT, height, aside } from './island.js';
 import { cat } from '../world/people.js';
+import { ONE } from '../world/goods.js';
 import { LAND, ITEMS, GATE } from './data.js';
 import { mid, dims, def } from './sim.js';
 const PI = Math.PI, TEAL = '#2f9a98', CORAL = '#f27d6b', CREAM = '#fff3df', WOOD = '#d79a63', WOOD2 = '#b87a4b', BUTTER = '#ffcf5e';
@@ -52,7 +53,9 @@ const KITS = { isda: ['stallFish', 1.75, 1.45], rekado: ['stallRekado', 1.75, 1.
 const want = () => [2, 1, 0, 0][quality.tier]; export const stale = () => want() !== K.level();
 export const rich = () => { const r = want(); if (r === K.level()) return 0; K.rich(r); for (const k in pics) delete pics[k]; return 1; };
 const calm = {}; let indoor = 0; export const inHall = () => indoor;
-export function make(k) { if (indoor && k === 'table' || hall.fixed(k)) return hall.fix(k); if (hall.has(k) && (indoor || !KITS[k])) return hall.counter(k); if (KITS[k]) { const [n, s, h] = KITS[k], g = new T.Group(), m = K.piece(n); if (/^stall/.test(n)) m.geometry = calm[n + K.level()] ||= GL.soft({ geometry: m.geometry.clone() }).geometry; m.scale.set(s, h, s); g.add(m); return g; } const list = geo[k] ||= MAKE[k](), g = new T.Group(); for (const m of list) g.add(m.clone()); return g; }
+// The chosen goods on the counter where you sell, two of each kind
+const TRAY = { isda: '#dff4f8', gulay: '#6fb566', rekado: WOOD2 }, mixed = (k, l) => geo[k + ':' + l] ||= [bake(b => b.box(2.1, .12, .74, .05, TRAY[k], [-.45, .81, 0])), bake(b => l.forEach((g, j) => { const x = -1.45 + (j + .5) * 2 / l.length; for (let q = 0; q < 2; q++) { const z = -.18 + q * .36; if (ONE[g]) b.at([x, .86, z], [0, PI, 0], [.62, .62, .62], () => ONE[g](b)); else fish(b, g, x, .91, z, l.length > 3 ? .31 : .36, [-PI / 2 - .35, 0, PI + .12]); } }), k === 'isda' ? wet : clay)];
+export function make(k, l) { if (l && TRAY[k.slice(6)]) { const g = new T.Group(); for (const m of mixed(k.slice(6), l)) g.add(m.clone()); return g; } if (indoor && k === 'table' || hall.fixed(k)) return hall.fix(k); if (hall.has(k) && (indoor || !KITS[k])) return hall.counter(k); if (KITS[k]) { const [n, s, h] = KITS[k], g = new T.Group(), m = K.piece(n); if (/^stall/.test(n)) m.geometry = calm[n + K.level()] ||= GL.soft({ geometry: m.geometry.clone() }).geometry; m.scale.set(s, h, s); g.add(m); return g; } const list = geo[k] ||= MAKE[k](), g = new T.Group(); for (const m of list) g.add(m.clone()); return g; }
 export function put(m, it) { const [x, z] = mid(it); m.position.set(x, 0, z); m.rotation.y = it.r * PI / 2; return m; }
 const PHOTO = { bilao: [2.4, .5], isda: [5, 1.6], rekado: [5, 1.6], gulay: [5, 1.6], prutas: [5, 1.6], karinderya: [5, 1.6], kahera: [4.6, 1.5], table: [4, 1.4], bench: [2.2, .5], plant: [1.7, .5], tree: [3.8, 1.5], lamp: [3.6, 1.5], parol: [3.9, 1.7], path: [2.6, 0], shelf: [4.6, 1.2], shelf2: [4.6, 1.2], fridge: [4.8, 1.6], tank: [4.2, 1.1], trolley: [3.4, .6], pillar: [4.6, 1.9], palm: [3.4, 1.35], fan: [3, 1.2] };
 const pics = {}; export const pic = k => pics[k] ||= photo(make(k), { w: PHOTO[k][0], at: [0, PHOTO[k][1], 0], az: -.4, el: k === 'path' ? 1 : .3 });
