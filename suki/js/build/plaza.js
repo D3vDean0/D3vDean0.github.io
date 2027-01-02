@@ -51,4 +51,4 @@ export function tick(dt, t, { on, here, wet, look }) {
 export const people = () => yard?.visible ? list.map(s => s.m) : [];
 export function clear() { for (const s of list) s.m.removeFromParent(); list.length = 0; shown = false; game = null; if (ball) ball.visible = false; }
 export const sleep = on => { if (yard) yard.visible = !on; };
-export const shades = () => yard?.visible ? list.filter(s => s.st !== 'sit').map(s => s.role === 'kid' ? [s.x, s.z, 1.1, 1] : [s.x, s.z, 1.5, 1.35]) : [];
+export const shades = () => yard?.visible ? list.filter(s => s.st !== 'sit').map(s => s.role === 'kid' ? [s.x, s.z, 1.1, 1, ground(s.x, s.z) + .075] : [s.x, s.z, 1.5, 1.35, ground(s.x, s.z) + .075]) : [];

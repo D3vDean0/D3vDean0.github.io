@@ -66,7 +66,7 @@ export function drawLand(n, areas = {}, rl = 1, hl = 0) { if (!hl !== !indoor) {
     b.box(w, .1, d, .03, '#f3dcbc', [cx, -.06, cz]);
   }, clay, false));
   const tile = new T.InstancedMesh(new T.BoxGeometry(1.9, .04, 1.9), new T.MeshLambertMaterial(), (l.i1 - l.i0 + 1) * (l.k1 - l.k0 + 1)), o = new T.Object3D(), c = new T.Color(); let q = 0; tile.receiveShadow = true;
-  for (let i = l.i0; i <= l.i1; i++) for (let k = l.k0; k <= l.k1; k++) { o.position.set(i * 2, -.02, k * 2); o.updateMatrix(); tile.setMatrixAt(q, o.matrix); tile.setColorAt(q++, c.set((i + k) & 1 ? '#f9e8cd' : '#f0d3ae')); } ground.add(tile); ground.tile = tile; tile.visible = false; { ground.add(ground.fl = GL.floor({ w, d, cx, cz, out: !hl }), ground.sh = GL.shades(120, .012), ground.sp = GL.shades(70, .02)); } ground.l = l;
+  for (let i = l.i0; i <= l.i1; i++) for (let k = l.k0; k <= l.k1; k++) { o.position.set(i * 2, -.02, k * 2); o.updateMatrix(); tile.setMatrixAt(q, o.matrix); tile.setColorAt(q++, c.set((i + k) & 1 ? '#f9e8cd' : '#f0d3ae')); } ground.add(tile); ground.tile = tile; tile.visible = false; { ground.add(ground.fl = GL.floor({ w, d, cx, cz, out: !hl }), ground.sh = GL.shades(120, .022), ground.sp = GL.shades(90, .075)); } ground.l = l;
   hall.none(); if (hl) { ground.add(ground.hall = hall.hall({ cx, cz, w, d }, G), hall.yard(hl, G)); } else ground.add(bake(b => {
     const wall = (x, z, a, e) => { b.box(a, .7, e, .08, '#fbead2', [x, .35, z]); b.box(a + .1, .13, e + .1, .05, '#c98d5c', [x, .74, z]); b.box(a + .06, .12, e + .06, .04, '#b9794a', [x, .06, z]); };
     wall(cx, z0 - .2, w + .8, .35); wall(x0 - .2, cz, .35, d); wall(x1 + .2, cz, .35, d); const a = G - 1.9, e = G + 1.9; wall((x0 - .4 + a) / 2, z1 + .2, a - x0 + .4, .35); if (x1 + .4 - e > .2) wall((x1 + .4 + e) / 2, z1 + .2, x1 + .4 - e, .35);
@@ -90,7 +90,7 @@ let ajar = 0; export const doors = (k = ajar) => { ajar = k; const e = k * k * (
 export const swing = (open, dt) => { const k = open ? Math.min(1, ajar + dt * 2.2) : Math.max(0, ajar - dt * 1.6); if (k !== ajar) doors(k); };
 // ---- squares shown while building
 const flat = new T.InstancedMesh(new T.BoxGeometry(1.8, .05, 1.8), new T.MeshBasicMaterial({ transparent: true, opacity: .62 }), 160); flat.frustumCulled = false; flat.visible = false; root.add(flat);
-export function squares(list) { flat.visible = !!list; if (!list) return; const o = new T.Object3D(), c = new T.Color(); flat.count = Math.min(160, list.length); list.forEach(([i, k, col], n) => { if (n > 159) return; o.position.set(i * 2, .05 + (col === 1 ? 0 : .03), k * 2); o.updateMatrix(); flat.setMatrixAt(n, o.matrix); flat.setColorAt(n, c.set(['#58c46e', '#cdeebb', '#f08a78', '#ffe08a'][col])); }); flat.instanceMatrix.needsUpdate = true; if (flat.instanceColor) flat.instanceColor.needsUpdate = true; }
+export function squares(list) { flat.visible = !!list; if (!list) return; const o = new T.Object3D(), c = new T.Color(); flat.count = Math.min(160, list.length); list.forEach(([i, k, col], n) => { if (n > 159) return; o.position.set(i * 2, .05 + (col === 1 ? 0 : .03), k * 2); o.updateMatrix(); flat.setMatrixAt(n, o.matrix); flat.setColorAt(n, c.set(['#58c46e', '#cdeebb', '#f08a78', '#ffe08a', '#5fb4ee'][col])); }); flat.instanceMatrix.needsUpdate = true; if (flat.instanceColor) flat.instanceColor.needsUpdate = true; }
 export const isRich = K.isRich, level = K.level;
 export const bend = d => { K.U.d0.value = d + 20; };
 export const tagpi = () => { const c = cat(); return c; };

@@ -1,4 +1,5 @@
 // The people who visit: they come through the gate, line up, buy, sit down, say how they feel and go home.
+import { lane, join, behind, start } from './lanes.js';
 import { quality, calm, toScreen, V } from '../core/stage.js';
 import { slim, folk, stepping } from '../world/crowd.js';
 import { person, CAST } from '../world/people.js';
@@ -15,6 +16,7 @@ import { cover } from './weather3d.js';
 const PI = Math.PI, R = Math.random, LOOKS = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'n10', 'n11', 'n12', 'n13', 'n14', 'w1', 'w2', 'w3'];
 export const SUKI = { lola: 1, tonton: 2, nita: 2, boyet: 3, gino: 3, dindo: 4, bebang: 4, weng: 4 }; // the level at which each regular starts to come
 export const list = [], Q = {}; let P, hook, next = 0, seq = 0, today = new Set(), lately = 0;
+join(list);
 // Slower phones draw fewer people. The others still walk, buy and pay as always, so the day earns the same on every phone
 const DRAWN = [26, 12, 10, 8], drawn = () => list.reduce((n, s) => n + !s.ghost, 0);
 function reveal(s) { if (!s.ghost) return; s.ghost = 0; s.pop = 0; s.big = s.m.scale.x; root.add(s.m); place(s); }
@@ -36,7 +38,7 @@ const spotOf = (it, n) => it.k === 'kahera' ? local(it, -1 + n * 1.05, 1.35) : i
 function go(s, to, last, then) { s.route = sim.path(P, cell(s), to).slice(0, -1).map(([i, z]) => [i * 2 + s.side, z * 2 + s.side * .6]); s.route.push(last); s.then = then; s.st = 'walk'; }
 function come() {
   const v = hand(P) ? P.h.list.find(x => !x.done && !list.some(s => s.v === x)) : null; if (hand(P) && !v) return; const inn = Object.keys(SUKI).filter(k => P.lvl >= SUKI[k] && !today.has(k) && !P.crew.includes(k)), id = v ? v.id || null : inn.length && lately > 3 && R() < .55 ? inn[R() * inn.length | 0] : null, look = id || v?.look || LOOKS.filter(k => !list.some(s => s.look === k))[R() * 6 | 0] || LOOKS[R() * LOOKS.length | 0];
-  const z = size().z1, b = v ? { want: ['tilapia'], miss: null } : sim.basket(P), s = { v, n: seq++, look, id, x: GATE * 2 + (R() < .5 ? -9 : 9), z: z + 1.3 + R() * .7, side: (R() - .5) * .8, want: b.want, miss: b.miss, got: [], wait: 0, sp: 1.55 + R() * .5, seatT: 0, said: 0, seen: 0 };
+  let from = R() < .5 ? -1 : 1; const z = size().z1, b = v ? { want: ['tilapia'], miss: null } : sim.basket(P), s = { v, n: seq++, look, id, x: start(GATE * 2 + from * 9, z + lane(-from), from), z: z + lane(-from), side: (R() - .5) * .8, want: b.want, miss: b.miss, got: [], wait: 0, sp: 1.55 + R() * .5, seatT: 0, said: 0, seen: 0 };
   if (id) { today.add(id); lately = 0; s.p = person(id); s.m = s.p.g; s.offer = v ? null : hook.tale?.(id) ? 'tale' : CHATS[id] && (R() < .5 || id === 'tonton') ? 'chat' : 'taw'; s.hold = s.offer === 'tale' ? 16 : 8; s.sp = 1.5; } else { lately++; s.m = folk(look).clone(); s.m.visible = true; s.m.position.y = 0; /* the original may be hidden in the old street */ s.m.castShadow = quality.tier < 2; }
   s.ghost = !id && !v && drawn() >= DRAWN[quality.tier] ? 1 : 0; s.due = 0; if (P.hl && !s.ghost && !id && !v && (s.n % 4 === 1 || s.want.some(g => sim.rackOf(P, g))) && list.filter(x => x.cart).length < [9, 7, 4, 2][quality.tier]) { s.cart = trolley(s.n); s.cart.scale.setScalar(.72); s.cart.position.set(0, 0, .62); s.m.add(s.cart); }
   outline(s.m); if (!s.ghost) root.add(s.m); s.route = [[GATE * 2 + s.side * .5, s.z], [GATE * 2 + s.side * .5, z - .8]]; s.then = () => { if (P.hl && !v && raining(P) && R() < .4) feel(s, 'dry', .5); decide(s); }; s.st = 'walk'; list.push(s); place(s);
@@ -76,7 +78,7 @@ function pay(s) { const it = P.items.filter(x => sim.def(x).till).sort((a, b) =>
 function leave(s) {
   if (pay(s)) return; if (s.due) hook.paid?.(s, settle(s)); s.home = 1; if (s.got.length) { if (s.miss) feel(s, 'none', .5, s.miss); else if (s.seen > .55) feel(s, 'pretty'); else if (s.seen < .16 && P.lvl > 1 && R() < .5) feel(s, 'plain'); else if (R() < .6) feel(s, 'fresh'); }
   const k = new Set(s.got.map(g => Object.keys(ITEMS).find(x => x !== 'bilao' && ITEMS[x].goods?.includes(g)))); if (k.has('isda') && k.has('rekado')) P.n.mix = (P.n.mix || 0) + 1;
-  const z = size().z1; go(s, [GATE, sim.land(P).k1], [GATE * 2 + s.side * .5, z - .6], () => { if (P.hl > 2 && !s.v && s.got.length && R() < .45 && rest(s, z)) return; { const a = z + 1.3 + R() * .8; s.route = [[GATE * 2 + s.side * .5, a], [GATE * 2 + (s.n % 2 ? 10 : -10), a]]; }; s.st = 'walk'; s.then = () => { s.dead = 1; }; });
+  const z = size().z1; go(s, [GATE, sim.land(P).k1], [GATE * 2 + s.side * .5, z - .6], () => { if (P.hl > 2 && !s.v && s.got.length && R() < .45 && rest(s, z)) return; { const a = z + lane(s.n % 2 ? 1 : -1); s.route = [[GATE * 2 + s.side * .5, a], [GATE * 2 + (s.n % 2 ? 10 : -10), a]]; }; s.st = 'walk'; s.then = () => { s.dead = 1; }; });
 }
 // Some go to the park before they go home
 function rest(s, z) { const n = REST.findIndex((_, i) => !list.some(x => x.park === i)); if (n < 0) return 0; s.park = n; const [a, b, r] = REST[n]; s.route = [[GATE * 2 + s.side * .5, z + 5.2], [6.2, 11.2], [a, b]]; s.st = 'walk'; s.then = () => { s.st = 'park'; s.face = r; s.seatT = 6 + R() * 6; s.said = 0; feel(s, 'park', 2); }; return 1; }
@@ -104,7 +106,7 @@ export function tick(dt, clock, soft) {
   const wet = raining(P), sun = sky(P) === 'hot' && P.min > 540 && P.min < 960, z1 = size().z1;
   for (let i = list.length; i--;) {
     const s = list[i]; if (s.dead) { gone(s); list.splice(i, 1); continue; }
-    if (s.st === 'walk' && !dt) ; else if (s.st === 'walk') { const to = s.route[0]; if (!to) { s.then(s); continue; } const dx = to[0] - s.x, dz = to[1] - s.z, d = Math.hypot(dx, dz), m = s.sp * dt; if (d <= m) { s.x = to[0]; s.z = to[1]; s.route.shift(); if (!s.route.length) { s.m.position.y = 0; s.m.rotation.z = 0; s.then(s); } } else { s.x += dx / d * m; s.z += dz / d * m; s.face = Math.atan2(dx, dz); if (!s.ghost) stepping(s.m, clock, s.n); } }
+    if (s.st === 'walk' && !dt) ; else if (s.st === 'walk') { const to = s.route[0]; if (!to) { s.then(s); continue; } const dx = to[0] - s.x, dz = to[1] - s.z, d = Math.hypot(dx, dz), m = s.sp * dt; if (d <= m) { s.x = to[0]; s.z = to[1]; s.route.shift(); if (!s.route.length) { s.m.position.y = 0; s.m.rotation.z = 0; s.then(s); } } else if (!s.ghost && s.z > z1 + .5 && behind(s, dx, dz, dt)) { s.m.position.y *= .8; } else { s.x += dx / d * m; s.z += dz / d * m; s.face = Math.atan2(dx, dz); if (!s.ghost) stepping(s.m, clock, s.n); } }
     else if (s.st === 'line') { if (!soft && !hook.desk?.(P.items.find(x => x.id === s.stall))) s.wait += dt; if (!s.v && s.wait > 45 && !s.offer) { s.want = []; feel(s, 'wait', .6); const it = P.items.find(x => x.id === s.stall); decide(s); if (it) shuffle(it); } }
     else if (s.st === 'pick') { if (!(soft && !soft.sell) && (s.seatT -= dt) < 0) grab(s); }
     else if (s.st === 'sit') { s.m.position.y = .34; s.seatT -= dt; if (s.seatT < 0) { s.seat = null; s.m.position.y = 0; leave(s); } }

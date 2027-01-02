@@ -130,5 +130,10 @@
 @media(min-aspect-ratio:115/100) and (max-width:1000px) and (min-width:801px){.pol .sgn{left:calc(50% - 12px)!important}}
 @media(min-aspect-ratio:115/100) and (max-width:800px){.pol #pk:not(.bld){--cr:222px}.pol #pkLvl{padding-right:7px!important;right:calc(var(--sr) + var(--cr) + var(--mw,120px) + 12px)!important}.pol #pkLvl{padding-left:25px!important}.pol #pkLvl>svg{width:34px!important;height:34px!important;left:-8px;top:-3px}.pol #pkLvl em{width:34px;left:-8px;font-size:14px;top:4px}.pol #pkLvl i{width:22px!important}.pol #pkLvl small{font-size:9.5px!important}}
 .seg [data-g]{padding-inline:7px!important}@media(min-aspect-ratio:115/100) and (max-width:800px){.pol .mr .seg [data-g]{font-size:11.5px!important;padding-inline:5px!important}.pol .mr .seg:has([data-g])>span{font-size:13px}}
+/* who is free: labels when choosing a seller */
+.whos.lb button{width:96px;display:flex;flex-direction:column;align-items:center;text-align:center}.whos.lb b{max-width:100%}.whos.lb .wt{margin-top:auto;padding:2px 4px 3px;line-height:1.1}.whos.lb .fr{background:#d9eed6;color:#245f38!important;font-weight:800;border-radius:10px;padding:2px 12px 3px}
+/* Build: Tidy up, and the hint about room for helpers */
+#pkTidy{position:absolute;z-index:3;top:calc(var(--st) + 56px);right:calc(var(--sr) + 52px);height:44px;padding:3px 20px 0;border-radius:24px;background:var(--paper);color:var(--ink);font-size:17px;font-weight:800;box-shadow:0 3px 0 var(--edge);white-space:nowrap}#pkTidy.un{background:var(--butter)}#pkTidy.off,#ghHint.off{display:none}
+#ghHint{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 72px);margin:0;max-width:86%;padding:6px 16px 4px;border-radius:18px;background:#e2f1fc;color:#1f5f8f;font-size:15px;font-weight:700;line-height:1.15;text-align:center;pointer-events:none;box-shadow:0 2px 8px #5a3c2a33}#ghHint.no{background:#fff0c9;color:#7a4b12}
 
 #tTry[hidden],#mT[hidden],#mC[hidden],.mb:not(:has(.btn:not([hidden]))){display:none!important}
