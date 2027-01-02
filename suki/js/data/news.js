@@ -1,7 +1,10 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 27;
+export const VERSION = 28;
 export const NEWS = [
+  { v: 28, d: ['January 2, 2027', 'January 2, 2027'], t: ['One finger moves, two fingers zoom', 'Isang daliri para gumalaw, dalawa para mag-zoom'], l: [
+    ['One finger no longer zooms in by mistake, for example after a delivery in the village.', 'Hindi na nag-zoom in nang mali kapag isang daliri lang, gaya ng pagkatapos mag-deliver sa nayon.'],
+    ['You can rest your hand on the edge of the screen while you move the view with one finger.', 'Puwede mong ipatong ang kamay sa gilid ng screen habang ginagalaw ang view gamit ang isang daliri.']] },
   { v: 27, d: ['January 2, 2027', 'January 2, 2027'], t: ['One island, one story', 'Isang isla, isang kuwento'], l: [
     ['The old story chapters are gone. Everything now happens on your island, and your market stays just as you left it.', 'Wala na ang mga lumang kabanata. Nasa isla mo na ang lahat, at walang nagbago sa palengke mo.'],
     ['The Grand Market Hall is busier. Parking and the park bring in more shoppers, so the hall earns more.', 'Mas masigla na ang Indoor Palengke. Mas maraming mamimili dahil sa paradahan at parke, kaya mas malaki ang kita.']] },
