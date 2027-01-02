@@ -42,7 +42,7 @@ export function plan(back) {
 <p class="cmt">${T('tip')}</p>${d.rack ? `<p class="cmt"><b>${c.L('rackP')}</b></p>` : `<h3>${T(P.hl ? 'whoM' : 'who')}</h3>${c.whos(it, k => k === 'me' ? '' : `<small>${T('r' + B.rank(P, k))}${B.TALENT[k] === it.k ? ' ★' : ''}</small>`)}<p class="cmt">${T(sim.stalls(P).some(s => sim.seller(P, s) === 'me') ? 'meOn' : 'meOff')}</p>`}</div>
 <button class="btn mango wide" id="plB">${T('done')}</button>`, 'buyc bpl');
   e.scrollTop = sc; segs(e, it, again); fx.wireSale(e, again); e.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { snd('tap'); tab = +b.dataset.tab; $('card').scrollTop = 0; $('card').querySelector('.bplan')?.classList.remove('bplan'); again(); });
-  e.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { snd('pop', 4); if (b.dataset.w === 'me' && w && w !== 'me') it.was = w; sim.assign(P, it, b.dataset.w); self = b.dataset.w === 'me' ? it.id : self === it.id ? 0 : self; c.sync(); again(); }); $('plB').onclick = () => { snd('back'); c.save(); back(); };
+  e.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { snd('pop', 4); if (b.dataset.w === 'me' && w && w !== 'me' && w !== 'help') it.was = w; sim.assign(P, it, b.dataset.w); self = b.dataset.w === 'me' ? it.id : self === it.id ? 0 : self; c.sync(); again(); }); $('plB').onclick = () => { snd('back'); c.save(); back(); };
 }
 // The goods are in the stalls: the kitchen first, and then the day begins
 export function begin() { const go = () => { if (!P.gate) c.openGate(); c.sync(); c.save(); c.hud(); const me = sim.stalls(P).find(s => s.id === self); self = 0; if (me && P.me === me.id) c.sellAt(me); }; F.on(P) && F.lv(P) > 1 ? c.kitchen(go) : go(); }

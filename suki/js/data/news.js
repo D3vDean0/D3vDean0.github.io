@@ -1,7 +1,14 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 25;
+export const VERSION = 26;
 export const NEWS = [
+  { v: 26, d: ['January 2, 2027', 'January 2, 2027'], t: ['A helper for every stall', 'Katulong sa bawat puwesto'], l: [
+    ['A stall with no seller? Tap it and choose a helper. They cost ₱80, only on days they sell.', 'May puwestong walang tindero? I-tap ito at pumili ng katulong. ₱80 lang, sa araw na may benta.'],
+    ['A bigger outdoor market now brings more shoppers, so your extra stalls earn more.', 'Mas maraming mamimili na ang pumapasok kapag mas malaki ang palengke, kaya mas kumikita ang dagdag na puwesto.'],
+    ['Shoppers go to a stall that has a seller first. A stall without one tells you right away.', 'Inuuna ng mamimili ang puwestong may tindero. Sasabihin agad ng puwesto kapag wala siyang tindero.'],
+    ['When Bong joins, he now takes over the fish stall, not the fish tray.', 'Pagdating ni Bong, sa isdaan na siya magtitinda, hindi sa bilao.'],
+    ['If you put away a stall, you also get back what you paid for its goods.', 'Kapag niligpit mo ang puwesto, may balik na rin ang binayad mo sa paninda.'],
+    ['A day no longer gets stuck when someone waits at a stall without a seller.', 'Hindi na natitigil ang araw kapag may naghihintay sa puwestong walang tindero.']] },
   { v: 25, d: ['January 2, 2027', 'January 2, 2027'], t: ['Steady shadows everywhere', 'Steady na ang mga anino'], l: [
     ['The soft shadows under stalls, lamps, benches and plants no longer flicker on tile paths.', 'Hindi na kumukutitap ang anino sa ilalim ng mga puwesto, ilaw, bangko at halaman kapag may daanan.'],
     ['The thin green line between the market wall and the sidewalk is gone.', 'Wala na ang manipis na berdeng guhit sa pagitan ng pader at bangketa.']] },

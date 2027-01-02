@@ -12,14 +12,13 @@ import * as truck from './truck.js';
 import * as stk from './stockui.js';
 import * as rest from './restui.js';
 import * as boss from './bossui.js';
-import { waiting } from './shoppers.js';
 import { i as pc } from './icons.js';
 const NT = {
   bell: ['Notices', 'Mga paalala'], listP: ['No rush. Everything here waits for you.', 'Walang madalian. Naghihintay lang ang mga ito.'], see: ['See', 'Tingnan'],
   after: ['It opens after this customer', 'Bubukas pagkatapos ng bumibili'],
   ord: ['{who} sent an order', 'May order si {who}'], ordS: ['{n} {g} for {p}', '{n} {g}, {p}'], ordN: ['{n} {g}. You have {h}', '{n} {g}. Mayroon kang {h}'],
   low: ['{s}: running low', '{s}: paubos na'], out: ['{s}: sold out', '{s}: ubos na'], lows: ['{n} stalls need goods', '{n} puwesto ang kailangang punuin'], lowS: ['Tap to order more', 'Pindutin para um-order'],
-  wait: ['Customers are waiting', 'May naghihintay na bumibili'], waitS: ['{s} has no seller', 'Walang tindera sa {s}'],
+  wait: ['{s}: no seller', '{s}: walang tindero'], waitS: ['Tap to choose one, or a helper', 'Pindutin para pumili, o kumuha ng katulong'],
   boat: ['Fresh catch at the pier', 'May bagong huli sa pantalan'], boatS: ['Tap to collect it', 'Pindutin para kunin'],
   rest: ['No food ready at the beach', 'Wala pang luto sa dalampasigan'], restS: ['Tap to plan the dishes', 'Pindutin para maghanda'],
   bday: ['{who} has a birthday', 'Birthday ni {who}'], bdayS: ['There is a box to fill', 'May kahong pupunuin'],
@@ -45,8 +44,8 @@ function find(dt) {
   const aq = boss.asker(); if (aq) add('ask', fc(aq), T('ask', { who: c.name(aq) }), T('askS'), [aq + P.day]);
   const b = FE.birthday(P); if (b) add('bday', fc(b.id), T('bday', { who: c.name(b.id) }), T('bdayS'), [b.id]);
   if (P.gate && FE.today(P) === 'fiesta' && !FE.onSale(P)) add('sale', pc('goal'), T('sale'), T('saleS'), [P.day]);
-  for (const it of sim.stalls(P)) { held[it.id] = P.gate && it.stock && !sim.seller(P, it) && waiting(it) ? (held[it.id] || 0) + dt : 0; } // a line that stays, not one that is just forming
-  const w = sim.stalls(P).find(it => held[it.id] > 4); if (w) add('wait', pc('people'), T('wait'), T('waitS', { s: nm(w) }), [w.id]);
+  for (const it of sim.stalls(P)) { held[it.id] = P.gate && it.stock && !sim.seller(P, it) ? (held[it.id] || 0) + dt : 0; } // for a few seconds, so nothing pops up while the player changes places
+  const w = sim.stalls(P).find(it => held[it.id] > 4); if (w) add('wait', pc('people'), T('wait', { s: nm(w) }), T('waitS'), [w.id]);
   if (P.gate && P.min < 990) { const ador = P.crew.includes('ador'), l = sim.shops(P).filter(it => (ador ? !it.stock : it.stock < sim.cap(it) * .25) && !stk.tagged(it)); if (l.length) add('low', pc('bayong'), l.length > 1 ? T('lows', { n: l.length }) : T(l[0].stock ? 'low' : 'out', { s: nm(l[0]) }), T('lowS'), l.map(x => x.id)); }
   if (sim.boatIn(P)) add('boat', pc('fish'), T('boat'), T('boatS'), [P.day]);
   if (R.on(P) && P.gate && !R.plates(P) && P.min < R.closeAt(P) - 90) add('rest', pc('ulam'), T('rest'), T('restS'), [P.day]);
