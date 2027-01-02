@@ -134,7 +134,7 @@ export function tile(b, x, z, open, top, h, c, c2, R = 1.6) {
 }
 // Fills an inner corner so the shore curves both ways. (sx, sz) points to the corner of the empty square
 export function fillet(b, x, z, sx, sz, top, h, c, side, R = 1.6) {
-  const B = .24, X = x + sx * 2, Z = z + sz * 2, pts = []; for (let i = 0; i < 5; i++) { const t = i / 4 * PI / 2; pts.push([X - sx * R + sx * Math.sin(t) * R, Z - sz * R + sz * Math.cos(t) * R, -sx * Math.sin(t), -sz * Math.cos(t)]); }
+  const B = .24, X = x + sx * 2, Z = z + sz * 2, pts = []; top -= .004; /* just under the squares it overlaps, so the two never flicker */ for (let i = 0; i < 5; i++) { const t = i / 4 * PI / 2; pts.push([X - sx * R + sx * Math.sin(t) * R, Z - sz * R + sz * Math.cos(t) * R, -sx * Math.sin(t), -sz * Math.cos(t)]); }
   const col = new T.Color(c), cs = new T.Color(side || c), tri = (A, D, E, n, q) => { const f = new T.Vector3(D[0] - A[0], D[1] - A[1], D[2] - A[2]).cross(new T.Vector3(E[0] - A[0], E[1] - A[1], E[2] - A[2])); if (f.x * n[0] + f.y * n[1] + f.z * n[2] < 0) [D, E] = [E, D]; for (const v of [A, D, E]) { b.P.push(...v); b.N.push(...n); b.C.push(q.r, q.g, q.b); } };
   const rim = [[pts[0][0], pts[0][1] + sz * B], ...pts.map(v => v.slice(0, 2)), [pts[4][0] + sx * B, pts[4][1]]], K = [X + sx * B, top, Z + sz * B]; for (let i = 0; i < rim.length - 1; i++) tri(K, [rim[i][0], top, rim[i][1]], [rim[i + 1][0], top, rim[i + 1][1]], [0, 1, 0], col);
   if (h > .05) for (let i = 0; i < 4; i++) { const A = pts[i], D = pts[i + 1], n = [(A[2] + D[2]) / 2, 0, (A[3] + D[3]) / 2]; tri([A[0], top, A[1]], [D[0], top, D[1]], [D[0], top - h, D[1]], n, cs); tri([A[0], top, A[1]], [D[0], top - h, D[1]], [A[0], top - h, A[1]], n, cs); }

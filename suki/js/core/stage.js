@@ -138,6 +138,9 @@ export function photo(o, { w = 1.4, at = [0, 0, 0], az = .35, el = .3, px = 200 
   const k = document.createElement('canvas'); k.width = k.height = px; k.getContext('2d').drawImage(ren.domElement, 0, 0); o.position.copy(p); o.rotation.copy(r); s.remove(o); par?.add(o);
   setTier(quality.tier); return k.toDataURL('image/png');
 }
+// The light moves in whole steps of its shadow picture, so the edges of shadows stay calm while the camera moves
+const sd = new T.Vector3(), sr = new T.Vector3(), su = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
+function still2() { if (!sun.castShadow) return; const c = sun.shadow.camera, q = (c.right - c.left) / sun.shadow.mapSize.x; sd.copy(sun.position).sub(sun.target.position).normalize(); sr.crossVectors(UP, sd).normalize(); su.crossVectors(sd, sr); for (const a of [sr, su]) { const k = sun.target.position.dot(a), d = Math.round(k / q) * q - k; sun.position.addScaledVector(a, d); sun.target.position.addScaledVector(a, d); } sun.target.updateMatrixWorld(); }
 let beat = 0, last = 0; export const stats = { ms: 16, info: () => ren.info.render };
 export function start() { scene.background = skyTex; requestAnimationFrame(loop); }
 function loop(t) {
@@ -146,7 +149,7 @@ function loop(t) {
   const dt = Math.min(50, gap) * speed.v; clock += dt / 1000;
   for (const w of [...tweens]) { w.t += dt; const k = Math.min(1, w.t / w.ms), e = w.e(k); for (const p in w.to) w.o[p] = lerp(w.from[p], w.to[p], e); w.on?.(); if (k === 1) { tweens.delete(w); w.done(); } }
   for (const f of ticks) f(dt / 1000, clock);
-  leaning(); place(); { const o = sun.off, r = Math.hypot(o[0], o[2]), a = sun.az; sun.position.set(sun.cx + (a == null ? o[0] : Math.sin(a) * r), o[1], sun.cz + (a == null ? o[2] : Math.cos(a) * r)); } sun.target.position.set(sun.cx, .5, sun.cz);
+  leaning(); place(); { const o = sun.off, r = Math.hypot(o[0], o[2]), a = sun.az; sun.position.set(sun.cx + (a == null ? o[0] : Math.sin(a) * r), o[1], sun.cz + (a == null ? o[2] : Math.cos(a) * r)); } sun.target.position.set(sun.cx, .5, sun.cz); still2();
   // Below the best setting only things that stand still throw a shadow, so it is drawn again every fourth picture
   ren.shadowMap.autoUpdate = !quality.tier; if (quality.tier && (!(++beat & (quality.hold ? 1 : 3)) || input.down())) ren.shadowMap.needsUpdate = true;
   ren.render(scene, cam);

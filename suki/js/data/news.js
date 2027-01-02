@@ -1,7 +1,11 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 21;
+export const VERSION = 22;
 export const NEWS = [
+  { v: 22, d: ['January 2, 2027', 'January 2, 2027'], t: ['Life beside the market', 'Masaya sa tabi ng palengke'], l: [
+    ['Neighbors now walk, play ball and sit on the bench in the sandy square beside the market.', 'May mga kapitbahay nang naglalakad, naglalaro ng bola at nakaupo sa bangko sa tabi ng palengke.'],
+    ['No more flicker on the road and around the lamps.', 'Wala nang kumukutitap sa kalsada at sa paligid ng mga poste ng ilaw.'],
+    ['Your whole team now stays inside the market, wherever you put the stalls.', 'Nasa loob na ng palengke ang buong team mo, saan mo man ilagay ang mga puwesto.']] },
   { v: 21, d: ['January 2, 2027', 'January 2, 2027'], t: ['Smoother on more phones', 'Mas swabe sa mas maraming phone'], l: [
     ['The game now finds the graphics that fit your phone. There is a new Medium setting in the menu too.', 'Hinahanap na ng laro ang graphics na bagay sa phone mo. May bagong “Sakto” na setting din sa menu.'],
     ['Slower phones show fewer shoppers at once. You sell and earn the same.', 'Mas kaunti ang nakikitang mamimili sa mas mabagal na phone. Pareho pa rin ang benta at kita mo.'],
