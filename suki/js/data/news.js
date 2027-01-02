@@ -1,7 +1,9 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 22;
+export const VERSION = 23;
 export const NEWS = [
+  { v: 23, d: ['January 2, 2027', 'January 2, 2027'], t: ['More room for your helpers', 'Mas maluwag para sa mga katulong mo'], l: [
+    ['When stalls stand close together, helpers with a tub or a crate now wait in an open spot instead of squeezing in between.', 'Kapag dikit-dikit ang mga puwesto, sa maluwag na lugar na pumupuwesto ang may dalang batya o kahon, hindi na sumisiksik sa gitna.']] },
   { v: 22, d: ['January 2, 2027', 'January 2, 2027'], t: ['Life beside the market', 'Masaya sa tabi ng palengke'], l: [
     ['Neighbors now walk, play ball and sit on the bench in the sandy square beside the market.', 'May mga kapitbahay nang naglalakad, naglalaro ng bola at nakaupo sa bangko sa tabi ng palengke.'],
     ['No more flicker on the road and around the lamps.', 'Wala nang kumukutitap sa kalsada at sa paligid ng mga poste ng ilaw.'],
