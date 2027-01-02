@@ -4,6 +4,7 @@ import { stalls, shops, def, seller, cap, seafood, gainXp } from './sim.js';
 import { eventOf } from './hand.js';
 import { sky, WX, pulls } from './sky.js';
 import { mark, NEW } from './feast.js';
+import { season, inSeason, SEASON } from './kinds.js';
 export const boss = P => !!P.boss;
 const FISH = ['bangus', 'tilapia', 'galunggong', 'hito', 'pompano', 'lapulapu', 'tuna'], GULAY = ['kangkong', 'talong', 'kamatis', 'kalabasa'], REK = ['suka', 'bagoong', 'bawang', 'sibuyas'];
 // w: how many look for it, 1 is usual. c: what it costs, lim: how much easier a high price is accepted
@@ -48,7 +49,7 @@ export function arrive(P, ids) { let n = 0; for (const k of ids || Object.keys(P
 // ---- the days
 export function start(P) { if (P.boss || P.part < 4 && !P.crew.some(c => CREW[c].sell)) return 0; P.boss = 1; P.fish = P.h = undefined; P.bought = 0; return 1; }
 export function setEvent(P, ev, rnd = Math.random) { // also used to try a special day in the test palengke
-  const D = DAYS[P.ev = ev], k = sky(P); P.mk = {}; P.w = {}; for (const g in GOOD) { P.mk[g] = (.85 + rnd() * .3) * (D.c?.[g] || 1) * (WX[k].c?.[g] || 1); P.w[g] = (D.w[g] || 1) * (NEW.has(g) ? 1.5 : 1) * pulls(P, k, g) * (.75 + rnd() * .5); } mark(P);
+  const D = DAYS[P.ev = ev], k = sky(P); P.mk = {}; P.w = {}; season(P); for (const g in GOOD) { const sea = inSeason(P, g); P.mk[g] = (.85 + rnd() * .3) * (D.c?.[g] || 1) * (WX[k].c?.[g] || 1) * (sea ? SEASON.c : 1); P.w[g] = (D.w[g] || 1) * (NEW.has(g) ? 1.5 : 1) * pulls(P, k, g) * (.75 + rnd() * .5) * (sea ? SEASON.w : 1); } mark(P);
 }
 export function newDay(P, rnd = Math.random) {
   setEvent(P, eventOf(P.day), rnd); P.planned = 0; P.asked = 0; P.ask = null; P.teach = null;

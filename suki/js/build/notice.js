@@ -54,6 +54,7 @@ function find(dt) {
   if (R.on(P) && P.gate && !R.plates(P) && P.min < R.closeAt(P) - 90) add('rest', pc('ulam'), T('rest'), T('restS'), [P.day]);
   for (const a in AREAS) if (!P.areas[a] && !P.seen['nt_' + a] && !sim.canOpen(P, a)) { add('area', pc('map'), T('area'), t(AREAS[a].n), [a], 1); break; }
   KD.keep(P); const nw = Object.keys(P.gs || {}).filter(g => !P.seen['g_' + g] && sim.stalls(P).some(i => KD.MORE[i.k]?.includes(g))); if (nw.length) add('good', `<img alt="" src="${goodPic(nw[0])}">`, nw.length > 1 ? t(KD.KT.newN, { n: nw.length }) : t(KD.KT.new1, { g: t(GOOD[nw[0]][2]) }), t(KD.KT.newS), nw, 1);
+  const se = KD.seasonal(P); if (se.length && P.seen.sea !== P.sea.w) add('sea', `<img alt="" src="${PIC[se[0]] || goodPic(se[0])}">`, t(KD.KT.seaT), se.map(g => t(GOOD[g][2])).join(', '), [P.sea.w], 1);
   const s = truck.state(); if (here && s && s.n && s.at !== 'in' && s.at !== 'off') add('dlv', stk.BOX, T('dlv'), T('dlvS'), [1], 1);
   return o;
 }
@@ -66,7 +67,7 @@ export function tick({ at, open, serving, said }) {
   if (later && open && !serving) { const k = later; later = ''; hide(); return go(k); }
   if (now) { if ((left -= dt) <= 0 && !later) hide(); return; }
   if ((gap -= dt) > 0 || later || said && !serving) return; const x = fresh(); if (!x) return;
-  told[x.k] = [...x.ids]; if (x.k === 'area') { P.seen['nt_' + x.ids[0]] = 1; } if (x.k === 'good') for (const g of x.ids) P.seen['g_' + g] = 1; left = SHOW; draw(x); card.classList.remove('off', 'go'); snd('note');
+  told[x.k] = [...x.ids]; if (x.k === 'area') { P.seen['nt_' + x.ids[0]] = 1; } if (x.k === 'sea') P.seen.sea = P.sea.w; if (x.k === 'good') for (const g of x.ids) P.seen['g_' + g] = 1; left = SHOW; draw(x); card.classList.remove('off', 'go'); snd('note');
 }
 const put = (e, h) => { if (e.h !== h) { e.h = h; e.innerHTML = h; } };
 function draw(x) { now = x; put(card, `<span class="p">${x.pic}</span><span><b>${x.a}</b><small>${x.b}</small></span>`); }
@@ -75,6 +76,6 @@ function tap(k) {
   if (k === 'dlv') return hide(); snd('tap'); if (!el.classList.contains('off') && c.calm2()) { hide(); return go(k); }
   later = k; now ||= { k }; put(card, `<span class="p">${BELL}</span><span><b>${T('after')}</b></span>`); card.classList.remove('off'); card.classList.add('go'); // the customer comes first
 }
-function go(k) { if (k === 'list') return all(); const x = find(0).find(y => y.k === k); if (!x && k !== 'area' && k !== 'good') return; c.act(k, x?.ids[0]); scan = 0; }
+function go(k) { if (k === 'list') return all(); const x = find(0).find(y => y.k === k); if (!x && k !== 'area' && k !== 'good' && k !== 'sea') return; c.act(k, x?.ids[0]); scan = 0; }
 function all() { list = find(0).filter(x => !x.once); if (!list.length) return; const e = c.panel(`<h2>${T('bell')}</h2><p>${T('listP')}</p>${list.map(x => `<button class="ntr" data-nt="${x.k}"><span class="p">${x.pic}</span><span><b>${x.a}</b><small>${x.b}</small></span><i>${T('see')}</i></button>`).join('')}<button class="btn cream wide" data-x>${c.L('back')}</button>`); e.querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { snd('tap'); ui.closeSheet(); go(b.dataset.nt); }); }
 export const state = () => ({ now: now?.k, later, list: list.map(x => x.k), told });

@@ -1,7 +1,10 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 30;
+export const VERSION = 31;
 export const NEWS = [
+  { v: 31, d: ['January 2, 2027', 'January 2, 2027'], t: ['In season', 'Nasa panahon'], l: [
+    ['Each week, one fish, one spice and one vegetable are in season. They cost less to buy, and more people look for them.', 'Bawat linggo, may isang isda, isang rekado at isang gulay na nasa panahon. Mas mura ang puhunan, at mas marami ang naghahanap.'],
+    ['Look for the green In season label when you order goods or choose kinds. The Goods page shows how many days are left.', 'Hanapin ang berdeng label na Nasa panahon kapag um-order o pumipili ng uri. Nasa Paninda kung ilang araw pa.']] },
   { v: 30, d: ['January 2, 2027', 'January 2, 2027'], t: ['New goods for the Grand Market Hall', 'Mga bagong paninda sa Indoor Palengke'], l: [
     ['Tuna, turmeric and chayote open together with the Grand Market Hall. Add them with Choose kinds on the Stock screen.', 'Bubukas ang tuna, luyang dilaw at sayote kasabay ng Indoor Palengke. Idagdag sila sa Pumili ng uri sa Stock.']] },
   { v: 29, d: ['January 2, 2027', 'January 2, 2027'], t: ['12 new goods, and a Goods book', '12 bagong paninda, at aklat ng paninda'], l: [

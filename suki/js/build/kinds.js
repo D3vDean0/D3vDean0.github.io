@@ -32,6 +32,13 @@ export function recall(P) { if (P.gd) return; P.gd = {}; for (const it of P.item
 // What the regulars love. They ask for it when somebody sells it
 export const FAV = { boyet: 'alimango', nita: 'ube', lola: 'sitaw', gino: 'hito', joy: 'pompano', dindo: 'kalamansi', bebang: 'okra', tonton: 'tahong' };
 export const fans = g => Object.keys(FAV).filter(k => FAV[k] === g);
+// ---- in season: each week one fish, one spice and one vegetable that is already open costs less and more people ask for it
+export const SEASON = { c: .8, w: 1.5 }, weekOf = P => Math.floor((P.day - 1) / 7), daysLeft = P => 7 - (P.day - 1) % 7;
+export function season(P) { // called every morning. A stall that was bought during the week joins in
+  const w = weekOf(P); if (P.sea?.w !== w) P.sea = { w, l: {}, n: { ...P.sea?.n } }; const n = P.sea.n ||= {}; // n: the week each good last had its turn, so all of them come around
+  KINDS.forEach((k, i) => { if (P.sea.l[k] || !P.items.some(it => it.k === k)) return; const l = all(k).filter(g => opened(P, g)), last = Math.min(...l.map(g => n[g] ?? -1)), f = l.filter(g => (n[g] ?? -1) === last); n[P.sea.l[k] = f[(w * 3 + i * 2 + 1) % f.length]] = w; });
+}
+export const seasonal = P => P.boss && P.sea?.w === weekOf(P) ? KINDS.map(k => P.sea.l[k]).filter(Boolean) : [], inSeason = (P, g) => seasonal(P).includes(g);
 export const wanted = (P, g) => (P.w?.[g] || 1) > 1.45;
 export const KT = {
   pickB: ['Choose what to sell', 'Pumili ng ititinda'], pickS: ['Choose kinds', 'Pumili ng uri'], pickT: ['What will this stall sell?', 'Ano ang ititinda rito?'], pickP: ['Choose up to {m} kinds. They stay the same until you change them.', 'Pumili ng hanggang {m} uri. Hindi ito magbabago hangga’t hindi mo pinapalitan.'],
@@ -41,7 +48,7 @@ export const KT = {
   hall: ['Opens with the Grand Market Hall', 'Bubukas kasama ng Indoor Palengke'],
   lvl: ['Opens at level {n}', 'Bubukas sa level {n}'], fish: ['Sell {m} fish after the pier opens: {n}/{m}', 'Magbenta ng {m} isda pagkabukas ng pantalan: {n}/{m}'], nita: ['Reach {m} hearts with Auntie Nita: {n}/{m}', 'Umabot sa {m} puso kay Aling Nita: {n}/{m}'], later: ['From a section upgrade in the Grand Market Hall', 'Galing sa section upgrade sa Indoor Palengke'],
   tab: ['Goods', 'Paninda'], bookP: ['You have sold {n} of {m} kinds. Sell each one once to read about it.', '{n} sa {m} uri na ang naibenta mo. Magbenta ng tig-isa para mabasa ang tungkol dito.'], not: ['Not sold yet', 'Hindi pa naibebenta'], try: ['You can sell this now. Choose it for a stall in the morning.', 'Puwede mo na itong itinda. Piliin sa umaga para sa isang puwesto.'], love: ['{n}’s favorite', 'Paborito ni {n}'], allB: ['Your Goods book is complete!', 'Kumpleto na ang aklat ng paninda mo!'],
-  isda: ['Fish and seafood', 'Isda at lamang-dagat'], rekado: ['Spices', 'Rekado'], gulay: ['Vegetables', 'Gulay'], new1: ['New to sell: {g}', 'Bagong paninda: {g}'], newN: ['{n} new goods to sell', '{n} bagong paninda'], newS: ['Tap to see them in your book', 'Pindutin para makita sa aklat'],
+  isda: ['Fish and seafood', 'Isda at lamang-dagat'], rekado: ['Spices', 'Rekado'], gulay: ['Vegetables', 'Gulay'], sea: ['In season', 'Nasa panahon'], seaT: ['In season this week', 'Nasa panahon ngayong linggo'], seaP: ['They cost less to buy, and more people look for them.', 'Mas mura ang puhunan, at mas marami ang naghahanap.'], seaD: ['{n} more days', '{n} araw pa'], seaD1: ['Last day', 'Huling araw'], new1: ['New to sell: {g}', 'Bagong paninda: {g}'], newN: ['{n} new goods to sell', '{n} bagong paninda'], newS: ['Tap to see them in your book', 'Pindutin para makita sa aklat'],
 };
 export const FACT = {
   tilapia: ['A mother tilapia keeps her babies safe inside her mouth.', 'Itinatago ng inang tilapia ang mga anak niya sa loob ng bibig.'],
