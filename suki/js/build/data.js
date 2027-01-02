@@ -40,6 +40,8 @@ export const GOOD = {
   hito: [95, 59, ['catfish', 'hito']], tahong: [65, 40, ['mussels', 'tahong']], pompano: [115, 72, ['pompano', 'pompano']], alimango: [135, 85, ['crab', 'alimango']], lapulapu: [145, 92, ['grouper', 'lapu-lapu']],
   sili: [35, 22, ['chili', 'sili']], kalamansi: [35, 22, ['calamansi', 'kalamansi']], paminta: [45, 28, ['black pepper', 'paminta']],
   okra: [30, 19, ['okra', 'okra']], sitaw: [35, 22, ['string beans', 'sitaw']], repolyo: [45, 28, ['cabbage', 'repolyo']], ube: [55, 34, ['purple yam', 'ube']],
+  // opened by the Grand Market Hall
+  tuna: [140, 88, ['tuna', 'tuna']], dilaw: [40, 25, ['turmeric', 'luyang dilaw']], sayote: [30, 19, ['chayote', 'sayote']],
   // sold after a section is upgraded
   hipon: [160, 99, ['shrimp', 'hipon']], pusit: [180, 112, ['squid', 'pusit']], pechay: [35, 22, ['bok choy', 'pechay']], ampalaya: [55, 34, ['bitter melon', 'ampalaya']], luya: [45, 28, ['ginger', 'luya']], gata: [60, 37, ['coconut milk', 'gata']], pakwan: [90, 56, ['watermelon', 'pakwan']], halohalo: [95, 59, ['mixed shaved ice', 'halo-halo']], lumpia: [65, 40, ['spring rolls', 'lumpia']], ginataan: [70, 43, ['coconut milk stew', 'ginataan']],
 };

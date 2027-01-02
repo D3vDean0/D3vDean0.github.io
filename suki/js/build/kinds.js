@@ -2,9 +2,9 @@
 // it.pick: the kinds chosen for one stall. Without it the stall sells the usual ones. Nothing here draws.
 import { ITEMS, GOOD } from './data.js';
 import * as B from './boss.js';
-export const MORE = { isda: ['hito', 'tahong', 'pompano', 'alimango', 'lapulapu'], rekado: ['sili', 'kalamansi', 'paminta'], gulay: ['okra', 'sitaw', 'repolyo', 'ube'] };
+export const MORE = { isda: ['hito', 'tahong', 'pompano', 'alimango', 'lapulapu', 'tuna'], rekado: ['sili', 'kalamansi', 'paminta', 'dilaw'], gulay: ['okra', 'sitaw', 'repolyo', 'ube', 'sayote'] };
 export const MAX = 4, FISH100 = 100, HEARTS = 5;
-export const OPENS = { hito: { lvl: 3 }, tahong: { lvl: 4 }, pompano: { lvl: 5 }, sili: { lvl: 5 }, kalamansi: { lvl: 6 }, okra: { lvl: 6 }, sitaw: { lvl: 6 }, alimango: { lvl: 7 }, paminta: { lvl: 7 }, repolyo: { lvl: 7 }, lapulapu: { goal: 'fish' }, ube: { goal: 'nita' } };
+export const OPENS = { hito: { lvl: 3 }, tahong: { lvl: 4 }, pompano: { lvl: 5 }, sili: { lvl: 5 }, kalamansi: { lvl: 6 }, okra: { lvl: 6 }, sitaw: { lvl: 6 }, alimango: { lvl: 7 }, paminta: { lvl: 7 }, repolyo: { lvl: 7 }, lapulapu: { goal: 'fish' }, ube: { goal: 'nita' }, tuna: { hall: 1 }, dilaw: { hall: 1 }, sayote: { hall: 1 } };
 export const BASE = {}; for (const k in ITEMS) if (ITEMS[k].goods) BASE[k] = ITEMS[k].goods.slice();
 const LATER = { isda: ['hipon', 'pusit'], rekado: ['luya', 'gata'], gulay: ['pechay', 'ampalaya'] }; // from the section upgrades in the big building
 export const KINDS = Object.keys(MORE), all = k => [...BASE[k], ...MORE[k]], book = k => [...all(k), ...LATER[k]], isLater = g => KINDS.some(k => LATER[k].includes(g));
@@ -16,7 +16,7 @@ export const chosen = it => it.pick || BASE[it.k];
 // ---- what is open. Counted from the game itself, so an older save has what it has already earned
 const fishSold = P => (P.n.isda || 0) + (P.n.bilao || 0), nita = P => P.sk?.nita?.hearts || 0;
 export const sincePier = P => !P.areas?.pier ? 0 : Math.max(0, fishSold(P) - (P.pierF || 0)), atPier = P => { P.pierF = fishSold(P); };
-export function opened(P, g) { const o = OPENS[g]; return !o || !!P.gs?.[g] || (o.lvl ? P.lvl >= o.lvl : o.goal === 'fish' ? sincePier(P) >= FISH100 : nita(P) >= HEARTS); }
+export function opened(P, g) { const o = OPENS[g]; return !o || !!P.gs?.[g] || (o.hall ? !!P.hl : o.lvl ? P.lvl >= o.lvl : o.goal === 'fish' ? sincePier(P) >= FISH100 : nita(P) >= HEARTS); }
 export function keep(P) { for (const g in OPENS) if (!P.gs?.[g] && opened(P, g)) (P.gs ||= {})[g] = 1; } // once open, always open
 export const way = (P, g) => OPENS[g].goal === 'fish' ? Math.min(FISH100, sincePier(P)) : Math.min(HEARTS, nita(P));
 export const canPick = (P, it) => !!P.boss && !!MORE[it.k] && MORE[it.k].some(g => opened(P, g));
@@ -38,6 +38,7 @@ export const KT = {
   of: ['{n} of {m} chosen', '{n} sa {m} ang napili'], full: ['Take one out first. A stall shows up to {m} kinds.', 'Magtanggal muna ng isa. Hanggang {m} uri lang ang kasya.'], one: ['A stall needs at least one kind.', 'Kailangan ng puwesto ng kahit isang uri.'], ok: ['Done', 'Tapos na'], back: ['Leftover goods were returned: +₱{n}', 'Ibinalik ang natirang paninda: +₱{n}'],
   open: ['You can change this in the morning, before you open the market.', 'Mapapalitan ito sa umaga, bago magbukas ng palengke.'], hot: ['Wanted today', 'Hinahanap ngayon'], sells: ['Sells for ₱{s}', 'Benta ₱{s}'], plus: ['Also sold here, from your section upgrades: {l}', 'Tinitinda rin dito, galing sa section upgrade: {l}'], grill: ['Beach kitchen uses it', 'Gamit sa kusina sa dalampasigan'],
   need: ['Your beach kitchen cooks with {g}. Keep it at one stall.', 'Gamit ng kusina sa dalampasigan ang {g}. Itira ito sa isang puwesto.'],
+  hall: ['Opens with the Grand Market Hall', 'Bubukas kasama ng Indoor Palengke'],
   lvl: ['Opens at level {n}', 'Bubukas sa level {n}'], fish: ['Sell {m} fish after the pier opens: {n}/{m}', 'Magbenta ng {m} isda pagkabukas ng pantalan: {n}/{m}'], nita: ['Reach {m} hearts with Auntie Nita: {n}/{m}', 'Umabot sa {m} puso kay Aling Nita: {n}/{m}'], later: ['From a section upgrade in the Grand Market Hall', 'Galing sa section upgrade sa Indoor Palengke'],
   tab: ['Goods', 'Paninda'], bookP: ['You have sold {n} of {m} kinds. Sell each one once to read about it.', '{n} sa {m} uri na ang naibenta mo. Magbenta ng tig-isa para mabasa ang tungkol dito.'], not: ['Not sold yet', 'Hindi pa naibebenta'], try: ['You can sell this now. Choose it for a stall in the morning.', 'Puwede mo na itong itinda. Piliin sa umaga para sa isang puwesto.'], love: ['{n}’s favorite', 'Paborito ni {n}'], allB: ['Your Goods book is complete!', 'Kumpleto na ang aklat ng paninda mo!'],
   isda: ['Fish and seafood', 'Isda at lamang-dagat'], rekado: ['Spices', 'Rekado'], gulay: ['Vegetables', 'Gulay'], new1: ['New to sell: {g}', 'Bagong paninda: {g}'], newN: ['{n} new goods to sell', '{n} bagong paninda'], newS: ['Tap to see them in your book', 'Pindutin para makita sa aklat'],
@@ -51,6 +52,9 @@ export const FACT = {
   pompano: ['Pompano look for food where the waves meet the sand.', 'Naghahanap ng pagkain ang pompano kung saan humahampas ang alon sa buhangin.'],
   alimango: ['A crab that loses a claw can grow a new one.', 'Tinutubuan ulit ng sipit ang alimangong naputulan.'],
   lapulapu: ['Most groupers are born female. Some become male when they grow big.', 'Karamihan ng lapu-lapu ay ipinanganak na babae. Nagiging lalaki ang ilan paglaki.'],
+  tuna: ['Tuna never stop swimming, not even when they rest.', 'Hindi tumitigil sa paglangoy ang tuna, kahit nagpapahinga.'],
+  dilaw: ['Turmeric is so yellow that people also use it to color cloth.', 'Sobrang dilaw ng luyang dilaw, ginagamit din itong pangkulay ng tela.'],
+  sayote: ['A chayote has one big seed. It can sprout right inside the fruit.', 'Isa lang ang malaking buto ng sayote. Puwede itong tumubo sa loob mismo ng bunga.'],
   hipon: ['A shrimp escapes backward, with one flick of its tail.', 'Paatras tumakas ang hipon, sa isang pitik ng buntot.'],
   pusit: ['A squid has three hearts.', 'Tatlo ang puso ng pusit.'],
   suka: ['Vinegar can be made from coconut, palm or sugar cane.', 'Puwedeng gawin ang suka mula sa niyog, sasa o tubo.'],

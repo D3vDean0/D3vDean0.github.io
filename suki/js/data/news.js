@@ -1,7 +1,9 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 29;
+export const VERSION = 30;
 export const NEWS = [
+  { v: 30, d: ['January 2, 2027', 'January 2, 2027'], t: ['New goods for the Grand Market Hall', 'Mga bagong paninda sa Indoor Palengke'], l: [
+    ['Tuna, turmeric and chayote open together with the Grand Market Hall. Add them with Choose kinds on the Stock screen.', 'Bubukas ang tuna, luyang dilaw at sayote kasabay ng Indoor Palengke. Idagdag sila sa Pumili ng uri sa Stock.']] },
   { v: 29, d: ['January 2, 2027', 'January 2, 2027'], t: ['12 new goods, and a Goods book', '12 bagong paninda, at aklat ng paninda'], l: [
     ['New fish, spices and vegetables for your outside market, from catfish at level 3 to crab at level 7.', 'Mga bagong isda, rekado at gulay para sa palengke mo, mula hito sa level 3 hanggang alimango sa level 7.'],
     ['Grouper opens when you sell 100 fish after the pier opens. Purple yam opens at 5 hearts with Auntie Nita.', 'Bubukas ang lapu-lapu pag nakabenta ka ng 100 isda pagkabukas ng pantalan. Ang ube, sa 5 puso kay Aling Nita.'],

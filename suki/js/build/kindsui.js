@@ -10,7 +10,7 @@ import * as sim from './sim.js';
 import * as K from './kinds.js';
 let c, P; export const open = ctx => { c = ctx; P = c.P; };
 const T = (k, v) => t(K.KT[k], v), gp = g => PIC[g] || goodPic(g), cap1 = s => s[0].toUpperCase() + s.slice(1), gn = g => cap1(t(GOOD[g][2]));
-const how = g => K.isLater(g) ? T('later') : K.OPENS[g].lvl ? T('lvl', { n: K.OPENS[g].lvl }) : T(K.OPENS[g].goal, { n: K.way(P, g), m: K.OPENS[g].goal === 'fish' ? K.FISH100 : K.HEARTS });
+const how = g => K.isLater(g) ? T('later') : K.OPENS[g].hall ? T('hall') : K.OPENS[g].lvl ? T('lvl', { n: K.OPENS[g].lvl }) : T(K.OPENS[g].goal, { n: K.way(P, g), m: K.OPENS[g].goal === 'fish' ? K.FISH100 : K.HEARTS });
 const kitchen = g => R.on(P) && P.rs?.menu?.some(d => R.DISH[d].r[g]);
 // back: where the player came from
 export function choose(it, back) {
