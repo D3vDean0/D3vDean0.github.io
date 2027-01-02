@@ -1,7 +1,12 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 31;
+export const VERSION = 32;
 export const NEWS = [
+  { v: 32, d: ['January 2, 2027', 'January 2, 2027'], t: ['Santa Marilag Mall', 'Santa Marilag Mall'], l: [
+    ['Your Grand Market Hall can become a modern mall. When the small park is open and all 5 sections have a manager, look at Market on the map.', 'Puwede nang maging modernong mall ang Indoor Palengke mo. Kapag bukas na ang munting parke at may manager na ang lahat ng 5 section, tingnan ang Palengke sa mapa.'],
+    ['2nd floor: rent out a bakery, a flower shop, a clothes shop and a toy shop. Choose who rents each one. They pay you every evening.', '2nd floor: magpaupa ng panaderya, bulaklakan, damitan at tindahan ng laruan. Ikaw ang pipili ng uupa. Nagbabayad sila tuwing gabi.'],
+    ['3rd floor: food stalls, a play area and a roof deck. The food stalls buy what your market has left each evening.', '3rd floor: mga kainan, palaruan at roof deck. Binibili ng mga kainan ang natira sa palengke mo tuwing gabi.'],
+    ['Basement parking: more shoppers can come, and each vendor rents a parking space from you.', 'Basement parking: mas maraming mamimili ang makakapunta, at umuupa sa iyo ng paradahan ang bawat vendor.']] },
   { v: 31, d: ['January 2, 2027', 'January 2, 2027'], t: ['In season', 'Nasa panahon'], l: [
     ['Each week, one fish, one spice and one vegetable are in season. They cost less to buy, and more people look for them.', 'Bawat linggo, may isang isda, isang rekado at isang gulay na nasa panahon. Mas mura ang puhunan, at mas marami ang naghahanap.'],
     ['Look for the green In season label when you order goods or choose kinds. The Goods page shows how many days are left.', 'Hanapin ang berdeng label na Nasa panahon kapag um-order o pumipili ng uri. Nasa Paninda kung ilang araw pa.']] },

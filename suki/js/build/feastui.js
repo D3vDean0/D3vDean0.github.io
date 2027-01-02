@@ -33,7 +33,7 @@ function news() {
   const e = open3(`<p>${T(big.length ? 'newP' : 'allN')}</p>${big.map(card).join('')}${small.length ? `<h3>${T('more')}</h3>${small.map(card).join('')}` : ''}`); e.querySelectorAll('[data-op]').forEach(b => b.onclick = () => c.openNew(b.dataset.op));
 }
 function style() {
-  const w = worn(P), e = open3(`<p>${T('styP')}</p>${Object.keys(STYLE).map(p => `<h3>${t(STYLE[p].n)}</h3><div class="sty">${Object.entries(STYLE[p].o).map(([k, o]) => { const own = owns(P, p, k); return `<button data-st="${p}:${k}" aria-pressed="${w[p] === k}" ${own || P.money >= o.c ? '' : 'disabled'}><i style="--a:${o.s[0]};--b:${o.s[1]}"></i><b>${t(o.n)}</b><small>${w[p] === k ? T('wearN') : own ? T('useN') : peso(o.c)}</small></button>`; }).join('')}</div>`).join('')}`);
+  const w = worn(P), e = open3(`<p>${T('styP')}</p>${Object.keys(STYLE).filter(p => p !== 'wall' || !P.ml).map(p => `<h3>${t(STYLE[p].n)}</h3><div class="sty">${Object.entries(STYLE[p].o).map(([k, o]) => { const own = owns(P, p, k); return `<button data-st="${p}:${k}" aria-pressed="${w[p] === k}" ${own || P.money >= o.c ? '' : 'disabled'}><i style="--a:${o.s[0]};--b:${o.s[1]}"></i><b>${t(o.n)}</b><small>${w[p] === k ? T('wearN') : own ? T('useN') : peso(o.c)}</small></button>`; }).join('')}</div>`).join('')}`);
   e.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const [p, k] = b.dataset.st.split(':'), at = $('card').scrollTop, r = wear(P, p, k); if (!r) return snd('back'); snd(r > 1 ? 'win' : 'pop', 4); c.dress(); if (r > 1) c.up(sim.gainXp(P, 40)); c.save(); c.hud(); style(); $('card').scrollTop = at; });
 }
 async function buy(k) {

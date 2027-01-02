@@ -7,12 +7,18 @@ import { island } from './island.js';
 import { build as buildResto } from './resto3d.js';
 import * as hall from './hall3d.js';
 import * as GL from './gloss3d.js';
+import * as M3 from './mall3d.js';
 import * as SY from './style.js';
 export const outline = GL.outline;
-export const { outside, isOut, look, traffic, PARKING, PARK, extra, cake } = hall;
+export const { traffic, PARKING, PARK, extra, cake } = hall;
+// The hall and the mall answer to the same calls
+let mall = null, out = 0, level3 = 1; export const isMall = () => !!mall, isOut = () => !!out, look = p => mall ? M3.look(p) : hall.look(p);
+export function outside(on) { out = on ? 1 : 0; mall ? M3.view(on ? 0 : level3) : hall.outside(on); }
+// The floor of the mall the player is on: 1, 2, 3 or 'P'
+export function storey(f) { level3 = f; if (!mall) return; const d = M3.view(f); if (f === 'P') { if (!d.parent) root.add(d); d.visible = true; } else if (mall.deep) mall.deep.visible = false; }
 let fest = null, fk = '', worn = SY.on({});
 // The chosen floor, walls, signs and decor. Gives back 1 when the counters need new signs
-export function dress(P) { const w = SY.on(P), was = worn; worn = w; hall.dress(w); GL.wearFloor(w.floor === SY.first('floor') ? null : SY.STYLE.floor.o[w.floor]); if (w.sign !== was.sign) for (const k in pics) delete pics[k]; if (ground?.hall && w.wall !== was.wall) { const o = ground.hall; o.removeFromParent(); o.traverse(m => m.isMesh && m.geometry.dispose()); ground.add(ground.hall = hall.hall(ground.size, GATE * 2)); } return w.sign !== was.sign; }
+export function dress(P) { const w = SY.on(P), was = worn; worn = w; hall.dress(w); GL.wearFloor(w.floor === SY.first('floor') ? null : SY.STYLE.floor.o[w.floor]); if (w.sign !== was.sign) for (const k in pics) delete pics[k]; if (ground?.hall && !mall && w.wall !== was.wall) { const o = ground.hall; o.removeFromParent(); o.traverse(m => m.isMesh && m.geometry.dispose()); ground.add(ground.hall = hall.hall(ground.size, GATE * 2)); } return w.sign !== was.sign; }
 export function festive(kind, bday) { const k = (kind || '') + (bday ? '+' : '') + K.level() + (indoor ? 1 : 0) + worn.decor; if (k === fk) return; fk = k; if (fest) { fest.removeFromParent(); fest.traverse(o => o.isMesh && o.geometry.dispose()); fest = null; } if (indoor && (kind || bday || worn.decor !== 'none')) { fest = hall.festoon(kind, bday, ground.size, GATE * 2); root.add(fest); } }
 export const partyless = on => { if (fest) fest.visible = !on; if (ground?.sh) ground.sh.visible = !on; }; // flags and balloons step aside while people talk
 import * as K from '../toy/kit.js';
@@ -62,22 +68,22 @@ const pics = {}; export const pic = k => pics[k] ||= photo(make(k), { w: PHOTO[k
 // ---- the land
 let ground, gate, arch; export const archway = () => arch;
 let resto = null; export const lamps = on => { if (resto?.lamps) resto.lamps.visible = on; }; export const kitchen = on => { if (resto) resto.kit.visible = on; };
-export function drawLand(n, areas = {}, rl = 1, hl = 0) { if (!hl !== !indoor) { indoor = hl; for (const k in pics) delete pics[k]; }
+export function drawLand(n, areas = {}, rl = 1, hl = 0, P = null) { const ml = hl && P?.ml ? P : null; out = 0; if (!hl !== !indoor) { indoor = hl; for (const k in pics) delete pics[k]; }
   const l = LAND[n], x0 = l.i0 * 2 - 1, x1 = l.i1 * 2 + 1, z0 = l.k0 * 2 - 1, z1 = l.k1 * 2 + 1, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0, G = GATE * 2;
-  if (ground) { ground.removeFromParent(); ground.traverse(o => o.geometry?.dispose()); } ground = new T.Group(); root.add(ground);
+  M3.none(); mall = null; if (ground) { ground.removeFromParent(); ground.traverse(o => o.geometry?.dispose()); } ground = new T.Group(); root.add(ground);
   ground.add(bake(b => {
     b.box(w, .1, d, .03, '#f3dcbc', [cx, -.095, cz]);
   }, clay, false));
   const tile = new T.InstancedMesh(new T.BoxGeometry(1.9, .04, 1.9), new T.MeshLambertMaterial(), (l.i1 - l.i0 + 1) * (l.k1 - l.k0 + 1)), o = new T.Object3D(), c = new T.Color(); let q = 0; tile.receiveShadow = true;
-  for (let i = l.i0; i <= l.i1; i++) for (let k = l.k0; k <= l.k1; k++) { o.position.set(i * 2, -.02, k * 2); o.updateMatrix(); tile.setMatrixAt(q, o.matrix); tile.setColorAt(q++, c.set((i + k) & 1 ? '#f9e8cd' : '#f0d3ae')); } ground.add(tile); ground.tile = tile; tile.visible = false; { ground.add(ground.fl = GL.floor({ w, d, cx, cz, out: !hl }), ground.sh = GL.shades(120, .05), ground.sp = GL.shades(90, .075)); } ground.l = l;
-  hall.none(); if (hl) { ground.add(ground.hall = hall.hall({ cx, cz, w, d }, G), hall.yard(hl, G)); } else ground.add(bake(b => {
+  for (let i = l.i0; i <= l.i1; i++) for (let k = l.k0; k <= l.k1; k++) { o.position.set(i * 2, -.02, k * 2); o.updateMatrix(); tile.setMatrixAt(q, o.matrix); tile.setColorAt(q++, c.set((i + k) & 1 ? '#f9e8cd' : '#f0d3ae')); } ground.add(tile); ground.tile = tile; tile.visible = false; { ground.add(ground.fl = GL.floor({ w, d, cx, cz, out: !hl, mall: ml ? 1 : 0 }), ground.sh = GL.shades(120, .05), ground.sp = GL.shades(90, .075)); } ground.l = l;
+  hall.none(); if (hl) { ground.add(ground.hall = ml ? mall = M3.hall(ml) : hall.hall({ cx, cz, w, d }, G), hall.yard(hl, G, ml && M3.lot, ml?.ml.park)); if (ml) storey(level3); } else ground.add(bake(b => {
     const wall = (x, z, a, e) => { b.box(a, .7, e, .08, '#fbead2', [x, .35, z]); b.box(a + .1, .13, e + .1, .05, '#c98d5c', [x, .74, z]); b.box(a + .06, .12, e + .06, .04, '#b9794a', [x, .06, z]); };
     wall(cx, z0 - .2, w + .8, .35); wall(x0 - .2, cz, .35, d); wall(x1 + .2, cz, .35, d); const a = G - 1.9, e = G + 1.9; wall((x0 - .4 + a) / 2, z1 + .2, a - x0 + .4, .35); if (x1 + .4 - e > .2) wall((x1 + .4 + e) / 2, z1 + .2, x1 + .4 - e, .35);
   }));
   arch = new T.Group(); ground.add(arch); arch.at = [G, z1 + .2]; arch.add(bake(b => {
     for (const s of [-1, 1]) { b.box(.5, 2.9, .5, .1, CREAM, [G + s * 1.9, 1.45, z1 + .2]); b.box(.66, .2, .66, .06, CORAL, [G + s * 1.9, 2.95, z1 + .2]); } b.box(4.3, .7, .3, .12, TEAL, [G, 3.3, z1 + .2]); b.star(.3, .12, BUTTER, [G, 3.92, z1 + .15]);
   }));
-  const s = sign(4, .56, 'PALENGKE NG STA. MARILAG', '#fff', null, 100); s.position.set(G, 3.3, z1 + .37); arch.add(s);
+  const s = sign(4, .56, 'PALENGKE NG STA. MARILAG', '#fff', null, 100); s.position.set(G, 3.3, z1 + .37); arch.add(s); arch.visible = !ml;
   island(root, { x0, x1, z0, z1 }, areas); if (hl) root.traverse(m => { if (m.isInstancedMesh && m.count * m.geometry.attributes.position.count > 180000) m.castShadow = false; }); if (resto) { resto.removeFromParent(); resto.traverse(o => { if (!o.isMesh) return; o.geometry.userData.kept || o.geometry.dispose(); }); } resto = buildResto(rl); root.add(resto);
   gate = ['a', 'b'].map((_, i) => { const m = bake(b => { b.box(1.6, .1, .08, .03, TEAL, [.8, .3, 0]); b.box(1.6, .1, .08, .03, TEAL, [.8, 1.15, 0]); for (let j = 0; j < 5; j++) b.box(.1, 1.3, .07, .03, TEAL, [.1 + j * .35, .72, 0]); }); m.position.set(G + (i ? 1.65 : -1.65), 0, z1 + .2); m.rotation.y = i ? PI : 0; arch.add(m); return m; }); ground.size = { cx, cz, w, d, z1 };
 }
@@ -103,3 +109,7 @@ export function sunny(on) { haze.k = on ? 5 : 1; cam.far = on ? 260 : 90; cam.up
 }
 
 every(() => K.lod(cam.position));
+// ---- the upper floors of the mall
+export const walk = (dt, t) => { if (mall) { M3.move(Math.min(.1, dt), t); if (level3 !== 1 && level3 !== 'P') ground.sp.lay(M3.FEET().map(([x, z]) => [x, z, 1.5, 1.35, M3.F * (level3 - 1) + .06])); } };
+export const isDeep = m => m === mall?.deep, outer = () => scene.children.filter(o => o !== root && (o.isGroup || o.isMesh || o.isPoints)); // what else the island is made of
+export const under3 = hide => { hide(fest); hide(ground.fl); hide(ground.sh); };

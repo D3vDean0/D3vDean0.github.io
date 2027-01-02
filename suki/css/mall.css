@@ -1,0 +1,10 @@
+/* Santa Marilag Mall: the floor buttons on the right, and the name of the floor */
+#pkFlo{position:absolute;right:calc(var(--sr) + 2px);top:calc(var(--st) + 92px);width:60px;padding:6px;display:flex;flex-direction:column;gap:5px;border-radius:18px;background:linear-gradient(90deg,#c98a58,#b9794a);border:2px solid #8d5735;box-shadow:0 4px 0 #7a4a2c,0 7px 10px #5a303055,inset 0 0 0 1.5px #e0ac7c;z-index:2}
+#pkFlo.off,#pkFlN.off,#pk:is(.bld,.tk,.near,.dsk,.prz,.vil,.inn) :is(#pkFlo,#pkFlN){display:none}
+#pkFlo button{position:relative;height:39px;border-radius:12px;background:linear-gradient(#fffdf5,#f6e6cd);border:1.8px solid #6d4a50;box-shadow:0 2.5px 0 #c9a78c,inset 0 1.5px 0 #fff;color:#5a3f49;padding:1px 0 0;margin:0;min-height:0;font-family:inherit}
+#pkFlo b{display:block;font-size:19px;line-height:20px;font-weight:800}#pkFlo small{display:block;font-size:11px;line-height:11px;font-weight:800}
+#pkFlo .on{background:linear-gradient(#b6e0ae,#86c487);border-color:#4f8a58;color:#33523a}#pkFlo .no{background:#e4d3bd;color:#8d7468}#pkFlo button:active{translate:0 2px}
+#pkFlN{position:absolute;left:50%;top:calc(var(--st) + 44px);transform:translateX(-50%);z-index:2;font-weight:800;color:#5a3f49;background:linear-gradient(#fffdf5,#f8e9d2);border:1.8px solid #6d4a50;border-radius:17px;box-shadow:0 3px 0 #c9a78c,inset 0 1.5px 0 #fff;padding:3px 17px 2px;font-size:16px;line-height:22px;white-space:nowrap;pointer-events:none}#pkFlN i{font-style:normal;color:#b04f3d;margin-right:7px}
+.mlz :is(#pkNear,#pkSell,#pkGate,#pkEnd){display:none!important}
+/* Six digits of money on a small phone: only the star stays, so it does not cover the goal */
+.pol #pk.lots #pkLvl{padding:0 0 0 26px!important;background:none;border-color:transparent;box-shadow:none}.pol #pk.lots #pkLvl span{display:none}

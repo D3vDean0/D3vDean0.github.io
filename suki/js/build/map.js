@@ -31,7 +31,7 @@ function draw(o) {
   add('hill', -28, -18, 1.5); add('terrace', -37, -16, 1.4); add('falls', -11, -17, 2); add('hill', 8, -18, 1.3); add('parasol', 42, 16, 1.7); add('parasol', 32, 19, 1.7); if (o.hl < 2) add('parasol', -6, 23, 1.6); add('rock', 46, 15, 1.3); add('rock', -30, 24, 1.3);
   for (const [k, x, z, e] of [['cottageBlue', -43, -6, 1.55], ['cottageCoral', -33, -8, 1.55], ['cottageBlue', -23, -5, 1.55], ['cottageCoral', -42, 5, 1.5], ['cottageGreen', -27, 5, 1.5], ['hut', -40, 16, 1]]) add(k, x, z, e, 'village');
   add('lighthouse', 33, -17, 1.95, 'pier'); add('jeep', -14, 9.6, 1.3); add(`resto${Math.max(1, o.rl)}_${lg}`, 37, 4, 1.25, 'beach');
-  if (o.hl) { add('hall_' + lg, 0, 4.5, 1.02, 'market'); if (o.hl > 2) add('yard', 0, 20.5, .92, 'market'); else if (o.hl > 1) add('lot', -9, 19, .9, 'market'); }
+  if (o.hl) { add(o.ml ? 'mall' : 'hall_' + lg, 0, 4.5, o.ml ? .96 : 1.02, 'market'); if (o.hl > 2) add(o.ml ? 'yardM' : 'yard', 0, 20.5, .92, 'market'); else if (o.hl > 1) add('lot', -9, 19, .9, 'market'); }
   else { // the stalls the player has so far
     const l = o.stalls.slice(0, 4), g = l.length > 3 ? 6.6 : 7.4, w = (l.length - 1) / 2 * g; l.forEach((k, i) => add('s_' + k, (i - (l.length - 1) / 2) * g, -1 - (i % 2), 2.6, 'market'));
     for (const s of [-1, 1]) { add('lamp', s * (w + 7), -3, 2.4, 'market'); add('planter', s * (w + 7), .6, 2.3, 'market'); add('bench', s * 3.8, 4.4, 2.2, 'market'); } add('tree', -12, -8, 1.3); add('tree', 12, -9, 1.3); add('tree', -2, -12, 1.2); add('cart', 11, 16, 1.1);
