@@ -81,7 +81,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,textarea:focus-visibl
 <section class="band awn" id="join"><div class="in">
   <h2><span data-en>How to join the test</span><span data-tl>Paano sumali sa test</span></h2>
   <p class="lead"><span data-en>Pick your phone and follow the steps. There is no account to make.</span><span data-tl>Piliin ang phone mo at sundin ang steps. Walang kailangang account.</span></p>
-  <div class="pills"><span class="pill"><span data-en>Test version 24, January 2, 2027</span><span data-tl>Test version 24, January 2, 2027</span></span><span class="pill"><span data-en>iPhone, or Android 8 and later</span><span data-tl>iPhone, o Android 8 pataas</span></span></div>
+  <div class="pills"><span class="pill"><span data-en>Test version 25, January 2, 2027</span><span data-tl>Test version 25, January 2, 2027</span></span><span class="pill"><span data-en>iPhone, or Android 8 and later</span><span data-tl>iPhone, o Android 8 pataas</span></span></div>
   <div class="join">
     <div class="fi"><h3>iPhone</h3><ol class="steps">
       <li><i aria-hidden="true">1</i><div><h4><span data-en>Open the game in Safari</span><span data-tl>Buksan ang laro sa Safari</span></h4><a class="btn sm" href="../suki/"><span data-en>Play on iPhone</span><span data-tl>Laruin sa iPhone</span></a></div></li>
@@ -145,7 +145,7 @@ const h = document.documentElement, $ = id => document.getElementById(id), tl = 
 b.forEach(x => x.onclick = () => { const t = x.dataset.l === 'tl'; h.classList.toggle('tl', t); h.lang = t ? 'fil' : 'en'; try { localStorage.setItem('suki.page.lang', x.dataset.l); } catch {} mark(); make(); }); mark();
 let msg = '';
 function make() {
-  const i = tl() ? 1 : 0, out = ['Suki test version 24'];
+  const i = tl() ? 1 : 0, out = ['Suki test version 25'];
   document.querySelectorAll('fieldset').forEach(f => { const c = f.querySelector(':checked'); if (c) out.push(f.querySelector(i ? 'legend [data-tl]' : 'legend [data-en]').textContent + ' ' + c.value.split('|')[i]); });
   for (const k of ['say', 'ph']) if ($(k).value.trim()) out.push(document.querySelector(`label[for=${k}] ` + (i ? '[data-tl]' : '[data-en]')).textContent + ' ' + $(k).value.trim());
   msg = out.join('\n'); $('mail').href = 'mailto:deveapp.support@gmail.com?subject=' + encodeURIComponent('Suki feedback') + '&body=' + encodeURIComponent(msg.replaceAll('\n', '\r\n'));

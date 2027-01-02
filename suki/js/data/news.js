@@ -1,7 +1,10 @@
 // What's new: one version number for the game, the web version and the phone app. Newest first.
 // For every update: add 1 to VERSION, and put a new entry on top. Text is [English, Taglish].
-export const VERSION = 24;
+export const VERSION = 25;
 export const NEWS = [
+  { v: 25, d: ['January 2, 2027', 'January 2, 2027'], t: ['Steady shadows everywhere', 'Steady na ang mga anino'], l: [
+    ['The soft shadows under stalls, lamps, benches and plants no longer flicker on tile paths.', 'Hindi na kumukutitap ang anino sa ilalim ng mga puwesto, ilaw, bangko at halaman kapag may daanan.'],
+    ['The thin green line between the market wall and the sidewalk is gone.', 'Wala na ang manipis na berdeng guhit sa pagitan ng pader at bangketa.']] },
   { v: 24, d: ['January 2, 2027', 'January 2, 2027'], t: ['Tidy up, and see who is free', 'Ayusin, at makita kung sino ang libre'], l: [
     ['When you choose who sells at a stall, you now see who is free and where the others work.', 'Kapag pumipili ka ng magtitinda, makikita mo na kung sino ang libre at kung nasaan ang iba.'],
     ['New Tidy up button in Build: one tap gives every stall room for a helper. Undo brings your old layout back.', 'May “Ayusin” na sa Build: isang tap lang, may lugar na ang katulong sa bawat puwesto. Puwedeng ibalik ang dati.'],
